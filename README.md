@@ -26,7 +26,7 @@ There is no separate frontend build: ComfyUI serves the JavaScript modules direc
 - **Library actions:** favorites, native drag-and-drop, downloads and deletion to the system trash.
 - **Language:** follows ComfyUI without a page reload; complete English, Russian, Simplified Chinese and Japanese dictionaries.
 
-Search matches filenames by default; the **Prompt** toggle also searches prompt/model text. The [guides](guides/README.md) cover formats, shortcuts, filters and troubleshooting. Local-only drafts are labelled there; the published behavior is recorded in the [changelog](CHANGELOG.md).
+Search starts in **Filename** mode. Switch to **Name and text** to include prompts and model names. The [guides](guides/README.md) cover formats, shortcuts, filters and troubleshooting. Local-only drafts are labelled there; the published behavior is recorded in the [changelog](CHANGELOG.md).
 
 ## Repository map and development
 

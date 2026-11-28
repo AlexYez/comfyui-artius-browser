@@ -89,18 +89,18 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 
 | 按钮 | 操作 |
 |:---:|---|
-| `P` | 复制 prompt |
-| `W` | 复制 workflow *(仅当 PNG 真正包含 workflow 数据时)* |
-| `D` | 下载 |
-| `X` | 移至系统回收站 *(仅在 root 允许删除的位置)* |
+| 文本页 | 复制 prompt |
+| 相连节点 | 复制 workflow *(仅当 PNG 真正包含 workflow 数据时)* |
+| 下载箭头 | 下载 |
+| 回收站 | 移至系统回收站 *(仅在 root 允许删除的位置)* |
 
 #### Workflow 卡片按钮
 
 | 按钮 | 操作 |
 |:---:|---|
-| `L` · 双击 | 加载到 ComfyUI |
-| `D` | 下载 workflow JSON |
-| `X` | 将 workflow 与匹配的预览 sidecar 移至回收站 |
+| 打开箭头 · 双击 | 加载到 ComfyUI |
+| 下载箭头 | 下载 workflow JSON |
+| 回收站 | 将 workflow 与匹配的预览 sidecar 移至回收站 |
 
 ### 🎯 ComfyUI 原生集成
 

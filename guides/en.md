@@ -95,18 +95,18 @@ Then **restart ComfyUI** and **hard refresh** the browser with `Ctrl+F5`.
 
 | Button | Action |
 |:---:|---|
-| `P` | Copy prompt |
-| `W` | Copy workflow *(only when the PNG actually has workflow data)* |
-| `D` | Download |
-| `X` | Send to system trash *(only where the root allows deletion)* |
+| Text pages | Copy prompt |
+| Connected nodes | Copy workflow *(only when the PNG actually has workflow data)* |
+| Download arrow | Download |
+| Trash bin | Send to system trash *(only where the root allows deletion)* |
 
 #### Workflow card buttons
 
 | Button | Action |
 |:---:|---|
-| `L` · double-click | Load workflow into ComfyUI |
-| `D` | Download workflow JSON |
-| `X` | Trash workflow + matching preview sidecars |
+| Open arrow · double-click | Load workflow into ComfyUI |
+| Download arrow | Download workflow JSON |
+| Trash bin | Trash workflow + matching preview sidecars |
 
 ### 🎯 Native ComfyUI integration
 

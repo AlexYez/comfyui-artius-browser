@@ -759,17 +759,6 @@ export const tsPanelStyles = `<style>
                     outline-offset: 1px;
                 }
 
-                /* Filters narrowing the grid while the row is closed. */
-                .ts-filters-toggle[data-applied="true"]::after {
-                    content: "";
-                    display: inline-block;
-                    width: 6px;
-                    height: 6px;
-                    margin-left: 6px;
-                    border-radius: 999px;
-                    background: var(--ts-accent);
-                    vertical-align: middle;
-                }
 
                 /* A changed query in flight: the old cards dim after a short
                    delay, so a quick answer never flickers. */
@@ -1187,6 +1176,8 @@ export const tsPanelStyles = `<style>
                     transform: translateY(0);
                 }
                 .ts-card-actions button {
+                    display: inline-grid;
+                    place-items: center;
                     min-height: 24px;
                     width: 24px;
                     padding: 0;

@@ -23,6 +23,7 @@ import {
     tsBuild3DMetaMarkup,
     tsBuildImageMetaMarkup,
     tsFormatGenerationParameters,
+    tsModelLabels,
     tsBuildImageTechnicalMarkup,
     tsBuildPromptMetaBlock,
     tsBuildPromptSeedMetaMarkup,
@@ -175,6 +176,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     connectedCallback() {
         window.addEventListener("tsab:locale-changed", this.tsBoundLocaleChange);
         if (this.tsConnectedOnce) {
+            this.tsCompactHeader.addEventListener("change", this.tsSyncHeader);
+            this.tsSyncHeader();
             return;
         }
         this.tsConnectedOnce = true;
@@ -513,11 +516,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-meta {
                     border-left: 1px solid var(--ts-border);
-                    padding: 16px;
+                    padding: 12px;
                     overflow: auto;
                     background: var(--ts-bg-1);
                     display: grid;
-                    gap: 18px;
+                    gap: 12px;
                     align-content: start;
                 }
                 .ts-meta-block {
@@ -529,7 +532,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-meta-row h4 {
                     margin: 0;
-                    font: 600 12px/1.3 inherit;
+                    font-size: 12px;
+                    font-weight: 600;
+                    line-height: 1.3;
                     text-transform: uppercase;
                     letter-spacing: 0.08em;
                     color: var(--ts-text-muted);
@@ -1089,6 +1094,25 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     justify-content: flex-end;
                     min-width: 0;
                 }
+                .ts-secondary-actions:not([popover]) { display: contents; }
+                .ts-secondary-actions[popover] {
+                    position: fixed;
+                    inset: auto 10px auto auto;
+                    margin: 0;
+                    padding: 6px;
+                    border: 1px solid var(--ts-border);
+                    border-radius: 10px;
+                    background: var(--ts-bg-1);
+                    color: var(--ts-text);
+                    max-height: 75vh;
+                    overflow-y: auto;
+                }
+                .ts-secondary-actions:popover-open { display: grid; gap: 4px; }
+                .ts-secondary-actions:popover-open button { text-align: start; }
+                .ts-secondary-actions:popover-open .ts-help-button { padding-inline: 10px; }
+                .ts-secondary-actions:popover-open .ts-help-button::after { content: " " attr(aria-label); }
+                .ts-more-actions { min-width: 34px; }
+                .ts-more-actions[hidden] { display: none; }
                 /* The title block yields first (its text ellipsizes), so the
                    buttons wrap only when they cannot fit beside an empty
                    title - not as soon as a long filename takes its half. */
@@ -1117,6 +1141,16 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     max-height: 40vh;
                     overflow: auto;
                 }
+                .ts-prompt-field {
+                    box-sizing: border-box;
+                    max-height: min(8.5em, 19vh);
+                    padding: 6px 8px;
+                    font: 400 12px/1.42 var(--font-family, system-ui, sans-serif);
+                    scrollbar-width: thin;
+                }
+                .ts-meta-block:has(.ts-prompt-field) { gap: 3px; }
+                .ts-seed-row { flex-wrap: wrap; }
+                .ts-seed-row .ts-seed { flex: 1; padding: 0; border: 0; background: transparent; }
                 .ts-model-chip {
                     word-break: normal;
                     overflow-wrap: anywhere;
@@ -1216,10 +1250,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     </div>
                     <div class="ts-actions">
                         <button class="ts-download" type="button"></button>
+                        <button class="ts-more-actions" type="button" popovertarget="ts-viewer-actions" hidden>⋯</button>
+                        <div class="ts-secondary-actions" id="ts-viewer-actions">
                         <button class="ts-open-new-tab" type="button"></button>
                         <button class="ts-show-in-folder" type="button"></button>
-                        <button class="ts-delete" type="button"></button>
                         <button class="ts-help-button" type="button">?</button>
+                        <button class="ts-delete" type="button"></button>
+                        </div>
                         <button class="ts-close" type="button"></button>
                     </div>
                 </div>
@@ -1265,6 +1302,24 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         };
         this.tsRefs.tsStage.style.setProperty("--ts-audio-shell-max-width", `${tsViewerSettings.audio.maxWidth}px`);
         this.tsRefs.tsStage.style.setProperty("--ts-audio-waveform-max-height", `${tsViewerSettings.audio.waveformMaxHeight}px`);
+        const tsMore = this.shadowRoot.querySelector(".ts-more-actions");
+        const tsSecondary = this.shadowRoot.querySelector(".ts-secondary-actions");
+        this.tsRefs.tsMoreActions = tsMore;
+        this.tsRefs.tsSecondaryActions = tsSecondary;
+        this.tsCompactHeader = window.matchMedia("(max-width: 680px)");
+        this.tsSyncHeader = () => {
+            tsMore.hidden = !this.tsCompactHeader.matches;
+            if (this.tsCompactHeader.matches) tsSecondary.setAttribute("popover", "auto");
+            else tsSecondary.removeAttribute("popover");
+        };
+        this.tsSyncHeader();
+        this.tsCompactHeader.addEventListener("change", this.tsSyncHeader);
+        tsSecondary.addEventListener("beforetoggle", (event) => {
+            if (event.newState === "open") tsSecondary.style.top = `${tsMore.getBoundingClientRect().bottom + 4}px`;
+        });
+        tsSecondary.addEventListener("click", (event) => {
+            if (event.target.closest("button") && tsSecondary.matches(":popover-open")) tsSecondary.hidePopover();
+        }, true);
         this.tsRefs.tsMeta.addEventListener("click", (tsEvent) => this.tsHandleMetaClick(tsEvent));
         this.tsRefs.tsDownloadButton.addEventListener("click", () => this.tsDownloadCurrent());
         this.tsRefs.tsOpenInNewTabButton.addEventListener("click", () => this.tsOpenInNewTabCurrent());
@@ -1318,6 +1373,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     }
 
     disconnectedCallback() {
+        this.tsCompactHeader?.removeEventListener("change", this.tsSyncHeader);
         window.removeEventListener("tsab:locale-changed", this.tsBoundLocaleChange);
     }
 
@@ -1458,6 +1514,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     // keyboard is released at once and the lightbox reports itself closed, so
     // nothing waits on the animation; opening again cancels it.
     tsClose() {
+        if (this.tsRefs?.tsSecondaryActions?.matches(":popover-open")) this.tsRefs.tsSecondaryActions.hidePopover();
         this.tsViewerSession = null;
         this.tsMoreRequestPromise = null;
         const tsRoot = this.tsRefs?.tsRoot;
@@ -1679,6 +1736,17 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         if (this.tsIndex < 0) {
             return;
         }
+        if (this.tsRefs?.tsSecondaryActions?.matches(":popover-open")) {
+            if (tsEvent.key === "Escape") {
+                tsEvent.preventDefault();
+                this.tsRefs.tsSecondaryActions.hidePopover();
+                this.tsRefs.tsMoreActions.focus();
+            } else if (tsEvent.key === "Tab") {
+                this.tsTrapFocus(tsEvent);
+            }
+            tsEvent.stopPropagation();
+            return;
+        }
         if (this.tsRefs?.tsHelp && !this.tsRefs.tsHelp.hidden) {
             // The help card is on top: Esc or ? close it, Tab stays on its
             // only control, and nothing reaches the stage underneath.
@@ -1708,6 +1776,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             return;
         }
         if (this.tsIsSliderKeyTarget(tsEvent)) {
+            return;
+        }
+        if (tsEvent.composedPath?.()[0]?.classList?.contains("ts-prompt-field")
+            && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(tsEvent.key)) {
+            tsEvent.stopPropagation();
             return;
         }
         if (tsEvent.key === "Tab") {
@@ -2108,7 +2181,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             case "workflow": tsValue = tsAsset.workflow_text; break;
             case "negative_prompt": tsValue = tsAsset.negative_prompt_text; break;
             case "seed": tsValue = tsAsset.seed; break;
-            case "models": tsValue = Array.isArray(tsAsset.models) ? tsAsset.models.join("\n") : ""; break;
+            case "models": tsValue = tsModelLabels(tsAsset).map((tsEntry) => tsEntry.label).join("\n"); break;
             case "generation_parameters": tsValue = tsFormatGenerationParameters(tsAsset); break;
             case "prompt": tsValue = tsAsset.prompt_text; break;
             default: return;
@@ -2117,14 +2190,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             return;
         }
         const tsCopied = await tsCopyText(tsValue);
-        tsShowToast(
-            tsCopied ? "success" : "error",
-            tsCopied ? this.tsT("toast.copied", "Copied") : this.tsT("toast.copyFailed", "Copy failed"),
-            tsCopied ? "" : tsExplainError({ code: "CLIPBOARD" }),
-        );
-        if (tsCopied && tsButton.isConnected) {
-            // The button itself confirms, where the eye already is; the toast
-            // appears in a corner.
+        if (!tsCopied) {
+            tsShowToast("error", this.tsT("toast.copyFailed", "Copy failed"), tsExplainError({ code: "CLIPBOARD" }));
+        } else if (!tsButton.isConnected) {
+            tsShowToast("success", this.tsT("toast.copied", "Copied"));
+        } else if (!tsButton.dataset.copied) {
             const tsLabel = tsButton.textContent;
             tsButton.dataset.copied = "true";
             tsButton.textContent = this.tsT("toast.copied", "Copied");
@@ -2314,6 +2384,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsButton.title = tsTitle;
         };
         const tsDownloadLabel = tsAsset?.type === "video" ? this.tsT("button.downloadVideo", "Download video") : this.tsT("button.download", "Download");
+        if (this.tsRefs.tsMoreActions) {
+            this.tsRefs.tsMoreActions.title = this.tsT("menu.fileActions", "More file actions");
+            this.tsRefs.tsMoreActions.setAttribute("aria-label", this.tsRefs.tsMoreActions.title);
+        }
         tsLabelButton(this.tsRefs.tsDownloadButton, tsDownloadLabel, this.tsT("tooltip.viewerDownload", "Download the original file"));
         tsLabelButton(this.tsRefs.tsOpenInNewTabButton, this.tsT("button.openInNewTab", "Open In New Tab"), this.tsT("tooltip.viewerOpenTab", "Open the original file in a new browser tab"));
         tsLabelButton(this.tsRefs.tsShowInFolderButton, this.tsT("button.showInFolder", "Show In Folder"), this.tsT("tooltip.viewerShowInFolder", "Open the folder that holds this file, with the file selected"));
