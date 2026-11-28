@@ -90,18 +90,18 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 
 | 버튼 | 동작 |
 |:---:|---|
-| `P` | 프롬프트 복사 |
-| `W` | workflow 복사 *(PNG 에 실제로 workflow 데이터가 있을 때만)* |
-| `D` | 다운로드 |
-| `X` | 시스템 휴지통으로 *(root 가 삭제를 허용하는 경우에만)* |
+| 텍스트 문서 | 프롬프트 복사 |
+| 연결된 노드 | workflow 복사 *(PNG 에 실제로 workflow 데이터가 있을 때만)* |
+| 다운로드 화살표 | 다운로드 |
+| 휴지통 | 시스템 휴지통으로 *(root 가 삭제를 허용하는 경우에만)* |
 
 #### Workflow 카드 버튼
 
 | 버튼 | 동작 |
 |:---:|---|
-| `L` · 더블 클릭 | ComfyUI 로 불러오기 |
-| `D` | workflow JSON 다운로드 |
-| `X` | workflow + 일치하는 미리보기 sidecar 를 휴지통으로 |
+| 열기 화살표 · 더블 클릭 | ComfyUI 로 불러오기 |
+| 다운로드 화살표 | workflow JSON 다운로드 |
+| 휴지통 | workflow + 일치하는 미리보기 sidecar 를 휴지통으로 |
 
 ### 🎯 ComfyUI 네이티브 통합
 

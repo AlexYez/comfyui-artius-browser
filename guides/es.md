@@ -91,18 +91,18 @@ Luego **reinicia ComfyUI** y haz un **hard refresh** del navegador con `Ctrl+F5`
 
 | Botón | Acción |
 |:---:|---|
-| `P` | Copiar prompt |
-| `W` | Copiar workflow *(solo cuando el PNG realmente contiene datos de workflow)* |
-| `D` | Descargar |
-| `X` | Enviar a la papelera *(solo donde el root permite borrado)* |
+| Hojas con texto | Copiar prompt |
+| Nodos conectados | Copiar workflow *(solo cuando el PNG realmente contiene datos de workflow)* |
+| Flecha de descarga | Descargar |
+| Papelera | Enviar a la papelera *(solo donde el root permite borrado)* |
 
 #### Botones de la tarjeta de workflow
 
 | Botón | Acción |
 |:---:|---|
-| `L` · doble clic | Cargar workflow en ComfyUI |
-| `D` | Descargar JSON del workflow |
-| `X` | Enviar a la papelera workflow + previews sidecar coincidentes |
+| Flecha de apertura · doble clic | Cargar workflow en ComfyUI |
+| Flecha de descarga | Descargar JSON del workflow |
+| Papelera | Enviar a la papelera workflow + previews sidecar coincidentes |
 
 ### 🎯 Integración nativa con ComfyUI
 

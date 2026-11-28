@@ -83,6 +83,20 @@ const tsGridOverscanRows = Math.max(0, Number(tsPanelSettings.gridOverscanRows |
 const tsCardChromeScale = tsPanelSettings.cardChromeScale;
 const ts3DThumbnailSettings = tsPanelSettings.threeDThumbnails;
 
+// Each source has its own silhouette: lined pages for prompt text, a
+// connected graph for the embedded workflow.
+const tsCardIconPaths = Object.freeze({
+    copy: '<path d="M7 5H4v16h12v-3"/><rect x="8" y="2" width="12" height="15" rx="2"/><path d="M11 6h6m-6 4h6m-6 3h3"/>',
+    workflow: '<rect x="2" y="9" width="6" height="6" rx="1.3"/><rect x="16" y="2" width="6" height="6" rx="1.3"/><rect x="16" y="16" width="6" height="6" rx="1.3"/><path d="M8 12h4V5h4m-4 7v7h4"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+    delete: '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+    "load-workflow": '<path d="M10 4h10v16H10M3 12h12m-5-5 5 5-5 5"/>',
+});
+
+function tsCardIcon(tsAction) {
+    return `<svg class="ts-action-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${tsCardIconPaths[tsAction]}</svg>`;
+}
+
 export class TSArtiusBrowserPanel extends HTMLElement {
     constructor() {
         super();
@@ -1232,8 +1246,6 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         });
         this.tsRefs.tsSearchScope.addEventListener("click", () => {
             this.tsState.tsSearchScope = this.tsState.tsSearchScope === "all" ? "filename" : "all";
-            this.tsSetToggleState(this.tsRefs.tsSearchScope, this.tsState.tsSearchScope === "all");
-            this.tsApplySearchScopeInset();
             this.tsRenderSearchHint();
             this.tsQueueSaveUISettings();
             if (String(this.tsState.tsSearch || "").trim()) {
@@ -1544,13 +1556,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRenderSelectionButtons();
         this.tsRefs.tsToolbarResizer.title = this.tsT("tooltip.toolbarResize", "Drag to resize the toolbar.");
         this.tsRefs.tsGalleryContent.setAttribute("aria-label", this.tsT("aria.gallery", "Asset grid"));
-        this.tsRefs.tsSearchScope.textContent = this.tsT("button.searchPrompts", "Prompt");
-        this.tsRefs.tsSearchScope.title = this.tsT("tooltip.searchPrompts", "Also search inside prompts and model names (not just filenames).");
-        this.tsSetToggleState(this.tsRefs.tsSearchScope, this.tsState.tsSearchScope === "all");
-        this.tsApplySearchScopeInset();
+        this.tsRenderSearchHint();
         this.tsRefs.tsFavoritesToggle.textContent = this.tsT("button.favorites", "Favorites");
         this.tsRefs.tsFavoritesToggle.title = this.tsT("tooltip.favorites", "Show only assets you starred.");
-        this.tsRefs.tsFiltersToggle.textContent = this.tsT("button.filters", "Filters");
         this.tsRefs.tsFiltersToggle.title = this.tsT("tooltip.filters", "Filter assets by date and resolution.");
         this.tsRefs.tsFilterLabelDate.textContent = this.tsT("filter.date", "Date");
         this.tsRefs.tsFilterLabelWidth.textContent = this.tsT("filter.width", "Width");
@@ -1645,6 +1653,11 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     tsRenderSearchHint() {
         const tsWorkflowSection = this.tsIsWorkflowSection();
         const tsPromptScope = !tsWorkflowSection && this.tsState.tsSearchScope === "all";
+        this.tsRefs.tsSearchScope.textContent = tsPromptScope
+            ? this.tsT("button.searchPrompts", "Name and text") : this.tsT("button.searchFilename", "Filename");
+        this.tsRefs.tsSearchScope.title = this.tsT("tooltip.searchPrompts", "Toggle between filenames only and filenames, prompts and model names.");
+        this.tsSetToggleState(this.tsRefs.tsSearchScope, tsPromptScope);
+        this.tsApplySearchScopeInset();
         this.tsRefs.tsSearch.placeholder = tsWorkflowSection
             ? this.tsT("placeholder.search.workflows", "Search workflow filename...")
             : tsPromptScope
@@ -1774,14 +1787,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     tsHasActiveFilters() {
-        return Boolean(
-            this.tsState.tsFilterDateFrom
-            || this.tsState.tsFilterDateTo
-            || this.tsState.tsFilterMinWidth
-            || this.tsState.tsFilterMaxWidth
-            || this.tsState.tsFilterMinHeight
-            || this.tsState.tsFilterMaxHeight,
-        );
+        return this.tsActiveFilterCount() > 0;
+    }
+
+    tsActiveFilterCount() {
+        const s = this.tsState;
+        return [s.tsFilterDateFrom || s.tsFilterDateTo, s.tsFilterMinWidth || s.tsFilterMaxWidth,
+            s.tsFilterMinHeight || s.tsFilterMaxHeight].filter(Boolean).length;
     }
 
     tsBuildActiveFilters() {
@@ -1812,12 +1824,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
 
     // Two different facts used to share one highlight: "the filter row is
     // open" and "filters are narrowing the grid". The first is the button's
-    // pressed state; the second is a dot, so a closed row with active filters
+    // pressed state; the second is a count, so a closed row with active filters
     // still says so.
     tsRenderFiltersToggle() {
         this.tsSetToggleState(this.tsRefs.tsFiltersToggle, Boolean(this.tsState.tsFiltersOpen));
-        this.tsRefs.tsFiltersToggle.dataset.applied = String(this.tsHasActiveFilters());
-        this.tsRefs.tsFiltersToggle.title = this.tsHasActiveFilters()
+        const tsCount = this.tsActiveFilterCount();
+        const tsLabel = this.tsT("button.filters", "Filters");
+        this.tsRefs.tsFiltersToggle.textContent = tsCount ? `${tsLabel} · ${tsCount}` : tsLabel;
+        this.tsRefs.tsFiltersToggle.title = tsCount
             ? this.tsBuildFilterContext().join(" · ")
             : this.tsT("tooltip.filters", "Filter assets by date and resolution.");
     }
@@ -3051,8 +3065,6 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsAction = tsButton.dataset.emptyAction;
         if (tsAction === "search-prompts") {
             this.tsState.tsSearchScope = "all";
-            this.tsSetToggleState(this.tsRefs.tsSearchScope, true);
-            this.tsApplySearchScopeInset();
             this.tsRenderSearchHint();
             this.tsQueueSaveUISettings();
             this.tsFetchAssets(true);
@@ -3272,8 +3284,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsMediaMarkup = this.tsBuildCardMediaMarkup(tsItem, tsPreviewURL);
         const tsDeleteAllowed = tsWorkflowSection || tsItem.allow_delete;
         // Every card button carries its full name for assistive technology;
-        // the single letter on screen is only a visual shorthand.
-        const tsActionButton = (tsAction, tsLetter, tsLabel, tsExtra = "") => `<button type="button" data-action="${tsAction}" data-card-id="${tsItem.id}" title="${this.tsEscapeAttribute(tsLabel)}" aria-label="${this.tsEscapeAttribute(tsLabel)}"${tsExtra}>${tsLetter}</button>`;
+        // the icon itself is decorative to a screen reader.
+        const tsActionButton = (tsAction, tsLabel, tsExtra = "") => `<button type="button" data-action="${tsAction}" data-card-id="${tsItem.id}" title="${this.tsEscapeAttribute(tsLabel)}" aria-label="${this.tsEscapeAttribute(tsLabel)}"${tsExtra}>${tsCardIcon(tsAction)}</button>`;
         const tsFavoriteLabel = tsItem.is_favorite
             ? this.tsT("button.unfavorite", "Remove from favorites")
             : this.tsT("button.favorite", "Add to favorites");
@@ -3301,13 +3313,12 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         >★</button>
                     `}
                     <div class="ts-card-actions">
-                        ${tsWorkflowSection ? tsActionButton("load-workflow", "L", this.tsT("button.loadWorkflow", "Load Workflow")) : ""}
-                        ${tsShowCopyAction ? tsActionButton("copy", "P", this.tsT("button.copyPrompt", "Copy Prompt")) : ""}
-                        ${tsShowWorkflowAction ? tsActionButton("workflow", "W", this.tsT("button.copyWorkflow", "Copy Workflow")) : ""}
-                        ${tsActionButton("download", "D", this.tsT("button.download", "Download"))}
+                        ${tsWorkflowSection ? tsActionButton("load-workflow", this.tsT("button.loadWorkflow", "Load Workflow")) : ""}
+                        ${tsShowCopyAction ? tsActionButton("copy", this.tsT("button.copyPrompt", "Copy Prompt")) : ""}
+                        ${tsShowWorkflowAction ? tsActionButton("workflow", this.tsT("button.copyWorkflow", "Copy Workflow")) : ""}
+                        ${tsActionButton("download", this.tsT("button.download", "Download"))}
                         ${tsActionButton(
                             "delete",
-                            "X",
                             tsDeleteAllowed
                                 ? this.tsT("button.moveToTrash", "Move to trash")
                                 : this.tsT("tooltip.deleteNotAllowed", "Deleting is turned off for this folder"),
@@ -3561,17 +3572,20 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 this.tsReportActionFailure(this.tsT("toast.copyFailed", "Copy failed"), { code: "CLIPBOARD" });
                 return;
             }
-            tsShowToast("success", tsSuccess);
             if (tsButton?.isConnected) {
                 tsButton.textContent = "✓";
+                tsButton.setAttribute("aria-label", this.tsT("toast.copied", "Copied"));
                 tsButton.title = this.tsT("toast.copied", "Copied");
                 window.setTimeout(() => {
                     if (!tsButton.isConnected) return;
-                    tsButton.textContent = tsButton.dataset.action === "workflow" ? "W" : "P";
+                    tsButton.innerHTML = tsCardIcon(tsButton.dataset.action);
                     tsButton.title = tsButton.dataset.action === "workflow"
                         ? this.tsT("button.copyWorkflow", "Copy Workflow")
                         : this.tsT("button.copyPrompt", "Copy Prompt");
+                    tsButton.setAttribute("aria-label", tsButton.title);
                 }, 1200);
+            } else {
+                tsShowToast("success", tsSuccess);
             }
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser copy failed", tsError);
@@ -4039,12 +4053,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             },
             {
                 tsHeading: this.tsT("shortcuts.cardButtons", "Card buttons (hover)"),
+                tsIcons: true,
                 tsRows: [
-                    ["P", this.tsT("shortcuts.copyPrompt", "Copy prompt")],
-                    ["W", this.tsT("shortcuts.copyWorkflow", "Copy embedded workflow")],
-                    ["D", this.tsT("shortcuts.download", "Download")],
-                    ["X", this.tsT("shortcuts.delete", "Send to trash")],
-                    ["L", this.tsT("shortcuts.loadWorkflow", "Load workflow")],
+                    ["copy", this.tsT("shortcuts.copyPrompt", "Copy prompt")],
+                    ["workflow", this.tsT("shortcuts.copyWorkflow", "Copy embedded workflow")],
+                    ["download", this.tsT("shortcuts.download", "Download")],
+                    ["delete", this.tsT("shortcuts.delete", "Send to trash")],
+                    ["load-workflow", this.tsT("shortcuts.loadWorkflow", "Load workflow")],
                 ],
             },
             {
@@ -4063,7 +4078,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                     <h4>${this.tsEscapeHTML(tsSection.tsHeading)}</h4>
                     ${tsSection.tsRows.map(([tsKeys, tsDesc]) => `
                         <div class="ts-shortcuts-row">
-                            <kbd>${this.tsEscapeHTML(tsKeys)}</kbd>
+                            <kbd>${tsSection.tsIcons ? tsCardIcon(tsKeys) : this.tsEscapeHTML(tsKeys)}</kbd>
                             <span>${this.tsEscapeHTML(tsDesc)}</span>
                         </div>
                     `).join("")}

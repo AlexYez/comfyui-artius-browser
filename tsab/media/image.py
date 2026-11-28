@@ -131,7 +131,7 @@ class TSImageHandler:
         return ts_metadata
 
     def TSExtractMetadata(self, ts_row) -> dict[str, str]:
-        ts_generation = TSResolveImageGeneration(self._TSReadImageMetadata(ts_row["path"]))
+        ts_generation = TSResolveImageGeneration(self._TSReadImageMetadata(ts_row["path"]), Path(ts_row["path"]).stem)
         ts_metadata_payload: dict = {"image_metadata_version": TS_IMAGE_METADATA_VERSION}
         if any((ts_generation.ts_positive, ts_generation.ts_negative, ts_generation.ts_seed,
                 ts_generation.ts_models, ts_generation.ts_workflow, ts_generation.ts_parameters)):
@@ -142,6 +142,8 @@ class TSImageHandler:
                 seed=ts_generation.ts_seed,
                 models=ts_generation.ts_models,
             )
+        if ts_generation.ts_loras:
+            ts_metadata_payload["lora_strengths"] = ts_generation.ts_loras
         if ts_generation.ts_parameters:
             ts_metadata_payload["generation_parameters"] = ts_generation.ts_parameters
             if ts_generation.ts_parameters_are_defaults:

@@ -4,6 +4,18 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.10] - 2026-11-29
+
+### Fixed
+
+- Lightbox metadata for ComfyUI images follows the generation graph to identify the primary sampler's seed and the models and LoRAs used for the output. Bypassed branches are excluded when the graph identifies them. LoRA strengths appear alongside their names when available.
+
+### Changed
+
+- Positive and negative prompts stay at the top of the lightbox in compact, scrollable fields. On narrow screens, secondary file actions share a menu.
+- Thumbnail actions use icons with tooltips. Copying a prompt or workflow shows confirmation on the button.
+- The search switch names both scopes. The filter button shows how many conditions are active, counting each range once.
+
 ## [1.20.9] - 2026-11-26
 
 ### Changed

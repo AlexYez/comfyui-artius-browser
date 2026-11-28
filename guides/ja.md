@@ -90,18 +90,18 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 
 | ボタン | 動作 |
 |:---:|---|
-| `P` | プロンプトをコピー |
-| `W` | workflow をコピー *(PNG が実際に workflow データを持っている場合のみ)* |
-| `D` | ダウンロード |
-| `X` | システムのゴミ箱へ *(root が削除を許可している場所のみ)* |
+| テキストの用紙 | プロンプトをコピー |
+| 接続されたノード | workflow をコピー *(PNG が実際に workflow データを持っている場合のみ)* |
+| ダウンロード矢印 | ダウンロード |
+| ゴミ箱 | システムのゴミ箱へ *(root が削除を許可している場所のみ)* |
 
 #### Workflow カードのボタン
 
 | ボタン | 動作 |
 |:---:|---|
-| `L` · ダブルクリック | ComfyUI に読み込む |
-| `D` | workflow JSON をダウンロード |
-| `X` | workflow + 一致するプレビューサイドカーをゴミ箱へ |
+| 開く矢印 · ダブルクリック | ComfyUI に読み込む |
+| ダウンロード矢印 | workflow JSON をダウンロード |
+| ゴミ箱 | workflow + 一致するプレビューサイドカーをゴミ箱へ |
 
 ### 🎯 ComfyUI ネイティブ統合
 

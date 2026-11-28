@@ -90,18 +90,18 @@ Poi **riavvia ComfyUI** e fai un **hard refresh** del browser con `Ctrl+F5`.
 
 | Pulsante | Azione |
 |:---:|---|
-| `P` | Copia prompt |
-| `W` | Copia workflow *(solo quando il PNG contiene davvero dati di workflow)* |
-| `D` | Scarica |
-| `X` | Invia al cestino di sistema *(solo dove il root permette l'eliminazione)* |
+| Fogli di testo | Copia prompt |
+| Nodi collegati | Copia workflow *(solo quando il PNG contiene davvero dati di workflow)* |
+| Freccia di download | Scarica |
+| Cestino | Invia al cestino di sistema *(solo dove il root permette l'eliminazione)* |
 
 #### Pulsanti della card workflow
 
 | Pulsante | Azione |
 |:---:|---|
-| `L` · doppio clic | Carica workflow in ComfyUI |
-| `D` | Scarica JSON del workflow |
-| `X` | Sposta workflow + anteprime sidecar corrispondenti nel cestino |
+| Freccia di apertura · doppio clic | Carica workflow in ComfyUI |
+| Freccia di download | Scarica JSON del workflow |
+| Cestino | Sposta workflow + anteprime sidecar corrispondenti nel cestino |
 
 ### 🎯 Integrazione nativa con ComfyUI
 

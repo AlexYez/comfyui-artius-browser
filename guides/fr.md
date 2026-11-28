@@ -91,18 +91,18 @@ Puis **redémarrez ComfyUI** et faites un **rafraîchissement forcé** du naviga
 
 | Bouton | Action |
 |:---:|---|
-| `P` | Copier le prompt |
-| `W` | Copier le workflow *(uniquement quand le PNG contient vraiment des données de workflow)* |
-| `D` | Télécharger |
-| `X` | Envoyer à la corbeille système *(uniquement là où le root autorise la suppression)* |
+| Feuilles de texte | Copier le prompt |
+| Nœuds reliés | Copier le workflow *(uniquement quand le PNG contient vraiment des données de workflow)* |
+| Flèche de téléchargement | Télécharger |
+| Corbeille | Envoyer à la corbeille système *(uniquement là où le root autorise la suppression)* |
 
 #### Boutons de la carte workflow
 
 | Bouton | Action |
 |:---:|---|
-| `L` · double-clic | Charger le workflow dans ComfyUI |
-| `D` | Télécharger le JSON du workflow |
-| `X` | Envoyer à la corbeille le workflow + sidecars d'aperçu correspondants |
+| Flèche d’ouverture · double-clic | Charger le workflow dans ComfyUI |
+| Flèche de téléchargement | Télécharger le JSON du workflow |
+| Corbeille | Envoyer à la corbeille le workflow + sidecars d'aperçu correspondants |
 
 ### 🎯 Intégration native avec ComfyUI
 

@@ -90,18 +90,18 @@ Danach **ComfyUI neu starten** und im Browser mit `Ctrl+F5` einen **Hard Refresh
 
 | Button | Aktion |
 |:---:|---|
-| `P` | Prompt kopieren |
-| `W` | Workflow kopieren *(nur wenn das PNG tatsächlich Workflow-Daten enthält)* |
-| `D` | Herunterladen |
-| `X` | In den Systempapierkorb *(nur dort, wo das Root das Löschen erlaubt)* |
+| Textseiten | Prompt kopieren |
+| Verbundene Knoten | Workflow kopieren *(nur wenn das PNG tatsächlich Workflow-Daten enthält)* |
+| Downloadpfeil | Herunterladen |
+| Papierkorb | In den Systempapierkorb *(nur dort, wo das Root das Löschen erlaubt)* |
 
 #### Buttons auf Workflow-Karten
 
 | Button | Aktion |
 |:---:|---|
-| `L` · Doppelklick | Workflow in ComfyUI laden |
-| `D` | Workflow-JSON herunterladen |
-| `X` | Workflow + passende Vorschau-Sidecars in den Papierkorb |
+| Öffnen-Pfeil · Doppelklick | Workflow in ComfyUI laden |
+| Downloadpfeil | Workflow-JSON herunterladen |
+| Papierkorb | Workflow + passende Vorschau-Sidecars in den Papierkorb |
 
 ### 🎯 Native ComfyUI-Integration
 
