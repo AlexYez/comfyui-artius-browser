@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from graphlib import CycleError, TopologicalSorter
 
 
 def TSExtractPromptPartsFromPromptField(ts_prompt_value) -> tuple[str, str]:
@@ -198,10 +199,30 @@ TS_MAX_MODEL_ENTRIES = 32
 TS_MAX_MODEL_NAME_LENGTH = 256
 
 
+def TSOrderedModelNodes(dependencies):
+    """Return upstream loaders first, preserving a stable fallback for malformed cycles."""
+    try:
+        return list(TopologicalSorter(dependencies).static_order())
+    except CycleError:
+        return list(dependencies)
+
+
+def TSModelDisplayPriority(kind, field):
+    if field == "vae_name" or "vaeloader" in kind:
+        return 3
+    if field == "lora_name" or "lora" in kind:
+        return 1
+    if field in ("ckpt_name", "unet_name") or "checkpointloader" in kind:
+        return 0
+    if field in ("gguf_name", "model_name") and not any(tag in kind for tag in ("clip", "control", "upscale", "style")):
+        return 0
+    return 2
+
+
 def TSExtractModelsFromPromptField(ts_prompt_value) -> list[str]:
     """Collect model/LoRA/VAE file references from the PNG ``Prompt`` JSON.
 
-    Returns the distinct references in traversal order. Linked inputs are
+    Returns the distinct references in display order. Linked inputs are
     ``[node_id, slot]`` lists and are skipped - only literal strings that the
     node actually loaded are reported.
     """
@@ -216,14 +237,16 @@ def TSExtractModelsFromPromptField(ts_prompt_value) -> list[str]:
         return []
     if not isinstance(ts_prompt_payload, dict):
         return []
-    ts_models: list[str] = []
+    ts_nodes = {key: node for key, node in ts_prompt_payload.items()
+                if isinstance(node, dict) and isinstance(node.get("inputs"), dict)}
+    ts_dependencies = {key: [str(v[0]) for v in node["inputs"].values()
+                             if isinstance(v, list) and len(v) == 2 and type(v[0]) in (int, str)
+                             and type(v[1]) is int and str(v[0]) in ts_nodes] for key, node in ts_nodes.items()}
+    ts_models: list[tuple[int, str]] = []
     ts_seen: set[str] = set()
-    for ts_node in ts_prompt_payload.values():
-        if not isinstance(ts_node, dict):
-            continue
-        ts_inputs = ts_node.get("inputs")
-        if not isinstance(ts_inputs, dict):
-            continue
+    for ts_id in TSOrderedModelNodes(ts_dependencies):
+        ts_node = ts_nodes[ts_id]
+        ts_inputs = ts_node["inputs"]
         for ts_key, ts_value in ts_inputs.items():
             if not isinstance(ts_value, str):
                 continue
@@ -238,10 +261,12 @@ def TSExtractModelsFromPromptField(ts_prompt_value) -> list[str]:
             if ts_dedupe_key in ts_seen:
                 continue
             ts_seen.add(ts_dedupe_key)
-            ts_models.append(ts_clean)
+            ts_models.append((TSModelDisplayPriority(str(ts_node.get("class_type", "")).lower(), ts_key_text), ts_clean))
             if len(ts_models) >= TS_MAX_MODEL_ENTRIES:
-                return ts_models
-    return ts_models
+                break
+        if len(ts_models) >= TS_MAX_MODEL_ENTRIES:
+            break
+    return [name for _, name in sorted(ts_models, key=lambda item: item[0])]
 
 
 def _TSNormalizeSeedValue(ts_value) -> str:

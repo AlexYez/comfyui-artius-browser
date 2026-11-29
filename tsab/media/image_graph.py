@@ -7,7 +7,10 @@ from collections import defaultdict
 from graphlib import CycleError, TopologicalSorter
 from pathlib import PurePosixPath
 
-from .prompt_metadata import TS_MAX_MODEL_ENTRIES, TS_MAX_MODEL_NAME_LENGTH, TS_MODEL_FILE_EXTENSIONS, TS_MODEL_INPUT_KEYS
+from .prompt_metadata import (
+    TS_MAX_MODEL_ENTRIES, TS_MAX_MODEL_NAME_LENGTH, TS_MODEL_FILE_EXTENSIONS, TS_MODEL_INPUT_KEYS,
+    TSModelDisplayPriority, TSOrderedModelNodes,
+)
 
 
 def _link(value):
@@ -188,6 +191,7 @@ def TSImageGraphFacts(graph, filename=""):
     todo = list(roots)
     used = set()
     slots = defaultdict(set)
+    dependencies = defaultdict(dict)
     while todo:
         ref = todo.pop()
         if ref in used or ref[0] not in nodes:
@@ -196,20 +200,31 @@ def TSImageGraphFacts(graph, filename=""):
         node = nodes[ref[0]]
         if node.get("mode") not in (2, 4):
             slots[ref[0]].add(ref[1])
-        todo.extend(p for value in _inputs_for_slot(nodes, node, ref[1]).values() if (p := _link(value)))
+        parents = [p for value in _inputs_for_slot(nodes, node, ref[1]).values()
+                   if (p := _link(value)) and p[0] in nodes]
+        dependencies[ref[0]].update(dict.fromkeys(p[0] for p in parents))
+        todo.extend(parents)
 
     names = {}
+    priorities = {}
     weights = []
 
-    def add(name):
+    def add(name, priority):
         if not isinstance(name, str) or not (0 < len(name.strip()) <= TS_MAX_MODEL_NAME_LENGTH):
             return ""
         name = name.strip()
         if len(names) >= TS_MAX_MODEL_ENTRIES and name.casefold() not in names:
             return ""
-        return names.setdefault(name.casefold(), name)
+        key = name.casefold()
+        priorities[key] = min(priority, priorities.get(key, priority))
+        return names.setdefault(key, name)
 
-    for key, outputs in slots.items():
+    # Dependencies establish stack order even when node IDs and the serialized
+    # node order differ from execution order. Bypasses still connect the chain.
+    for key in TSOrderedModelNodes(dependencies):
+        if key not in slots:
+            continue
+        outputs = slots[key]
         node = nodes[key]
         kind = node["class_type"].lower()
         if "lora" in kind:
@@ -225,12 +240,13 @@ def TSImageGraphFacts(graph, filename=""):
                         continue
                     if not isinstance(value, bool) and math.isfinite(number) and number != 0:
                         record[label] = number
-                if record and len(weights) < 128 and (name := add(name)):
+                if record and len(weights) < 128 and (name := add(name, 1)):
                     record["name"] = name
                     weights.append(record)
         else:
             for field, value in node["inputs"].items():
                 if field in TS_MODEL_INPUT_KEYS or ("loader" in kind and isinstance(value, str)
                                                     and value.lower().endswith(TS_MODEL_FILE_EXTENSIONS)):
-                    add(value)
-    return _main_seed(nodes, roots, used), list(names.values()), weights, set(slots)
+                    add(value, TSModelDisplayPriority(kind, field))
+    models = [names[key] for key in sorted(names, key=priorities.__getitem__)]
+    return _main_seed(nodes, roots, used), models, weights, set(slots)

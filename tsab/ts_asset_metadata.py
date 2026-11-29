@@ -19,6 +19,9 @@ def TSNeedsPromptMetadataRefresh(ts_asset_type: str, ts_metadata, *, ts_on_acces
             return False
     elif ts_asset_type != "video":
         return False
+    elif ts_on_access and isinstance(ts_blob.get("models"), list) and len(ts_blob["models"]) > 1:
+        if not ts_blob.get("models_in_application_order"):
+            return True
     try:
         return int(ts_blob.get("prompt_parts_version") or 0) < TS_PROMPT_PARTS_VERSION
     except (TypeError, ValueError, OverflowError):

@@ -481,10 +481,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-model-list {
                     display: flex;
-                    flex-wrap: wrap;
+                    flex-direction: column;
+                    align-items: flex-start;
                     gap: 6px;
                 }
                 .ts-model-chip {
+                    max-width: 100%;
+                    box-sizing: border-box;
                     padding: 3px 8px;
                     border: 1px solid var(--ts-border);
                     border-radius: 999px;
@@ -1440,6 +1443,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 return tsDetail || tsAsset;
             }
             this.tsItems[tsItemIndex] = { ...tsCurrentAsset, ...(tsDetail || {}) };
+            if (tsDetail?.detail_loaded) this.tsOnDetail?.(tsDetail);
             // During a swap the detail only merges: the swap's own render
             // (which is coming) builds the stage and the panel from it, once.
             if (tsItemIndex === this.tsIndex && tsRequestToken === this.tsDetailRequestToken && !this.tsSwapPending) {
@@ -1462,6 +1466,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsItems = Array.isArray(tsItems) ? [...tsItems] : [];
         this.tsIndex = Math.max(0, Math.min(tsIndex, this.tsItems.length - 1));
         this.tsOnChange = tsOnChange;
+        this.tsOnDetail = tsOptions?.tsOnDetail;
         this.tsGetItems = typeof tsOptions?.tsGetItems === "function" ? tsOptions.tsGetItems : null;
         this.tsRequestMore = typeof tsOptions?.tsRequestMore === "function" ? tsOptions.tsRequestMore : null;
         this.tsCanLoadMore = typeof tsOptions?.tsCanLoadMore === "function" ? tsOptions.tsCanLoadMore : null;
@@ -1571,6 +1576,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsStageRenderToken += 1;
         this.tsSwapPending = false;
         this.tsOnDeleted = null;
+        this.tsOnDetail = null;
         window.removeEventListener("keydown", this.tsBoundKeydown, true);
         this.tsRender();
         const tsReturnFocus = this.tsReturnFocus;

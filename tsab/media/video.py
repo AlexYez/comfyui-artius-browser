@@ -87,6 +87,8 @@ class TSVideoHandler:
             "seed": ts_seed_text,
             "models": ts_models,
         }
+        if len(ts_models) > 1:
+            ts_metadata_payload["models_in_application_order"] = True
         return {
             "metadata": TSJsonDumps(ts_metadata_payload),
             "prompt_text": ts_prompt_text,

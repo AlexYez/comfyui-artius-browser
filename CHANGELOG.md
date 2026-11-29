@@ -4,6 +4,14 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.11] - 2026-11-29
+
+### Changed
+
+- The lightbox lists models vertically, starting with the base model, followed by LoRAs in application order and the separate VAE at the end. Copying preserves the order and any recorded strengths, including repeated applications of the same LoRA.
+- Sort controls name the active order. Filter reset buttons say which restrictions they clear. Inverted ranges show an inline explanation and keep the previous results visible while you edit.
+- Clearing a selection is easier to spot. Image cards and menus hide the prompt copy action once metadata confirms the prompt is absent. Lightbox copy buttons identify their field in tooltips and screen readers.
+
 ## [1.20.10] - 2026-11-29
 
 ### Fixed
