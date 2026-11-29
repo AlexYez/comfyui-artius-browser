@@ -17,6 +17,11 @@ export function tsResolveChannelLayoutLabel(tsChannelCount, tsLabels = {}) {
     return "";
 }
 
+function tsCopyButton(tsField, tsLabel, tsDescription, tsDeps) {
+    const tsName = tsDeps.escapeAttribute(tsDescription);
+    return `<button class="ts-meta-copy" type="button" data-copy-field="${tsDeps.escapeAttribute(tsField)}" title="${tsName}" aria-label="${tsName}">${tsDeps.escapeHTML(tsLabel)}</button>`;
+}
+
 export function tsBuildPromptMetaBlock(tsOptions = {}) {
     if (!tsOptions.text) {
         return tsOptions.emptyText ? `<p class="ts-meta-note">${tsOptions.escapeHTML(tsOptions.emptyText)}</p>` : "";
@@ -26,7 +31,7 @@ export function tsBuildPromptMetaBlock(tsOptions = {}) {
         <div class="ts-meta-block">
             <div class="ts-meta-row">
                 <h4>${tsOptions.escapeHTML(tsOptions.title)}</h4>
-                <button class="ts-meta-copy" type="button" data-copy-field="${tsOptions.escapeAttribute(tsOptions.field)}">${tsOptions.copyLabel}</button>
+                ${tsCopyButton(tsOptions.field, tsOptions.copyLabel, tsOptions.copyDescription || tsOptions.title, tsOptions)}
             </div>
             <div class="ts-prompt${tsPrompt ? " ts-prompt-field" : ""}"${tsPrompt ? ` tabindex="0" role="region" aria-label="${tsOptions.escapeAttribute(tsOptions.title)}"` : ""}>${tsOptions.escapeHTML(tsOptions.text)}</div>
         </div>
@@ -55,23 +60,29 @@ export function tsFormatGenerationParameters(tsAsset, tsOmitShownSeed = false) {
 }
 
 export function tsModelLabels(tsAsset, tsShort = false) {
-    const tsWeights = new Map();
+    const tsModels = (Array.isArray(tsAsset?.models) ? tsAsset.models : []).filter(Boolean);
+    const tsModelNames = new Set(tsModels);
+    const tsName = (tsPath) => tsShort ? String(tsPath).split(/[\\/]/).pop() : tsPath;
+    const tsLoras = [];
+    const tsLoraNames = new Set();
     for (const tsRow of Array.isArray(tsAsset?.metadata?.lora_strengths) ? tsAsset.metadata.lora_strengths : []) {
-        if (!tsRow || typeof tsRow.name !== "string") continue;
+        if (!tsRow || !tsModelNames.has(tsRow.name)) continue;
         const tsParts = [];
         if (Number.isFinite(tsRow.model)) tsParts.push(`MODEL × ${tsRow.model}`);
         if (Number.isFinite(tsRow.clip)) tsParts.push(`CLIP × ${tsRow.clip}`);
         const tsShared = tsRow.weight ?? (tsRow.model === tsRow.clip ? tsRow.model : undefined);
         if (!tsParts.length && !Number.isFinite(tsShared)) continue;
         const tsLabel = Number.isFinite(tsShared) ? `LoRA × ${tsShared}` : `LoRA · ${tsParts.join(" · ")}`;
-        if (!tsWeights.has(tsRow.name)) tsWeights.set(tsRow.name, []);
-        tsWeights.get(tsRow.name).push(tsLabel);
+        tsLoraNames.add(tsRow.name);
+        tsLoras.push({ path: tsRow.name, label: `${tsName(tsRow.name)} (${tsLabel})` });
     }
-    return (Array.isArray(tsAsset?.models) ? tsAsset.models : []).filter(Boolean).map((tsPath) => {
-        const tsName = tsShort ? String(tsPath).split(/[\\/]/).pop() : tsPath;
-        const tsSuffix = tsWeights.get(tsPath)?.join(", ");
-        return { path: tsPath, label: tsSuffix ? `${tsName} (${tsSuffix})` : tsName };
-    });
+    // Each activation keeps its position, including A → B → A at different strengths.
+    const tsResult = [];
+    for (const tsPath of tsModels) {
+        if (!tsLoraNames.has(tsPath)) tsResult.push({ path: tsPath, label: tsName(tsPath) });
+        else if (tsPath === tsLoras[0].path) tsResult.push(...tsLoras);
+    }
+    return tsResult;
 }
 
 export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
@@ -83,6 +94,7 @@ export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
             ? tsDeps.t("meta.workflowDefaults", "Workflow defaults")
             : tsDeps.t("meta.generationParameters", "Generation parameters"),
         field: "generation_parameters",
+        copyDescription: tsDeps.t("copy.parameters", "Copy generation parameters"),
         text: tsParameters,
         copyLabel: tsDeps.t("button.copy", "Copy"),
         escapeHTML: tsDeps.escapeHTML,
@@ -91,6 +103,7 @@ export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
     const tsPositivePromptMarkup = tsBuildPromptMetaBlock({
         title: tsDeps.t("meta.positivePrompt", "Positive Prompt"),
         field: "prompt",
+        copyDescription: tsDeps.t("copy.positive", "Copy positive prompt"),
         text: tsPromptText,
         emptyText: tsResolveEmptyText(tsDeps, tsDeps.t("meta.noPrompt", "No prompt metadata found.")),
         copyLabel: tsDeps.t("button.copy", "Copy"),
@@ -101,6 +114,7 @@ export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
         ? tsBuildPromptMetaBlock({
             title: tsDeps.t("meta.negativePrompt", "Negative Prompt"),
             field: "negative_prompt",
+            copyDescription: tsDeps.t("copy.negative", "Copy negative prompt"),
             text: tsNegativePromptText,
             emptyText: "",
             copyLabel: tsDeps.t("button.copy", "Copy"),
@@ -115,7 +129,7 @@ export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
                 <div class="ts-meta-row ts-seed-row">
                     <h4>${tsDeps.t("meta.seed", "Seed")}</h4>
                     <div class="ts-seed">${tsDeps.escapeHTML(tsSeedText)}</div>
-                    <button class="ts-meta-copy" type="button" data-copy-field="seed">${tsDeps.t("button.copy", "Copy")}</button>
+                    ${tsCopyButton("seed", tsDeps.t("button.copy", "Copy"), tsDeps.t("copy.seed", "Copy seed"), tsDeps)}
                 </div>
             </div>
         `
@@ -126,7 +140,7 @@ export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
             <div class="ts-meta-block">
                 <div class="ts-meta-row">
                     <h4>${tsDeps.t("meta.models", "Models")}</h4>
-                    <button class="ts-meta-copy" type="button" data-copy-field="models">${tsDeps.t("button.copy", "Copy")}</button>
+                    ${tsCopyButton("models", tsDeps.t("button.copy", "Copy"), tsDeps.t("copy.models", "Copy model list"), tsDeps)}
                 </div>
                 <div class="ts-model-list">
                     ${tsModels.map(({ path, label }) => `<span class="ts-model-chip" title="${tsDeps.escapeAttribute(path)}">${tsDeps.escapeHTML(label)}</span>`).join("")}
@@ -139,7 +153,7 @@ export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
             <div class="ts-meta-block">
                 <div class="ts-meta-row">
                     <h4>${tsDeps.t("meta.workflow", "Workflow")}</h4>
-                    <button class="ts-meta-copy" type="button" data-copy-field="workflow">${tsDeps.t("button.copyWorkflow", "Copy Workflow")}</button>
+                    ${tsCopyButton("workflow", tsDeps.t("button.copyWorkflow", "Copy Workflow"), tsDeps.t("button.copyWorkflow", "Copy Workflow"), tsDeps)}
                 </div>
             </div>
         `
@@ -216,6 +230,7 @@ export function tsBuildPromptSeedMetaMarkup(tsAsset, tsDeps) {
         ...tsDeps,
         title: tsDeps.t("meta.prompt", "Prompt"),
         field: "prompt",
+        copyDescription: tsDeps.t("button.copyPrompt", "Copy prompt"),
         text: tsAsset.prompt_text,
         emptyText: tsResolveEmptyText(tsDeps, tsDeps.t("meta.noPrompt", "No prompt metadata found.")),
         copyLabel: tsDeps.t("button.copy", "Copy"),

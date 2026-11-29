@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
+from .ts_asset_metadata import TSNeedsPromptMetadataRefresh
 from .ts_display_proxy import TS_DISPLAY_MODE_PROXY, TSResolveDisplayMode
 from .ts_utils import TSJsonLoads, TSRowValue
 
@@ -71,6 +72,10 @@ def _TSRowHasText(ts_row, ts_flag_column: str, ts_text_column: str) -> bool:
 
 def TSBuildAssetCard(ts_row, ts_roots: dict[str, dict[str, Any]], ts_preview_cache) -> dict[str, Any]:
     ts_root = ts_roots.get(str(ts_row["root_id"]), {})
+    ts_has_prompt = _TSRowHasText(ts_row, "has_prompt", "prompt_text")
+    ts_checked = ts_has_prompt
+    if not ts_checked and ts_row["type"] == "image" and ts_row["has_metadata"]:
+        ts_checked = not TSNeedsPromptMetadataRefresh("image", TSJsonLoads(TSRowValue(ts_row, "metadata", ""), {}))
     ts_preview_path = str(ts_row["preview_path"] or "")
     ts_preview_exists = False
     ts_preview_mtime_ns = 0
@@ -133,11 +138,9 @@ def TSBuildAssetCard(ts_row, ts_roots: dict[str, dict[str, Any]], ts_preview_cac
         "has_preview": bool(ts_row["has_preview"]),
         "has_metadata": bool(ts_row["has_metadata"]),
         "has_workflow": _TSRowHasText(ts_row, "has_workflow", "workflow_text"),
-        # Videos carry an embedded prompt as often as they carry a
-        # workflow, and as often as they carry neither - so the copy
-        # action on a video card is offered only when there is something
-        # to copy, rather than always, the way it is for an image.
-        "has_prompt": _TSRowHasText(ts_row, "has_prompt", "prompt_text"),
+        # A stale image can still acquire a prompt on first access.
+        "has_prompt": ts_has_prompt,
+        "prompt_checked": ts_checked,
         "codec_name": str(ts_technical_info.get("codec_name") or ""),
         "audio_codec_name": str(ts_technical_info.get("audio_codec_name") or ""),
         "channel_layout": TSFormatChannelLayout(ts_technical_info.get("channels")),

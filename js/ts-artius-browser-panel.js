@@ -83,6 +83,22 @@ const tsGridOverscanRows = Math.max(0, Number(tsPanelSettings.gridOverscanRows |
 const tsCardChromeScale = tsPanelSettings.cardChromeScale;
 const ts3DThumbnailSettings = tsPanelSettings.threeDThumbnails;
 
+const tsFilterPairs = [
+    ["tsFilterDateFrom", "tsFilterDateTo", "date"],
+    ["tsFilterMinWidth", "tsFilterMaxWidth", "width"],
+    ["tsFilterMinHeight", "tsFilterMaxHeight", "height"],
+];
+
+function tsCanCopyPrompt(tsItem) {
+    if (tsItem.type === "image") {
+        if (tsItem.detail_loaded && typeof tsItem.prompt_text === "string" && tsItem.prompt_checked !== false) {
+            return Boolean(tsItem.prompt_text.trim());
+        }
+        return Boolean(tsItem.has_prompt) || !tsItem.prompt_checked;
+    }
+    return tsItem.type === "3d" || Boolean(tsItem.has_prompt);
+}
+
 // Each source has its own silhouette: lined pages for prompt text, a
 // connected graph for the embedded workflow.
 const tsCardIconPaths = Object.freeze({
@@ -188,7 +204,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsPanelSettings.debounceMs.realtimeRefresh,
         );
         this.tsDebouncedFilterRefresh = tsDebounce(() => this.tsFetchAssets(true), tsPanelSettings.debounceMs.filterChip);
-        this.tsDebouncedFilterInputRefresh = tsDebounce(() => this.tsFetchAssets(true), tsPanelSettings.debounceMs.filterInput);
+        this.tsDebouncedFilterInputRefresh = tsDebounce(() => this.tsApplyFilterDraft(), tsPanelSettings.debounceMs.filterInput);
         this.tsResponseCache = new TSAssetResponseCache({
             tsCapacity: tsPanelSettings.responseCache.capacity,
             tsTtlMs: tsPanelSettings.responseCache.ttlMs,
@@ -655,6 +671,17 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsState.tsFilterMinHeight = Math.max(0, Math.floor(Number(tsUI.asset_min_height) || 0));
             this.tsState.tsFilterMaxHeight = Math.max(0, Math.floor(Number(tsUI.asset_max_height) || 0));
             this.tsState.tsFiltersOpen = this.tsHasActiveFilters();
+            // Older versions saved inverted ranges. Keep them editable and apply
+            // the other filters until the user corrects the pair.
+            for (const [tsFrom, tsTo, tsKind] of tsFilterPairs) {
+                const tsMin = this.tsState[tsFrom];
+                const tsMax = this.tsState[tsTo];
+                if (tsMin && tsMax && tsMin > tsMax) {
+                    this.tsFilterDraft ??= {};
+                    Object.assign(this.tsFilterDraft, { [tsFrom]: tsMin, [tsTo]: tsMax });
+                    this.tsState[tsFrom] = this.tsState[tsTo] = tsKind === "date" ? "" : 0;
+                }
+            }
             if (typeof tsUI.selected_root_id === "string" && tsUI.selected_root_id) {
                 this.tsState.tsRootId = tsUI.selected_root_id;
                 if (tsUI.selected_root_id !== "workflows") {
@@ -1012,6 +1039,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                             <input class="ts-filter-max-height" type="number" min="0" step="1" inputmode="numeric">
                         </div>
                         <button class="ts-filter-clear" type="button"></button>
+                        <span class="ts-filter-error" id="ts-filter-error" role="status"></span>
                     </div>
                     <div class="ts-progress" data-visible="false" data-indeterminate="false">
                         <div class="ts-progress-track"><div class="ts-progress-fill"></div></div>
@@ -1086,6 +1114,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsFilterMaxWidth: this.shadowRoot.querySelector(".ts-filter-max-width"),
             tsFilterMinHeight: this.shadowRoot.querySelector(".ts-filter-min-height"),
             tsFilterMaxHeight: this.shadowRoot.querySelector(".ts-filter-max-height"),
+            tsFilterError: this.shadowRoot.querySelector(".ts-filter-error"),
             tsFilterClear: this.shadowRoot.querySelector(".ts-filter-clear"),
             tsFilterLabelDate: this.shadowRoot.querySelector(".ts-filter-label-date"),
             tsFilterLabelWidth: this.shadowRoot.querySelector(".ts-filter-label-width"),
@@ -1210,6 +1239,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         });
         this.tsRefs.tsSortSelect.addEventListener("change", (tsEvent) => {
             this.tsState.tsSortKey = tsEvent.target.value;
+            this.tsRenderSortDirection();
             this.tsResizeSelectToCurrent(this.tsRefs.tsSortSelect);
             this.tsSyncSectionSettingsFromActive();
             this.tsQueueSaveUISettings();
@@ -1401,6 +1431,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (tsImage && tsAssetPatch.filename) {
             tsImage.setAttribute("alt", String(tsAssetPatch.filename));
         }
+        if (tsAssetPatch.type === "image" && Boolean(tsCard.querySelector('[data-action="copy"]')) !== tsCanCopyPrompt(tsAssetPatch)) {
+            this.tsScheduleGridRender();
+        }
         const tsDeleteButton = tsCard.querySelector('[data-action="delete"]');
         if (tsDeleteButton) {
             tsDeleteButton.disabled = !tsAssetPatch.allow_delete;
@@ -1563,7 +1596,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsFilterLabelDate.textContent = this.tsT("filter.date", "Date");
         this.tsRefs.tsFilterLabelWidth.textContent = this.tsT("filter.width", "Width");
         this.tsRefs.tsFilterLabelHeight.textContent = this.tsT("filter.height", "Height");
-        this.tsRefs.tsFilterClear.textContent = this.tsT("filter.clear", "Clear");
+        this.tsRefs.tsFilterClear.textContent = this.tsT("filter.clear", "Reset ranges");
         this.tsRefs.tsFilterDateFrom.title = this.tsT("filter.dateFrom", "From");
         this.tsRefs.tsFilterDateTo.title = this.tsT("filter.dateTo", "To");
         this.tsRefs.tsFilterMinWidth.placeholder = this.tsT("filter.min", "min");
@@ -1754,36 +1787,55 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     tsBindFilterInputs() {
-        const tsDimensionInputs = [
-            [this.tsRefs.tsFilterMinWidth, "tsFilterMinWidth"],
-            [this.tsRefs.tsFilterMaxWidth, "tsFilterMaxWidth"],
-            [this.tsRefs.tsFilterMinHeight, "tsFilterMinHeight"],
-            [this.tsRefs.tsFilterMaxHeight, "tsFilterMaxHeight"],
-        ];
-        for (const [tsInput, tsField] of tsDimensionInputs) {
-            tsInput.addEventListener("input", () => {
-                const tsValue = Math.max(0, Math.floor(Number(tsInput.value) || 0));
-                this.tsState[tsField] = tsValue;
-                this.tsRenderFiltersToggle();
-                this.tsQueueSaveUISettings();
-                // "1920" is four keystrokes; querying for 1, 19 and 192 on
-                // the way there was three requests nobody wanted.
-                this.tsDebouncedFilterInputRefresh();
-            });
+        for (const [tsFrom, tsTo, tsKind] of tsFilterPairs) {
+            for (const tsField of [tsFrom, tsTo]) {
+                const tsInput = this.tsRefs[tsField];
+                tsInput.addEventListener(tsKind === "date" ? "change" : "input", () => {
+                    this.tsFilterDraft ??= {};
+                    this.tsFilterDraft[tsField] = tsKind === "date" ? tsInput.value : Math.max(0, Math.floor(Number(tsInput.value) || 0));
+                    this.tsDebouncedFilterInputRefresh();
+                });
+            }
         }
-        const tsDateInputs = [
-            [this.tsRefs.tsFilterDateFrom, "tsFilterDateFrom"],
-            [this.tsRefs.tsFilterDateTo, "tsFilterDateTo"],
-        ];
-        for (const [tsInput, tsField] of tsDateInputs) {
-            tsInput.addEventListener("change", () => {
-                this.tsState[tsField] = String(tsInput.value || "");
-                this.tsRenderFiltersToggle();
-                this.tsQueueSaveUISettings();
-                // A date picker fires "change" for every digit typed into it.
-                this.tsDebouncedFilterInputRefresh();
-            });
+    }
+
+    tsValidateFilterRanges() {
+        const tsMessages = [];
+        for (const [tsFrom, tsTo, tsKind] of tsFilterPairs) {
+            const tsMin = this.tsFilterDraft?.[tsFrom] ?? this.tsState[tsFrom];
+            const tsMax = this.tsFilterDraft?.[tsTo] ?? this.tsState[tsTo];
+            const tsInvalid = Boolean(tsMin && tsMax && tsMin > tsMax);
+            for (const tsField of [tsFrom, tsTo]) {
+                const tsInput = this.tsRefs[tsField];
+                if (tsInvalid) {
+                    tsInput.setAttribute("aria-invalid", "true");
+                    tsInput.setAttribute("aria-describedby", "ts-filter-error");
+                } else {
+                    tsInput.removeAttribute("aria-invalid");
+                    tsInput.removeAttribute("aria-describedby");
+                }
+            }
+            if (tsInvalid) {
+                const tsMessagesByKind = {
+                    date: this.tsT("filter.invalidDate", "The start date is later than the end date."),
+                    width: this.tsT("filter.invalidWidth", "Minimum width exceeds maximum width."),
+                    height: this.tsT("filter.invalidHeight", "Minimum height exceeds maximum height."),
+                };
+                tsMessages.push(tsMessagesByKind[tsKind]);
+            }
         }
+        const tsMessage = tsMessages.join(" ");
+        if (this.tsRefs.tsFilterError.textContent !== tsMessage) this.tsRefs.tsFilterError.textContent = tsMessage;
+        return !tsMessages.length;
+    }
+
+    tsApplyFilterDraft() {
+        if (!this.tsFilterDraft || !this.tsValidateFilterRanges()) return;
+        Object.assign(this.tsState, this.tsFilterDraft);
+        this.tsFilterDraft = null;
+        this.tsRenderFiltersToggle();
+        this.tsQueueSaveUISettings();
+        if (!this.tsIsWorkflowSection()) this.tsFetchAssets(true);
     }
 
     tsHasActiveFilters() {
@@ -1813,12 +1865,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     tsSyncFilterInputs() {
-        this.tsRefs.tsFilterDateFrom.value = this.tsState.tsFilterDateFrom || "";
-        this.tsRefs.tsFilterDateTo.value = this.tsState.tsFilterDateTo || "";
-        this.tsRefs.tsFilterMinWidth.value = this.tsState.tsFilterMinWidth ? String(this.tsState.tsFilterMinWidth) : "";
-        this.tsRefs.tsFilterMaxWidth.value = this.tsState.tsFilterMaxWidth ? String(this.tsState.tsFilterMaxWidth) : "";
-        this.tsRefs.tsFilterMinHeight.value = this.tsState.tsFilterMinHeight ? String(this.tsState.tsFilterMinHeight) : "";
-        this.tsRefs.tsFilterMaxHeight.value = this.tsState.tsFilterMaxHeight ? String(this.tsState.tsFilterMaxHeight) : "";
+        for (const [tsFrom, tsTo] of tsFilterPairs) {
+            for (const tsField of [tsFrom, tsTo]) {
+                const tsValue = String((this.tsFilterDraft?.[tsField] ?? this.tsState[tsField]) || "");
+                if (this.tsRefs[tsField].value !== tsValue) this.tsRefs[tsField].value = tsValue;
+            }
+        }
+        this.tsValidateFilterRanges();
         this.tsRenderFiltersToggle();
     }
 
@@ -1927,6 +1980,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     tsClearFilters() {
+        this.tsFilterDraft = null;
         this.tsState.tsFilterDateFrom = "";
         this.tsState.tsFilterDateTo = "";
         this.tsState.tsFilterMinWidth = 0;
@@ -2209,8 +2263,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         return tsItems.map((tsItem) => [
             tsItem?.id,
             tsItem?.preview_url,
+            tsItem?.file_url,
             tsItem?.is_favorite ? 1 : 0,
             tsItem?.has_prompt ? 1 : 0,
+            tsItem?.prompt_checked ? 1 : 0,
             tsItem?.has_workflow ? 1 : 0,
             tsItem?.allow_delete ? 1 : 0,
             tsItem?.width,
@@ -2321,7 +2377,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         );
                         this.tsState.tsItems = tsIncomingItems.map((tsItem) => {
                             const tsLoaded = tsLoadedDetails.get(tsItem.id);
-                            return tsLoaded && tsLoaded.preview_url === tsItem.preview_url
+                            return tsLoaded && tsLoaded.preview_url === tsItem.preview_url && tsLoaded.file_url === tsItem.file_url
                                 ? { ...tsLoaded, ...tsItem, detail_loaded: true }
                                 : tsItem;
                         });
@@ -2537,8 +2593,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
 
     tsRenderSortDirection() {
         const tsAscending = this.tsState.tsSortDirection === "asc";
-        const tsLabel = tsAscending ? this.tsT("button.sortAsc", "Asc") : this.tsT("button.sortDesc", "Desc");
-        const tsText = `${tsAscending ? "↑" : "↓"} ${tsLabel}`;
+        const tsOrders = {
+            created_at: [this.tsT("sort.oldest", "Oldest first"), this.tsT("sort.newest", "Newest first")],
+            filename: [this.tsT("sort.nameAsc", "A–Z"), this.tsT("sort.nameDesc", "Z–A")],
+            size_bytes: [this.tsT("sort.smallest", "Smallest first"), this.tsT("sort.largest", "Largest first")],
+        };
+        const tsOrder = tsOrders[this.tsState.tsSortKey] || tsOrders.created_at;
+        const tsText = tsOrder[tsAscending ? 0 : 1];
         if (this.tsRefs.tsSortDirection.textContent !== tsText) {
             this.tsRefs.tsSortDirection.textContent = tsText;
         }
@@ -2983,7 +3044,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             return {
                 tsTitle: tsTypes.length === 1 ? tsTypeTitles[tsTypes[0]] : this.tsT("empty.title", "No assets match the current filters."),
                 tsLines: [...tsContext, ...(tsSearchText ? [this.tsT("empty.filtersKeepSearch", "Resetting filters keeps your search text.")] : [])],
-                tsAction: { tsAction: "clear-filters", tsLabel: this.tsT("empty.clearFiltersAction", "Reset filters") },
+                tsAction: { tsAction: "clear-filters", tsLabel: this.tsFilterResetLabel() },
             };
         }
         if (tsSearchText) {
@@ -3013,6 +3074,20 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             };
         }
         return { tsTitle: this.tsT("empty.title", "No assets match the current filters."), tsLines: [], tsAction: null };
+    }
+
+    tsFilterResetLabel() {
+        const tsFavorites = this.tsState.tsFavoritesOnly;
+        const tsTypes = this.tsState.tsTypes.size > 0;
+        const tsRanges = this.tsHasActiveFilters();
+        if (tsFavorites && !tsTypes && !tsRanges) return this.tsT("empty.includeUnstarred", "Include unstarred files");
+        if (tsTypes && !tsFavorites && !tsRanges) return this.tsT("empty.allTypes", "Show all file types");
+        if (!tsTypes && !tsFavorites) return this.tsT("filter.clear", "Reset ranges");
+        const tsGroups = [];
+        if (tsFavorites) tsGroups.push(this.tsT("button.favorites", "Favorites"));
+        if (tsTypes) tsGroups.push(this.tsT("filter.types", "File types"));
+        if (tsRanges) tsGroups.push(this.tsT("filter.ranges", "Ranges"));
+        return this.tsT("empty.resetGroups", "Reset filters ({groups})").replace("{groups}", tsGroups.join(", "));
     }
 
     tsBuildFilterContext() {
@@ -3272,13 +3347,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (tsItem.type === "audio" && tsDurationBadge) {
             tsBadges.push(tsDurationBadge);
         }
-        // ComfyUI embeds the prompt and the workflow in videos as well as
-        // in PNGs, so both actions follow the payload flags rather than the
-        // asset type. Video and audio without an embedded prompt show
-        // nothing, which is why the copy action is flag-gated for them and
-        // still unconditional for a picture.
-        const tsShowCopyAction = !tsWorkflowSection
-            && (tsItem.type === "video" || tsItem.type === "audio" ? Boolean(tsItem.has_prompt) : true);
+        const tsShowCopyAction = !tsWorkflowSection && tsCanCopyPrompt(tsItem);
         const tsShowWorkflowAction = !tsWorkflowSection && Boolean(tsItem.has_workflow);
         const tsPreviewURL = this.tsResolveCardPreviewURL(tsItem);
         const tsMediaMarkup = this.tsBuildCardMediaMarkup(tsItem, tsPreviewURL);
@@ -3536,13 +3605,15 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 return tsAsset;
             }
             const tsCurrentIndex = this.tsItemIndexById.get(tsAssetId);
-            if (tsCurrentIndex === undefined || this.tsState.tsItems[tsCurrentIndex]?.id !== tsAssetId) {
+            if (tsCurrentIndex === undefined || this.tsState.tsItems[tsCurrentIndex]?.id !== tsAssetId
+                || this.tsState.tsItems[tsCurrentIndex].file_url !== tsAsset.file_url) {
                 // The copy still belongs to the clicked file, but a new query
                 // may now own its old grid index. Never write over that row.
                 return { ...tsAsset, ...tsDetail };
             }
             this.tsState.tsItems[tsCurrentIndex] = { ...this.tsState.tsItems[tsCurrentIndex], ...tsDetail };
             this.tsItemsRevision += 1;
+            if (tsCanCopyPrompt(tsAsset) !== tsCanCopyPrompt(this.tsState.tsItems[tsCurrentIndex])) this.tsScheduleGridRender();
             return this.tsState.tsItems[tsCurrentIndex];
         } catch (tsError) {
             if (tsOptions.tsThrowOnError) throw tsError;
@@ -3752,7 +3823,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 ? this.tsT("menu.unfavorite", "Remove from favorites")
                 : this.tsT("menu.favorite", "Add to favorites"),
         });
-        if (tsAsset.type === "video" || tsAsset.type === "audio" ? Boolean(tsAsset.has_prompt) : true) {
+        if (tsCanCopyPrompt(tsAsset)) {
             tsItems.push({ tsAction: "copy", tsLabel: this.tsT("menu.copyPrompt", "Copy prompt") });
         }
         if (tsAsset.has_workflow) {
@@ -4483,14 +4554,24 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsRenderSelectionButtons();
             this.tsRefreshCardSelection([...tsPreviousIds, tsItem.id]);
             this.tsEnsureIndexVisible(tsGlobalIndex);
-        }, tsCompareItems.length > 0 ? {
+        }, {
             tsCompareItems,
+            tsOnDetail: (tsDetail) => {
+                if (tsDetail.type !== "image" || tsDetail.prompt_checked === false) return;
+                const tsCard = this.tsFindItemById(tsDetail.id);
+                if (!tsCard || tsCard.file_url !== tsDetail.file_url) return;
+                const tsWasAvailable = tsCanCopyPrompt(tsCard);
+                tsCard.prompt_checked = true;
+                tsCard.has_prompt = Boolean(tsDetail.prompt_text?.trim());
+                if (tsWasAvailable !== tsCanCopyPrompt(tsCard)) {
+                    this.tsItemsRevision += 1;
+                    this.tsScheduleGridRender();
+                }
+            },
             tsOnDeleted: (tsIds) => this.tsRemoveItemsByIds(tsIds),
-        } : {
-            tsOnDeleted: (tsIds) => this.tsRemoveItemsByIds(tsIds),
-            tsGetItems: () => this.tsState.tsItems,
-            tsCanLoadMore: () => Boolean(this.tsState.tsHasMore || this.tsState.tsLoading || this.tsState.tsQueuedFetchAppend),
-            tsRequestMore: async () => {
+            tsGetItems: tsCompareItems.length ? null : () => this.tsState.tsItems,
+            tsCanLoadMore: tsCompareItems.length ? null : () => Boolean(this.tsState.tsHasMore || this.tsState.tsLoading || this.tsState.tsQueuedFetchAppend),
+            tsRequestMore: tsCompareItems.length ? null : async () => {
                 const tsBefore = this.tsState.tsItems.length;
                 await this.tsFetchAssets(false);
                 return this.tsState.tsItems.length > tsBefore;

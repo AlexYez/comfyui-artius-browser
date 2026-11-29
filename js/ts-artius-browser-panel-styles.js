@@ -107,6 +107,10 @@ export const tsPanelStyles = `<style>
                     border-color: var(--ts-accent);
                 }
 
+                .ts-filter-panel input[aria-invalid="true"] { border-color: var(--ts-danger); }
+                .ts-filter-error { flex-basis: 100%; font-size: 12px; color: var(--ts-text); }
+                .ts-filter-error:empty { display: none; }
+
                 .ts-context-menu {
                     position: absolute;
                     z-index: 40;
@@ -438,7 +442,11 @@ export const tsPanelStyles = `<style>
                 }
                 .ts-selection-count::after {
                     content: " ×";
-                    color: var(--ts-muted);
+                    font-weight: 700;
+                }
+                .ts-toolbar-selection .ts-selection-count:is(:hover, :focus-visible) {
+                    border-color: var(--ts-accent);
+                    background: color-mix(in srgb, var(--ts-accent) 20%, var(--ts-bg-2));
                 }
 
                 .ts-selection-status,
