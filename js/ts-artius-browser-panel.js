@@ -171,11 +171,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsQueuedFetchReset: false,
             tsQueuedFetchAppend: false,
             tsQueuedFetchPreserve: false,
+            tsQueuedRefreshIds: null,
             // Shift-click ranges start here. Only a plain or Ctrl click moves
             // it; tsLastSelectedIndex is the keyboard focus, which a range
             // click does move.
             tsSelectionAnchorId: null,
             tsFetchError: null,
+            tsAppendFailed: false,
         };
         // Per-section scroll position, so Assets <-> Workflows returns to the
         // place the user left instead of the top.
@@ -200,10 +202,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsGridMetrics = null;
         this.tsItemIndexById = new Map();
         this.tsDebouncedSearch = tsDebounce(() => this.tsFetchAssets(true), tsPanelSettings.debounceMs.search);
-        this.tsDebouncedRealtimeRefresh = tsDebounce(
-            () => this.tsFetchAssets(true, { tsPreserveView: true }),
-            tsPanelSettings.debounceMs.realtimeRefresh,
-        );
+        this.tsPendingRefreshIds = new Set();
+        this.tsDebouncedRealtimeRefresh = tsDebounce(() => {
+            const tsRefreshIds = this.tsPendingRefreshIds;
+            this.tsPendingRefreshIds = new Set();
+            const tsFullRefresh = this.tsPendingFullRefresh;
+            this.tsPendingFullRefresh = false;
+            return this.tsFetchAssets(true, { tsPreserveView: true, tsRefreshIds: tsFullRefresh ? null : tsRefreshIds });
+        }, tsPanelSettings.debounceMs.realtimeRefresh);
         this.tsDebouncedFilterRefresh = tsDebounce(() => this.tsFetchAssets(true), tsPanelSettings.debounceMs.filterChip);
         this.tsDebouncedFilterInputRefresh = tsDebounce(() => this.tsApplyFilterDraft(), tsPanelSettings.debounceMs.filterInput);
         this.tsResponseCache = new TSAssetResponseCache({
@@ -1080,6 +1086,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         <div class="ts-gallery-scroll">
                             <div class="ts-gallery-spacer"></div>
                             <div class="ts-gallery-content" role="listbox" aria-multiselectable="true"></div>
+                            <div class="ts-page-error" hidden>
+                                <p role="status"></p>
+                                <button type="button"></button>
+                            </div>
                         </div>
                         <div class="ts-empty"></div>
                     </div>
@@ -1161,6 +1171,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsGalleryScroll: this.shadowRoot.querySelector(".ts-gallery-scroll"),
             tsGallerySpacer: this.shadowRoot.querySelector(".ts-gallery-spacer"),
             tsGalleryContent: this.shadowRoot.querySelector(".ts-gallery-content"),
+            tsPageError: this.shadowRoot.querySelector(".ts-page-error"),
+            tsPageErrorText: this.shadowRoot.querySelector(".ts-page-error p"),
+            tsPageRetryButton: this.shadowRoot.querySelector(".ts-page-error button"),
             tsEmpty: this.shadowRoot.querySelector(".ts-empty"),
             tsContextMenu: this.shadowRoot.querySelector(".ts-context-menu"),
             tsShortcuts: this.shadowRoot.querySelector(".ts-shortcuts"),
@@ -1351,6 +1364,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsDeleteSelected.addEventListener("click", () => this.tsDeleteSelected());
         this.tsBindToolbarResizer();
         this.tsRefs.tsGalleryScroll.addEventListener("scroll", () => this.tsHandleGalleryScroll(), { passive: true });
+        this.tsRefs.tsPageRetryButton.addEventListener("click", () => {
+            if (!this.tsState.tsLoading) void this.tsFetchAssets(false);
+        });
         this.tsRefs.tsGalleryScroll.addEventListener("click", (tsEvent) => {
             // Below the last row the click lands on the scroller or the
             // spacer, never on the card layer.
@@ -1443,6 +1459,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (tsShouldRefresh) {
             this.tsShowScanSummaryToast(tsDetail.status);
             this.tsInvalidateResponseCache();
+            this.tsPendingFullRefresh = true;
             this.tsDebouncedRealtimeRefresh();
         }
     }
@@ -1571,6 +1588,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             // Targeted generation indexing emits upserts, not scan-complete.
             // Fetch through the active query so new cards honor its filters,
             // sort order and pagination instead of being appended blindly.
+            this.tsPendingRefreshIds.add(tsAssetPatch.id);
             this.tsDebouncedRealtimeRefresh();
             return;
         }
@@ -1634,6 +1652,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRenderSelectionButtons();
         this.tsRefs.tsToolbarResizer.title = this.tsT("tooltip.toolbarResize", "Drag to resize the toolbar.");
         this.tsRefs.tsGalleryContent.setAttribute("aria-label", this.tsT("aria.gallery", "Asset grid"));
+        this.tsRefs.tsPageErrorText.textContent = this.tsT("status.pageFailed", "Could not load the next files.");
+        this.tsRefs.tsPageRetryButton.textContent = this.tsT("empty.retryAction", "Try again");
         this.tsRefs.tsSortSelect.setAttribute("aria-label", this.tsT("aria.sort", "Sort assets"));
         this.tsRenderSearchHint();
         this.tsRefs.tsFavoritesToggle.textContent = this.tsT("button.favorites", "Favorites");
@@ -2262,11 +2282,54 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     // A refresh of the SAME query - an autoscan finishing after a generation,
     // the sidebar coming back, a rescan - must not throw the user back to the
     // top of the grid, drop their selection or forget the pages they scrolled
-    // through. It asks for as many rows as are loaded (capped by the route)
-    // and keeps scroll and selection; a query change still resets everything.
+    // through. Each request stays within the route's page-size limit.
     tsResolvePreservedFetchLimit() {
         const tsLoaded = this.tsState.tsItems.length;
         return Math.max(tsDefaultLimit, Math.min(tsPanelSettings.softRefreshMaxItems, tsLoaded));
+    }
+
+    async tsFetchPreservedWindow(tsReadPage, tsIsCurrent, tsRefreshIds) {
+        const tsLoaded = this.tsState.tsItems.length;
+        const { softRefreshMaxItems: tsLimit } = tsPanelSettings;
+        const tsCanKeepTail = tsLoaded > tsLimit && tsRefreshIds?.size > 0
+            && this.tsState.tsSortKey === "created_at" && this.tsState.tsSortDirection === "desc";
+        const tsFirst = await tsReadPage(null, tsCanKeepTail ? tsDefaultLimit : this.tsResolvePreservedFetchLimit());
+        const tsItems = [...(tsFirst.items || [])];
+        const tsIds = new Set(tsItems.map((tsItem) => tsItem.id));
+        let tsPage = tsFirst;
+        // A targeted upsert only needs a fresh prefix if every changed file
+        // is in it and its last row joins the already loaded window.
+        while (tsIsCurrent() && tsPage.has_more) {
+            const tsBoundary = this.tsItemIndexById.get(tsItems.at(-1)?.id);
+            if (tsCanKeepTail && tsBoundary !== undefined && [...tsRefreshIds].every((tsId) => tsIds.has(tsId))) {
+                const tsTail = this.tsState.tsItems.slice(tsBoundary + 1).filter((tsItem) => !tsIds.has(tsItem.id));
+                if (tsTail.length) {
+                    return {
+                        ...tsFirst,
+                        items: [...tsItems, ...tsTail],
+                        has_more: this.tsState.tsHasMore,
+                        next_cursor: this.tsState.tsNextCursor,
+                    };
+                }
+            }
+            if (tsItems.length >= tsLoaded) {
+                const tsAnchor = this.tsCaptureScrollAnchor();
+                const tsFocus = this.tsState.tsItems[this.tsState.tsLastSelectedIndex]?.id;
+                const tsRetainedIds = [...this.tsState.tsSelection, tsAnchor?.tsId, tsFocus];
+                if (tsItems.length >= tsLoaded + tsLimit || tsRetainedIds.every((tsId) => tsId === undefined || tsIds.has(tsId))) break;
+            }
+            if (!tsPage.next_cursor) throw new Error("Missing asset page cursor");
+            const tsSize = Math.min(tsLimit, Math.max(tsDefaultLimit, tsLoaded - tsItems.length));
+            const tsPreviousLength = tsItems.length;
+            tsPage = await tsReadPage(tsPage.next_cursor, tsSize);
+            for (const tsItem of tsPage.items || []) {
+                if (tsIds.has(tsItem.id)) continue;
+                tsIds.add(tsItem.id);
+                tsItems.push(tsItem);
+            }
+            if (tsPage.has_more && tsItems.length === tsPreviousLength) throw new Error("Asset page did not advance");
+        }
+        return { ...tsFirst, items: tsItems, has_more: tsPage.has_more, next_cursor: tsPage.next_cursor };
     }
 
     tsApplyPreservedSelection(tsFocusId) {
@@ -2311,6 +2374,12 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         tsWrap.dataset.loading = String(Boolean(this.tsState.tsLoading && this.tsHasLoadedOnce && this.tsLoadingDims));
     }
 
+    tsRenderPageRetry() {
+        if (!this.tsRefs?.tsPageError) return;
+        this.tsRefs.tsPageError.hidden = !this.tsState.tsAppendFailed;
+        this.tsRefs.tsPageRetryButton.setAttribute("aria-disabled", String(this.tsState.tsLoading));
+    }
+
     tsItemsRenderKey(tsItems) {
         // Everything a card draws from. Equal keys mean a refresh brought back
         // exactly what is on screen, so the grid is not touched at all.
@@ -2332,6 +2401,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
 
     async tsFetchAssets(tsReset = true, tsOptions = {}) {
         const tsPreserveView = Boolean(tsReset && tsOptions?.tsPreserveView && this.tsState.tsItems.length > 0);
+        const tsRefreshIds = tsPreserveView ? tsOptions.tsRefreshIds : null;
         const tsQueryKey = `${this.tsState.tsSection}:${this.tsBuildRequestPath(null)}`;
         if (this.tsState.tsLoading && tsReset && tsQueryKey !== this.tsActiveQueryKey) {
             this.tsFetchController?.abort();
@@ -2341,6 +2411,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsState.tsQueuedFetchReset = false;
             this.tsState.tsQueuedFetchAppend = false;
             this.tsState.tsQueuedFetchPreserve = false;
+            this.tsState.tsQueuedRefreshIds = null;
         }
         if (this.tsState.tsLoading) {
             if (tsReset) {
@@ -2348,8 +2419,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 // query itself changed.
                 if (!this.tsState.tsQueuedFetchReset) {
                     this.tsState.tsQueuedFetchPreserve = tsPreserveView;
+                    this.tsState.tsQueuedRefreshIds = tsRefreshIds;
                 } else if (!tsPreserveView) {
                     this.tsState.tsQueuedFetchPreserve = false;
+                    this.tsState.tsQueuedRefreshIds = null;
+                } else if (this.tsState.tsQueuedRefreshIds?.size && tsRefreshIds?.size) {
+                    for (const tsId of tsRefreshIds) this.tsState.tsQueuedRefreshIds.add(tsId);
+                } else {
+                    this.tsState.tsQueuedRefreshIds = null;
                 }
                 this.tsState.tsQueuedFetchReset = true;
             } else if (!this.tsState.tsQueuedFetchReset) {
@@ -2368,8 +2445,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             let tsDidMutate = false;
             this.tsState.tsLoading = true;
             this.tsState.tsFetchError = null;
+            if (tsReset && !tsPreserveView) this.tsState.tsAppendFailed = false;
+            this.tsRenderPageRetry();
             const tsWorkflowOffset = tsReset ? 0 : this.tsState.tsItems.length;
-            const tsWorkflowLimit = tsPreserveView ? this.tsResolvePreservedFetchLimit() : tsDefaultLimit;
+            const tsWorkflowLimit = tsPreserveView ? Math.max(tsDefaultLimit, this.tsState.tsItems.length) : tsDefaultLimit;
             const tsCursorForFetch = tsReset ? null : this.tsState.tsNextCursor;
             // A preserving refresh exists to pick up NEW data, and asks for a
             // different page size, so it bypasses the first-page cache.
@@ -2403,14 +2482,17 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         tsPayload.folders = tsWorkflowQuery.folders;
                     }
                 } else {
-                    const tsRequestPath = tsPreserveView
-                        ? this.tsBuildRequestPath(null, { limit: this.tsResolvePreservedFetchLimit() })
-                        : this.tsBuildRequestPath(tsCursorForFetch);
-                    tsPayload = await tsFetchJSON(tsRequestPath, tsController ? { signal: tsController.signal } : undefined);
+                    const tsFetchOptions = tsController ? { signal: tsController.signal } : undefined;
+                    if (tsPreserveView) {
+                        const tsReadPage = (tsCursor, tsLimit) => tsFetchJSON(this.tsBuildRequestPath(tsCursor, { limit: tsLimit }), tsFetchOptions);
+                        tsPayload = await this.tsFetchPreservedWindow(tsReadPage, tsIsCurrent, tsRefreshIds);
+                    } else {
+                        tsPayload = await tsFetchJSON(this.tsBuildRequestPath(tsCursorForFetch), tsFetchOptions);
+                    }
                     if (!tsIsCurrent()) {
                         return false;
                     }
-                    if (tsCacheKey && tsRequestPath === tsCacheKey && tsFetchEpoch === this.tsResponseCacheEpoch) {
+                    if (tsCacheKey && tsFetchEpoch === this.tsResponseCacheEpoch) {
                         this.tsResponseCache.tsSet(tsCacheKey, tsPayload);
                     }
                 }
@@ -2447,6 +2529,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                     this.tsItemsRevision += 1;
                     tsDidMutate = true;
                 } else {
+                    this.tsState.tsAppendFailed = false;
                     const tsSeenIds = new Set(this.tsState.tsItems.map((tsItem) => tsItem.id));
                     let tsAppendedCount = 0;
                     tsIncomingItems.forEach((tsItem) => {
@@ -2469,6 +2552,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 }
                 this.tsState.tsHasMore = Boolean(tsPayload.has_more);
                 this.tsState.tsNextCursor = tsPayload.next_cursor || null;
+                if (!this.tsState.tsHasMore) this.tsState.tsAppendFailed = false;
                 const tsIncomingRoots = Array.isArray(tsPayload.roots) ? tsPayload.roots : [];
                 const tsRootsKey = JSON.stringify(tsIncomingRoots);
                 const tsRootsChanged = tsRootsKey !== this.tsLastRootsKey;
@@ -2508,12 +2592,17 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         this.tsItemsRevision += 1;
                     }
                     this.tsScheduleGridRender(true);
+                } else if (!tsReset) {
+                    this.tsState.tsAppendFailed = true;
                 }
             } finally {
                 if (tsFetchId === this.tsFetchId) {
                     this.tsFetchController = null;
                     this.tsState.tsLoading = false;
                     this.tsRenderLoadingState();
+                    const tsRetryFocused = this.tsRefs.tsPageRetryButton && this.shadowRoot?.activeElement === this.tsRefs.tsPageRetryButton;
+                    this.tsRenderPageRetry();
+                    if (tsRetryFocused && !this.tsState.tsAppendFailed) this.tsRefs.tsShell.focus({ preventScroll: true });
                     // The first fetch has settled: from now on an empty grid is a
                     // real "no matches" state, so skeletons stop and the empty
                     // message takes over.
@@ -2528,12 +2617,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                     const tsShouldReset = this.tsState.tsQueuedFetchReset;
                     const tsShouldAppend = !tsShouldReset && this.tsState.tsQueuedFetchAppend;
                     const tsQueuedPreserve = Boolean(this.tsState.tsQueuedFetchPreserve);
+                    const tsQueuedRefreshIds = this.tsState.tsQueuedRefreshIds;
                     this.tsState.tsQueuedFetchReset = false;
                     this.tsState.tsQueuedFetchAppend = false;
                     this.tsState.tsQueuedFetchPreserve = false;
+                    this.tsState.tsQueuedRefreshIds = null;
                     if (tsShouldReset) {
-                        tsDidMutate = Boolean(await this.tsFetchAssets(true, { tsPreserveView: tsQueuedPreserve })) || tsDidMutate;
-                    } else if (tsShouldAppend) {
+                        tsDidMutate = Boolean(await this.tsFetchAssets(true, { tsPreserveView: tsQueuedPreserve, tsRefreshIds: tsQueuedRefreshIds })) || tsDidMutate;
+                    } else if (tsShouldAppend && !this.tsState.tsAppendFailed) {
                         tsDidMutate = Boolean(await this.tsFetchAssets(false)) || tsDidMutate;
                     }
                 }
@@ -2842,6 +2933,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsMetrics = this.tsGetGridMetrics();
         const tsWindow = this.tsGetVisibleWindow(tsMetrics);
         const tsNearEnd = this.tsState.tsHasMore
+            && !this.tsState.tsAppendFailed
             && !this.tsState.tsLoading
             && tsWindow.tsScrollTop + tsWindow.tsViewportHeight >= this.tsRefs.tsGallerySpacer.offsetHeight - 480;
         const tsWindowKey = `${tsWindow.tsStartRow}:${tsWindow.tsEndRow}`;
@@ -3253,7 +3345,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
 
         // Rewritten only when it changes, so a focused "Try again" or "Rescan"
         // button survives the renders a scan's progress events trigger.
-        const tsEmptyMarkup = tsItems.length === 0 ? this.tsBuildEmptyStateMarkup() : "";
+        const tsEmptyMarkup = tsItems.length === 0 && !this.tsState.tsAppendFailed ? this.tsBuildEmptyStateMarkup() : "";
         if (this.tsLastEmptyMarkup !== tsEmptyMarkup) {
             this.tsLastEmptyMarkup = tsEmptyMarkup;
             this.tsRefs.tsEmpty.innerHTML = tsEmptyMarkup;
@@ -3283,6 +3375,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsItems.length,
         ].join("::");
         const tsWantsMore = () => this.tsState.tsHasMore
+            && !this.tsState.tsAppendFailed
             && !this.tsState.tsLoading
             && tsScrollTop + tsViewportHeight >= tsSpacerHeight - 480;
         // Checked BEFORE any markup is built. Near the end of the list every
@@ -3481,10 +3574,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsRebuildCache.disabled = tsWorkflowSection || Boolean(this.tsState.tsScanStatus?.running);
         this.tsRefs.tsDeleteSelected.disabled = tsDeletableCount === 0;
         // Say how many files the click will move, the way Compare does.
-        const tsDeleteLabel = this.tsT("menu.delete", "Delete");
-        const tsDeleteText = tsDeletableCount > 0 && tsDeletableCount < tsSelectedItems.length
-            ? this.tsT("selection.deleteSubsetAction", "Delete {count} of {total}").replace("{count}", tsDeletableCount).replace("{total}", tsSelectedItems.length)
-            : tsDeleteLabel;
+        const tsDeleteText = this.tsDeleteSelectionLabel(tsDeletableCount, tsSelectedItems.length);
         if (this.tsRefs.tsDeleteSelected.textContent !== tsDeleteText) {
             this.tsRefs.tsDeleteSelected.textContent = tsDeleteText;
         }
@@ -3508,6 +3598,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsRefs.tsSelectionStatus.hidden = !tsParts.length;
             if (this.tsRefs.tsSelectionStatus.textContent !== tsText) this.tsRefs.tsSelectionStatus.textContent = tsText;
         }
+    }
+
+    tsDeleteSelectionLabel(tsCount, tsTotal) {
+        if (tsTotal < 2) return this.tsT("menu.delete", "Delete");
+        if (tsCount < tsTotal) {
+            return this.tsT("selection.deleteSubsetAction", "Delete {count} of {total}").replace("{count}", tsCount).replace("{total}", tsTotal);
+        }
+        return this.tsT("selection.deleteCount", "Delete ({count})").replace("{count}", tsCount);
     }
 
     tsRenderDownloadButton(tsSelectedItems, tsWorkflowSection) {
@@ -3923,9 +4021,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         tsItems.push({
             tsAction: "delete",
             tsSelection: tsSelectionCount > 1,
-            tsLabel: tsSelectionCount > 1 && tsDeletable < tsSelectionCount
-                ? this.tsT("selection.deleteSubsetAction", "Delete {count} of {total}").replace("{count}", tsDeletable).replace("{total}", tsSelectionCount)
-                : this.tsT("menu.delete", "Delete"),
+            tsLabel: this.tsDeleteSelectionLabel(tsDeletable, tsSelectionCount),
             tsDisabled: !tsDeletable,
             tsDanger: true,
         });
@@ -3943,16 +4039,6 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             return;
         }
         tsEvent.preventDefault();
-        // Right-clicking an unselected card selects just it, so the menu action
-        // and any follow-up (e.g. delete) operate on the expected target.
-        if (!this.tsState.tsSelection.has(tsAsset.id)) {
-            this.tsState.tsSelection.clear();
-            this.tsState.tsSelection.add(tsAsset.id);
-            this.tsState.tsLastSelectedIndex = Number(tsCard.dataset.cardIndex);
-            this.tsState.tsSelectionAnchorId = tsAsset.id;
-            this.tsRenderSelectionButtons();
-            this.tsRefreshCardSelection();
-        }
         this.tsOpenContextMenu(tsEvent.clientX, tsEvent.clientY, tsAsset);
     }
 
@@ -4008,6 +4094,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                     role="menuitem"
                     data-menu-action="${this.tsEscapeAttribute(tsItem.tsAction)}"
                     data-menu-asset-id="${tsAsset.id}"
+                    data-menu-selection="${Boolean(tsItem.tsSelection)}"
                     data-danger="${String(Boolean(tsItem.tsDanger))}"
                     ${tsItem.tsDisabled ? "disabled" : ""}
                 >${this.tsEscapeHTML(tsItem.tsLabel)}</button>
@@ -4018,10 +4105,12 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 ${tsEntries.map(tsMenuButton).join("")}
             </div>`;
         if (tsItems.some((tsItem) => tsItem.tsSelection)) {
-            const tsCount = this.tsGetSelectedItems().length;
+            this.tsContextSelectionIds = this.tsGetSelectedItems().map((tsItem) => tsItem.id);
+            const tsCount = this.tsContextSelectionIds.length;
             tsMenu.innerHTML = tsGroup(this.tsT("menu.thisFile", "This file"), tsItems.filter((tsItem) => !tsItem.tsSelection))
                 + tsGroup(this.tsT("selection.count", "Selected: {count}").replace("{count}", tsCount), tsItems.filter((tsItem) => tsItem.tsSelection));
         } else {
+            this.tsContextSelectionIds = [];
             tsMenu.innerHTML = tsItems.map(tsMenuButton).join("");
         }
         tsMenu.hidden = false;
@@ -4114,6 +4203,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             return;
         }
         const tsAsset = this.tsFindItemById(Number(tsButton.dataset.menuAssetId));
+        const tsTargets = tsButton.dataset.menuSelection === "true"
+            ? this.tsContextSelectionIds.map((tsId) => this.tsFindItemById(tsId)).filter(Boolean)
+            : [tsAsset];
         this.tsCloseContextMenu();
         if (!tsAsset) {
             return;
@@ -4133,7 +4225,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         } else if (tsAction === "download") {
             tsOpenDownload(tsAsset);
         } else if (tsAction === "download-zip") {
-            void this.tsDownloadAssetsAsArchive(this.tsGetSelectedItems());
+            void this.tsDownloadAssetsAsArchive(tsTargets);
         } else if (tsAction === "first-frame" || tsAction === "last-frame") {
             void tsSaveVideoFrame(tsAsset, tsAction === "first-frame" ? "first" : "last");
         } else if (tsAction === "open-tab") {
@@ -4148,7 +4240,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             if (this.tsIsWorkflowSection()) {
                 void this.tsDeleteWorkflowById(tsAsset.id);
             } else {
-                this.tsDeleteAssets(this.tsState.tsSelection.has(tsAsset.id) ? this.tsGetSelectedItems() : [tsAsset]);
+                this.tsDeleteAssets(tsTargets);
             }
         }
     }
@@ -4501,12 +4593,12 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // button's own click; only the grid itself opens the lightbox.
         if (tsEvent.key === "Enter" && tsGridTarget === "grid") {
             tsEvent.preventDefault();
-            const tsSelectedItem = this.tsGetSelectedItems()[0] || this.tsState.tsItems[0];
-            if (tsSelectedItem) {
+            const tsFocusedItem = this.tsState.tsItems[tsCurrentIndex];
+            if (tsFocusedItem) {
                 if (this.tsIsWorkflowSection()) {
-                    void this.tsOpenWorkflowById(tsSelectedItem.id);
+                    void this.tsOpenWorkflowById(tsFocusedItem.id);
                 } else {
-                    this.tsOpenViewer(tsSelectedItem.id);
+                    this.tsOpenViewer(tsFocusedItem.id);
                 }
             }
         }
@@ -4776,8 +4868,16 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // removed entries before they are dropped.
         const tsRemovedItems = [];
         const tsNextItems = [];
+        const tsActive = this.shadowRoot?.activeElement;
+        const tsActiveCardId = Number(tsActive?.closest?.(".ts-card")?.dataset.cardId);
+        const tsFocusId = tsRemovalSet.has(tsActiveCardId) ? tsActiveCardId
+            : this.tsState.tsItems[this.tsState.tsLastSelectedIndex]?.id;
+        const tsLosingDOMFocus = tsActive === this.tsRefs?.tsShell || tsRemovalSet.has(tsActiveCardId)
+            || Boolean(this.tsRefs?.tsSelectionBar?.contains(tsActive));
+        let tsFocusGap = -1;
         for (const tsItem of this.tsState.tsItems) {
             if (tsRemovalSet.has(Number(tsItem.id))) {
+                if (tsItem.id === tsFocusId) tsFocusGap = tsNextItems.length;
                 tsRemovedItems.push(tsItem);
             } else {
                 tsNextItems.push(tsItem);
@@ -4786,7 +4886,6 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (tsRemovedItems.length === 0) {
             return;
         }
-        const tsFocusId = this.tsState.tsItems[this.tsState.tsLastSelectedIndex]?.id ?? null;
         this.tsState.tsItems = tsNextItems;
         this.tsItemsRevision += 1;
         this.tsRebuildItemIndex();
@@ -4795,15 +4894,20 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         }
         // Items before the focus may have gone, shifting every index after
         // them, so the focus and the Shift-click anchor are re-found by id.
-        this.tsApplyPreservedSelection(tsFocusId);
+        const tsReplacement = tsFocusGap < 0 ? null : tsNextItems[Math.min(tsFocusGap, tsNextItems.length - 1)];
+        this.tsApplyPreservedSelection(tsReplacement?.id ?? tsFocusId);
         this.tsApplyFolderCountDecrements(tsRemovedItems);
         this.tsInvalidateResponseCache();
         this.tsDebouncedAssetEventRefresh();
+        if (tsLosingDOMFocus && (tsReplacement || tsRemovalSet.has(tsActiveCardId))) {
+            this.tsFocusViewedCard(tsReplacement?.id ?? tsFocusId);
+        }
         // If removal drained the visible page but the backend still has
         // more rows, pull the next page so the gallery doesn't get stuck
         // showing the empty state despite tsHasMore=true (the scroll
         // handler short-circuits when tsItems is empty).
         if (this.tsState.tsHasMore
+            && !this.tsState.tsAppendFailed
             && !this.tsState.tsLoading
             && this.tsState.tsItems.length === 0
             && !this.tsIsWorkflowSection()) {

@@ -1039,6 +1039,20 @@ export const tsPanelStyles = `<style>
                     width: 100%;
                 }
 
+                .ts-page-error:not([hidden]) {
+                    position: relative;
+                    margin: 0 12px 12px;
+                    padding: 8px 10px;
+                    border: 1px solid var(--ts-border);
+                    border-radius: 8px;
+                    background: var(--ts-bg-1);
+                    color: var(--ts-text);
+                    font-size: 12px;
+                    text-align: center;
+                }
+                .ts-page-error p { margin: 0 0 6px; }
+                .ts-page-error button { min-height: 28px; padding-inline: 10px; }
+
                 .ts-gallery-content {
                     position: absolute;
                     inset: 0 auto auto 0;

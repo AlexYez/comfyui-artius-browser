@@ -16,6 +16,17 @@ function tsBuildMediaStatusMarkup(tsAsset, tsDeps) {
     return `<div class="ts-media-status" role="status">${tsDeps.escapeHTML(tsDeps.t("status.preparingPreview", "Preparing a viewable copy..."))}</div>`;
 }
 
+function tsBuildCompareLabel(tsItem, tsKind, tsFallback, tsDeps, tsSide = "") {
+    const tsName = tsItem.filename || tsFallback;
+    const tsLocale = tsItem.filename ? "" : ` data-ts-i18n="type.${tsKind}" data-ts-i18n-title="type.${tsKind}"`;
+    const tsCharacters = Array.from(tsName);
+    const tsSuffixLength = 12;
+    const tsText = tsItem.filename && tsCharacters.length > tsSuffixLength
+        ? `<span class="ts-compare-filename-start">${tsDeps.escapeHTML(tsCharacters.slice(0, -tsSuffixLength).join(""))}</span><span class="ts-compare-filename-end">${tsDeps.escapeHTML(tsCharacters.slice(-tsSuffixLength).join(""))}</span>`
+        : tsDeps.escapeHTML(tsName);
+    return `<span class="ts-${tsKind}-compare-label" data-side="${tsSide}" dir="auto" title="${tsDeps.escapeAttribute(tsName)}"${tsLocale}>${tsText}</span>`;
+}
+
 // Jump-to-first/last-frame buttons, shared by the single and compare video
 // stages. The arrows are plain text glyphs, not emoji: Windows draws
 // U+23EE/U+23ED as coloured pictures.
@@ -60,11 +71,6 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
         if (tsDeps.isImageCompareMode()) {
             const tsCompareItems = tsDeps.compareItems.slice(0, 4);
             const tsImageLabel = tsDeps.t("type.image", "Image");
-            const tsImageTag = (tsItem, tsSide = "") => {
-                const tsName = tsItem.filename || tsImageLabel;
-                const tsLocale = tsItem.filename ? "" : ' data-ts-i18n="type.image" data-ts-i18n-title="type.image"';
-                return `<span class="ts-image-compare-label" data-side="${tsSide}" dir="auto" title="${tsDeps.escapeAttribute(tsName)}"${tsLocale}>${tsDeps.escapeHTML(tsName)}</span>`;
-            };
             if (tsCompareItems.length === 2) {
                 const [tsBeforeItem, tsAfterItem] = tsCompareItems;
                 // Each image sits in its own layer, and the wipe clips the
@@ -83,8 +89,8 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             </div>
                             <div class="ts-image-compare-divider"></div>
                             <input class="ts-image-compare-range" type="range" min="0" max="100" value="50" aria-label="${tsDeps.escapeAttribute(tsDeps.t("label.imageCompareWipe", "Image comparison slider"))}" data-ts-i18n-aria-label="label.imageCompareWipe">
-                            ${tsImageTag(tsAfterItem, "left")}
-                            ${tsImageTag(tsBeforeItem, "right")}
+                            ${tsBuildCompareLabel(tsAfterItem, "image", tsImageLabel, tsDeps, "left")}
+                            ${tsBuildCompareLabel(tsBeforeItem, "image", tsImageLabel, tsDeps, "right")}
                         </div>
                         <div class="ts-image-compare-zoom" data-active="false"></div>
                     </div>
@@ -95,7 +101,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                     ${tsCompareItems.map((tsCompareItem) => `
                         <div class="ts-image-compare-card">
                             <img class="ts-compare-image" src="${tsDeps.escapeAttribute(tsDeps.apiURL(tsResolveDisplayURL(tsCompareItem)))}" alt="${tsDeps.escapeAttribute(tsCompareItem.filename || tsImageLabel)}">
-                            ${tsImageTag(tsCompareItem)}
+                            ${tsBuildCompareLabel(tsCompareItem, "image", tsImageLabel, tsDeps)}
                         </div>
                     `).join("")}
                     <div class="ts-image-compare-zoom" data-active="false"></div>
@@ -125,7 +131,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             const tsPrimary = tsCompareItem.id === tsAsset.id;
                             return `
                                 <div class="ts-video-compare-card" data-primary="${String(tsPrimary)}">
-                                    <div class="ts-video-compare-label" title="${tsDeps.escapeAttribute(tsCompareItem.filename || tsVideoLabel)}">${tsDeps.escapeHTML(tsCompareItem.filename || tsVideoLabel)}</div>
+                                    ${tsBuildCompareLabel(tsCompareItem, "video", tsVideoLabel, tsDeps)}
                                     <video class="ts-video-compare-video ts-compare-video" data-primary="${String(tsPrimary)}" src="${tsCompareURL}" ${tsPrimary ? "" : "muted"} playsinline preload="auto"></video>
                                 </div>
                             `;
