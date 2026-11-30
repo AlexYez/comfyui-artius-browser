@@ -646,6 +646,18 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-image-compare-label[data-side="right"] { left: auto; right: 10px; }
                 .ts-image-compare-card .ts-image-compare-label { max-width: calc(100% - 20px); }
+                .ts-image-compare-label:has(.ts-compare-filename-end),
+                .ts-video-compare-label:has(.ts-compare-filename-end) {
+                    display: flex;
+                }
+                .ts-compare-filename-start {
+                    min-width: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .ts-compare-filename-end {
+                    flex: none;
+                }
                 .ts-image-compare-shell:has(.ts-image-compare-wipe) > .ts-image-compare-zoom {
                     top: 10px;
                     bottom: auto;
@@ -806,16 +818,17 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-video-compare-label {
                     position: absolute;
-                    top: 8px;
+                    bottom: 8px;
                     left: 8px;
                     z-index: 1;
+                    box-sizing: border-box;
                     padding: 4px 8px;
                     border: 1px solid var(--ts-border);
                     border-radius: 10px;
                     background: var(--ts-nav-surface);
                     color: var(--ts-text);
                     width: fit-content;
-                    max-width: calc(100% - 80px);
+                    max-width: calc(100% - 16px);
                     justify-self: center;
                     font-weight: 600;
                     font-size: 9px;
@@ -841,12 +854,15 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     position: absolute;
                     inset: 0;
                 }
-                .ts-video-compare-shell[data-layout="wipe"] .ts-video-compare-card:nth-child(2) {
+                .ts-video-compare-shell[data-layout="wipe"] .ts-video-compare-card:nth-child(2) video {
                     clip-path: inset(0 calc(100% - var(--ts-wipe)) 0 0);
+                }
+                .ts-video-compare-shell[data-layout="wipe"] .ts-video-compare-label {
+                    max-width: calc(50% - 12px);
                 }
                 .ts-video-compare-shell[data-layout="wipe"] .ts-video-compare-card:first-child .ts-video-compare-label {
                     left: auto;
-                    right: 80px;
+                    right: 8px;
                 }
                 .ts-video-compare-grid:has(.ts-video-compare-range:focus-visible) .ts-video-compare-divider {
                     width: 4px;

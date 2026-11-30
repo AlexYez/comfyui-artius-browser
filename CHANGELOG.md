@@ -4,6 +4,19 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.13] - 2026-11-30
+
+### Changed
+
+- Right-clicking a card outside the selection keeps the selection and opens actions for that file. Group deletion states how many files it will move to the trash.
+- Image and video comparison abbreviate long filenames in the middle so their distinguishing suffixes stay visible. In video wipe mode, both labels remain visible as the divider moves.
+
+### Fixed
+
+- If the next page fails to load, the gallery keeps its loaded cards and offers a retry from the same position.
+- Autoscan preserves the scroll position and selection in deep galleries. When the newly indexed files are in the first page of a newest-first gallery, the refresh can reuse the loaded cards below it.
+- After deleting the focused file, keyboard focus moves to the next surviving card, or the previous one at the end of the gallery.
+
 ## [1.20.12] - 2026-11-30
 
 ### Changed
