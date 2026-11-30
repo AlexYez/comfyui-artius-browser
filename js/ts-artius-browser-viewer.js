@@ -1,3 +1,5 @@
+import { tsThemeTokens } from "./ts-artius-browser-theme.js";
+import { tsApplyLocaleAttributes, tsLocalizeRoot } from "./ts-artius-browser-locales.js";
 import {
     tsApiURL,
     tsCopyText,
@@ -167,7 +169,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsBoundKeydown = (tsEvent) => this.tsHandleWindowKeydown(tsEvent);
         this.tsBoundLocaleChange = (tsEvent) => {
             if (tsEvent?.detail?.locale && typeof tsEvent.detail.locale === "object") {
-                this.tsSetLocale(tsEvent.detail.locale);
+                this.tsSetLocale(tsEvent.detail.locale, tsEvent.detail.code);
             }
         };
         this.attachShadow({ mode: "open" });
@@ -188,17 +190,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     inset: 0;
                     z-index: 2140;
                     pointer-events: none;
-                    --ts-accent: var(--p-button-primary-background, var(--theme-color, var(--input-text, var(--fg-color, currentColor))));
-                    --ts-accent-contrast: var(--p-button-primary-color, var(--comfy-menu-bg, var(--bg-color, inherit)));
-                    --ts-bg-0: var(--comfy-menu-bg, var(--bg-color, transparent));
-                    --ts-bg-1: var(--comfy-input-bg, var(--comfy-menu-bg, var(--ts-bg-0)));
-                    --ts-bg-2: var(--content-bg, var(--comfy-menu-secondary-bg, var(--ts-bg-1)));
-                    --ts-border: var(--border-color, color-mix(in srgb, var(--input-text, var(--fg-color, currentColor)) 16%, transparent));
-                    --ts-text: var(--input-text, var(--fg-color, inherit));
-                    --ts-text-muted: var(--descrip-text, color-mix(in srgb, var(--ts-text) 72%, transparent));
+                    ${tsThemeTokens}
                     --ts-backdrop: color-mix(in srgb, var(--ts-bg-0) 84%, transparent);
                     --ts-backdrop-strong: color-mix(in srgb, var(--ts-bg-0) 76%, transparent);
-                    --ts-surface-ghost: color-mix(in srgb, var(--ts-text) 4%, transparent);
                     --ts-status-surface: color-mix(in srgb, var(--ts-bg-0) 78%, transparent);
                     --ts-nav-surface: color-mix(in srgb, var(--ts-bg-0) 82%, transparent);
                     --ts-playhead-shadow: color-mix(in srgb, var(--ts-bg-0) 24%, transparent);
@@ -256,9 +250,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 .ts-viewer[data-compare="true"] .ts-compare-close {
                     display: flex;
                 }
+                .ts-title { unicode-bidi: plaintext; }
+                .ts-stage-wrap { direction: ltr; }
                 .ts-head {
                     display: flex;
-                    direction: ltr;
                     gap: 12px;
                     align-items: center;
                     justify-content: space-between;
@@ -267,11 +262,15 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     background: color-mix(in srgb, var(--ts-bg-1) 92%, transparent);
                 }
                 .ts-title {
-                    font: 600 14px/1.35 inherit;
+                    font-size: 14px;
+                    font-weight: 600;
+                    line-height: 1.35;
                 }
                 .ts-subtitle {
-                    font: 500 11px/1.35 inherit;
-                    color: var(--ts-text-muted);
+                    font-weight: 500;
+                    font-size: 11px;
+                    line-height: 1.35;
+                    color: var(--ts-muted);
                 }
                 .ts-actions,
                 .ts-meta-row {
@@ -374,7 +373,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     z-index: 2;
                     padding: 8px 10px;
                     border-radius: 999px;
-                    font: 600 11px/1.2 inherit;
+                    font-weight: 600;
+                    font-size: 11px;
+                    line-height: 1.2;
                     color: var(--ts-text);
                     background: var(--ts-status-surface);
                     border: 1px solid var(--ts-border);
@@ -445,7 +446,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     border: 1px solid var(--ts-border);
                     border-radius: 8px;
                     background: var(--ts-bg-2);
-                    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+                    box-shadow: 0 6px 18px var(--ts-shadow-color);
                     cursor: crosshair;
                     line-height: 0;
                 }
@@ -518,7 +519,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     right: 14px;
                 }
                 .ts-meta {
-                    border-left: 1px solid var(--ts-border);
+                    border-inline-start: 1px solid var(--ts-border);
                     padding: 12px;
                     overflow: auto;
                     background: var(--ts-bg-1);
@@ -540,7 +541,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     line-height: 1.3;
                     text-transform: uppercase;
                     letter-spacing: 0.08em;
-                    color: var(--ts-text-muted);
+                    color: var(--ts-muted);
                 }
                 .ts-meta-copy {
                     min-height: 28px;
@@ -549,7 +550,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-meta-note {
                     margin: 0;
-                    color: var(--ts-text-muted);
+                    color: var(--ts-muted);
                     font-size: 12px;
                 }
                 .ts-prompt,
@@ -576,13 +577,17 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     background: var(--ts-surface-ghost);
                 }
                 .ts-technical-label {
-                    font: 600 11px/1.3 inherit;
+                    font-weight: 600;
+                    font-size: 11px;
+                    line-height: 1.3;
                     text-transform: uppercase;
                     letter-spacing: 0.08em;
-                    color: var(--ts-text-muted);
+                    color: var(--ts-muted);
                 }
                 .ts-technical-value {
-                    font: 600 13px/1.45 inherit;
+                    font-weight: 600;
+                    font-size: 13px;
+                    line-height: 1.45;
                     color: var(--ts-text);
                     word-break: break-word;
                 }
@@ -621,6 +626,33 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     position: absolute;
                     inset: 0;
                 }
+                .ts-image-compare-label {
+                    position: absolute;
+                    bottom: 10px;
+                    left: 10px;
+                    z-index: 4;
+                    max-width: calc(50% - 16px);
+                    box-sizing: border-box;
+                    padding: 4px 8px;
+                    border: 1px solid var(--ts-border);
+                    border-radius: 8px;
+                    background: var(--ts-nav-surface);
+                    color: var(--ts-text);
+                    font-size: 12px;
+                    overflow: hidden;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                    pointer-events: none;
+                }
+                .ts-image-compare-label[data-side="right"] { left: auto; right: 10px; }
+                .ts-image-compare-card .ts-image-compare-label { max-width: calc(100% - 20px); }
+                .ts-image-compare-shell:has(.ts-image-compare-wipe) > .ts-image-compare-zoom {
+                    top: 10px;
+                    bottom: auto;
+                    right: auto;
+                    left: 50%;
+                    transform: translateX(-50%);
+                }
                 .ts-image-compare-layer {
                     position: absolute;
                     inset: 0;
@@ -655,8 +687,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     border-radius: 999px;
                     background: var(--ts-nav-surface);
                     backdrop-filter: blur(8px);
-                    color: var(--ts-text-muted);
-                    font: 600 11px/1.3 inherit;
+                    color: var(--ts-muted);
+                    font-weight: 600;
+                    font-size: 11px;
+                    line-height: 1.3;
                     pointer-events: none;
                     white-space: nowrap;
                 }
@@ -713,6 +747,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     grid-template-columns: repeat(3, minmax(0, 1fr));
                 }
                 .ts-image-compare-card {
+                    position: relative;
                     min-width: 0;
                     min-height: 0;
                     display: flex;
@@ -782,7 +817,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     width: fit-content;
                     max-width: calc(100% - 80px);
                     justify-self: center;
-                    font: 600 9px/1.2 inherit;
+                    font-weight: 600;
+                    font-size: 9px;
+                    line-height: 1.2;
                     text-align: center;
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -832,8 +869,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 .ts-video-compare-status {
                     min-height: 14px;
                     text-align: center;
-                    color: var(--ts-text-muted);
-                    font: 500 11px/1.3 inherit;
+                    color: var(--ts-muted);
+                    font-weight: 500;
+                    font-size: 11px;
+                    line-height: 1.3;
                 }
                 .ts-video-compare-status[data-active="false"] {
                     display: none;
@@ -895,8 +934,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 .ts-video-time {
                     min-width: 96px;
                     text-align: right;
-                    color: var(--ts-text-muted);
-                    font: 500 11px/1.3 inherit;
+                    color: var(--ts-muted);
+                    font-weight: 500;
+                    font-size: 11px;
+                    line-height: 1.3;
                     white-space: nowrap;
                 }
                 .ts-video-stepper {
@@ -939,6 +980,17 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 .ts-video-controls .ts-video-loop {
                     margin-inline-start: 6px;
                 }
+                .ts-frame-save-status {
+                    flex-basis: 100%;
+                    text-align: center;
+                    font-size: 12px;
+                    color: var(--ts-text);
+                    overflow-wrap: anywhere;
+                }
+                .ts-frame-save-status[data-kind="error"] { color: var(--ts-danger); }
+                .ts-meta-error { display: grid; justify-items: start; gap: 6px; font-size: 12px; }
+                .ts-meta-error p { margin: 0; }
+                .ts-meta-error button { min-height: 28px; padding: 4px 10px; }
                 .ts-video-frame {
                     min-width: 6ch;
                     text-align: center;
@@ -1002,8 +1054,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     flex-wrap: wrap;
                 }
                 .ts-audio-time {
-                    color: var(--ts-text-muted);
-                    font: 500 12px/1.4 inherit;
+                    color: var(--ts-muted);
+                    font-weight: 500;
+                    font-size: 12px;
+                    line-height: 1.4;
                     min-width: 110px;
                     text-align: right;
                 }
@@ -1046,7 +1100,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     border: 1px solid var(--ts-border);
                     border-radius: 14px;
                     background: var(--ts-bg-1);
-                    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+                    box-shadow: 0 16px 48px var(--ts-shadow-color);
                 }
                 .ts-help-head {
                     display: flex;
@@ -1056,7 +1110,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-help-title {
                     margin: 0;
-                    font: 600 14px/1.3 inherit;
+                    font-weight: 600;
+                    font-size: 14px;
+                    line-height: 1.3;
                 }
                 .ts-help-close {
                     min-height: 30px;
@@ -1105,7 +1161,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     padding: 6px;
                     border: 1px solid var(--ts-border);
                     border-radius: 10px;
-                    background: var(--ts-bg-1);
+                    background: var(--ts-popover);
                     color: var(--ts-text);
                     max-height: 75vh;
                     overflow-y: auto;
@@ -1124,8 +1180,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     min-width: 0;
                 }
                 .ts-actions .ts-delete:not([disabled]):hover {
-                    border-color: color-mix(in srgb, #d24b4b 72%, var(--ts-text));
-                    background: color-mix(in srgb, #d24b4b 18%, var(--ts-bg-2));
+                    border-color: var(--ts-danger);
+                    background: var(--ts-danger-surface);
                 }
                 button:focus-visible,
                 [tabindex]:focus-visible {
@@ -1148,10 +1204,12 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     box-sizing: border-box;
                     max-height: min(8.5em, 19vh);
                     padding: 6px 8px;
-                    font: 400 12px/1.42 var(--font-family, system-ui, sans-serif);
+                    font-size: 12px;
+                    line-height: 1.42;
                     scrollbar-width: thin;
                 }
                 .ts-meta-block:has(.ts-prompt-field) { gap: 3px; }
+                :host([dir="rtl"]) .ts-meta :is(h4, .ts-technical-label) { letter-spacing: normal; }
                 .ts-seed-row { flex-wrap: wrap; }
                 .ts-seed-row .ts-seed { flex: 1; padding: 0; border: 0; background: transparent; }
                 .ts-model-chip {
@@ -1163,7 +1221,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     background: color-mix(in srgb, var(--ts-accent) 22%, var(--ts-bg-2));
                 }
                 .ts-meta[data-pending="true"] .ts-prompt {
-                    color: var(--ts-text-muted);
+                    color: var(--ts-muted);
                 }
                 .ts-media-status {
                     position: absolute;
@@ -1173,7 +1231,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     z-index: 3;
                     padding: 8px 14px;
                     border-radius: 999px;
-                    font: 600 12px/1.2 inherit;
+                    font-weight: 600;
+                    font-size: 12px;
+                    line-height: 1.2;
                     color: var(--ts-text);
                     background: var(--ts-status-surface);
                     border: 1px solid var(--ts-border);
@@ -1184,7 +1244,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     display: none;
                 }
                 .ts-media-status[data-kind="error"] {
-                    border-color: color-mix(in srgb, #d24b4b 60%, var(--ts-border));
+                    border-color: var(--ts-danger);
                 }
                 @media (prefers-reduced-motion: reduce) {
                     .ts-viewer[data-open="true"] {
@@ -1225,7 +1285,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                         padding-inline: 54px;
                     }
                     .ts-meta {
-                        border-left: 0;
+                        border-inline-start: 0;
                         border-top: 1px solid var(--ts-border);
                         max-height: 38vh;
                     }
@@ -1270,7 +1330,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                         <div class="ts-stage"></div>
                         <button class="ts-stage-nav ts-stage-nav-next" type="button" aria-label="${this.tsEscapeAttribute(this.tsT("button.next", "Next"))}">&#8250;</button>
                     </div>
-                    <div class="ts-meta"></div>
+                    <div class="ts-meta" tabindex="-1"></div>
                 </div>
                 <div class="ts-help" role="dialog" aria-modal="true" aria-labelledby="ts-help-title" hidden>
                     <div class="ts-help-card">
@@ -1380,7 +1440,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         window.removeEventListener("tsab:locale-changed", this.tsBoundLocaleChange);
     }
 
-    tsSetLocale(tsLocale) {
+    tsSetLocale(tsLocale, tsCode = this.lang || "en") {
+        tsApplyLocaleAttributes(this, tsCode);
         if (tsLocale === this.tsLocale) {
             return;
         }
@@ -1436,10 +1497,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             return tsAsset;
         }
         const tsRequestToken = ++this.tsDetailRequestToken;
+        const tsSession = this.tsViewerSession;
         try {
             const tsDetail = await tsFetchAssetDetail(tsAsset.id);
             const tsCurrentAsset = this.tsItems?.[tsItemIndex];
-            if (!tsCurrentAsset || tsCurrentAsset.id !== tsAsset.id) {
+            if (!tsDetail?.detail_loaded) throw new Error("Incomplete asset detail");
+            if (tsSession !== this.tsViewerSession || !tsCurrentAsset || tsCurrentAsset.id !== tsAsset.id
+                || tsCurrentAsset.file_url !== tsAsset.file_url) {
                 return tsDetail || tsAsset;
             }
             this.tsItems[tsItemIndex] = { ...tsCurrentAsset, ...(tsDetail || {}) };
@@ -1451,6 +1515,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             }
             return this.tsItems[tsItemIndex];
         } catch {
+            if (tsSession === this.tsViewerSession && tsItemIndex === this.tsIndex && tsRequestToken === this.tsDetailRequestToken) {
+                this.tsDetailFailure = { id: tsAsset.id, url: tsAsset.file_url };
+                if (!this.tsSwapPending) this.tsRender();
+            }
             return tsAsset;
         }
     }
@@ -1467,6 +1535,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsIndex = Math.max(0, Math.min(tsIndex, this.tsItems.length - 1));
         this.tsOnChange = tsOnChange;
         this.tsOnDetail = tsOptions?.tsOnDetail;
+        this.tsOnReturnFocus = tsOptions?.tsOnReturnFocus;
+        this.tsDetailFailure = null;
         this.tsGetItems = typeof tsOptions?.tsGetItems === "function" ? tsOptions.tsGetItems : null;
         this.tsRequestMore = typeof tsOptions?.tsRequestMore === "function" ? tsOptions.tsRequestMore : null;
         this.tsCanLoadMore = typeof tsOptions?.tsCanLoadMore === "function" ? tsOptions.tsCanLoadMore : null;
@@ -1509,6 +1579,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     // Compare mode hides the metadata panel entirely, so a detail request
     // there only costs a round trip (and, before, a rebuilt stage).
     tsRequestDetailForCurrent() {
+        this.tsDetailFailure = null;
         if (this.tsIsCompareMode()) {
             return;
         }
@@ -1555,6 +1626,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     }
 
     tsFinishClose() {
+        const tsViewedItem = this.tsItems[this.tsIndex];
+        const tsOnReturnFocus = this.tsOnReturnFocus;
+        const tsActive = document.activeElement;
+        const tsShouldRestoreFocus = !tsActive || tsActive === this || tsActive === document.body;
         this.tsDropStageGhost();
         this.tsTeardownStage();
         this.tsVideoCarry = null;
@@ -1577,11 +1652,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsSwapPending = false;
         this.tsOnDeleted = null;
         this.tsOnDetail = null;
+        this.tsOnReturnFocus = null;
+        this.tsDetailFailure = null;
         window.removeEventListener("keydown", this.tsBoundKeydown, true);
         this.tsRender();
         const tsReturnFocus = this.tsReturnFocus;
         this.tsReturnFocus = null;
-        if (tsReturnFocus?.isConnected && typeof tsReturnFocus.focus === "function") {
+        if (tsShouldRestoreFocus && !tsOnReturnFocus?.(tsViewedItem) && tsReturnFocus?.isConnected && typeof tsReturnFocus.focus === "function") {
             tsReturnFocus.focus({ preventScroll: true });
         }
     }
@@ -2173,6 +2250,12 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     }
 
     async tsHandleMetaClick(tsEvent) {
+        if (tsEvent.target.closest("[data-meta-retry]")) {
+            this.tsRefs.tsMeta.focus({ preventScroll: true });
+            this.tsRequestDetailForCurrent();
+            this.tsRender();
+            return;
+        }
         const tsButton = tsEvent.target.closest("[data-copy-field]");
         if (!tsButton) {
             return;
@@ -2348,6 +2431,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     }
 
     tsGetMetaDeps(tsAsset = null) {
+        const tsFailure = this.tsDetailFailure;
+        const tsFailed = Boolean(tsFailure && tsFailure.id === tsAsset?.id && tsFailure.url === tsAsset.file_url && !tsAsset.detail_loaded);
         return {
             t: (tsKey, tsFallback) => this.tsT(tsKey, tsFallback),
             escapeHTML: (tsText) => this.tsEscapeHTML(tsText),
@@ -2356,12 +2441,14 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             resolveChannelLayoutLabel: (tsChannelCount) => this.tsResolveChannelLayoutLabel(tsChannelCount),
             // The list card has no prompt or technical data; "not found"
             // would be a lie until the detail request has answered.
-            pending: Boolean(tsAsset && !tsAsset.detail_loaded && tsAsset.id !== undefined),
+            failed: tsFailed,
+            pending: Boolean(tsAsset && !tsAsset.detail_loaded && !tsFailed && tsAsset.id !== undefined),
         };
     }
 
     tsBuildSubtitle(tsAsset) {
-        const tsLocation = `${tsAsset.root_label || tsAsset.root_id || ""}${tsAsset.folder_path ? ` / ${tsAsset.folder_path}` : ""}`;
+        const tsRoot = tsLocalizeRoot(tsAsset.root_id, tsAsset.root_label || tsAsset.root_id || "", (tsKey, tsFallback) => this.tsT(tsKey, tsFallback));
+        const tsLocation = `${tsRoot}${tsAsset.folder_path ? ` / ${tsAsset.folder_path}` : ""}`;
         if (this.tsIsCompareMode() || this.tsItems.length < 2) {
             return tsLocation;
         }
@@ -2450,13 +2537,26 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsRefs.tsSubtitle.textContent = this.tsBuildSubtitle(tsAsset);
         this.tsRefs.tsStage.dataset.kind = tsAsset.type || "";
         this.tsRefs.tsRoot.dataset.compare = String(tsCompareMode);
+        if (tsCompareMode) {
+            this.tsRefs.tsRoot.removeAttribute?.("aria-labelledby");
+            this.tsRefs.tsRoot.setAttribute?.("aria-label", this.tsT("viewer.dialog", "Asset preview"));
+        } else {
+            this.tsRefs.tsRoot.removeAttribute?.("aria-label");
+            this.tsRefs.tsRoot.setAttribute?.("aria-labelledby", "ts-viewer-title");
+        }
         this.tsRefs.tsOpenInNewTabButton.hidden = tsAsset.type === "3d";
         this.tsRefs.tsDeleteButton.disabled = !tsAsset.allow_delete;
         if (!tsKeepStage) {
             this.tsRefs.tsStage.innerHTML = tsStageMarkup;
             this.tsStageMarkup = tsStageMarkup;
         }
-        const tsMetaMarkup = this.tsBuildMetaMarkup(tsAsset);
+        const { failed: tsMetaFailed, pending: tsMetaPending } = this.tsGetMetaDeps(tsAsset);
+        const tsMetaError = tsMetaFailed ? `
+            <div class="ts-meta-error">
+                <p role="status">${this.tsEscapeHTML(this.tsT("meta.loadFailed", "Could not load metadata."))}</p>
+                <button type="button" data-meta-retry>${this.tsEscapeHTML(this.tsT("empty.retryAction", "Try again"))}</button>
+            </div>` : "";
+        const tsMetaMarkup = this.tsBuildMetaMarkup(tsAsset) + tsMetaError;
         // A new asset starts at the top of its panel; the same asset keeps
         // its scroll, so its detail arriving does not throw the reader back.
         const tsSameMetaAsset = this.tsLastMetaAssetId === tsAsset.id;
@@ -2466,7 +2566,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             this.tsLastMetaMarkup = tsMetaMarkup;
         }
         this.tsRefs.tsMeta.scrollTop = tsMetaScrollTop;
-        this.tsRefs.tsMeta.dataset.pending = String(!tsAsset.detail_loaded);
+        this.tsRefs.tsMeta.dataset.pending = String(tsMetaPending);
         this.tsLastMetaAssetId = tsAsset.id;
         this.tsRefs.tsPrevButton.hidden = tsCompareMode;
         this.tsRefs.tsNextButton.hidden = tsCompareMode;
@@ -2604,11 +2704,25 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsFirstFrameButton = tsStage.querySelector(".ts-video-first-frame");
         const tsLastFrameButton = tsStage.querySelector(".ts-video-last-frame");
         const tsSaveFrameButton = tsStage.querySelector(".ts-save-frame");
+        const tsSaveStatus = tsStage.querySelector(".ts-frame-save-status");
         let tsSavingFrame = false;
+        let tsSaveResult = null;
         const tsUpdateSaveFrame = () => {
             if (tsSaveFrameButton) {
                 tsSaveFrameButton.disabled = tsSavingFrame || tsVideo.seeking || tsVideo.readyState < 2 || !tsVideo.videoWidth || Boolean(tsVideo.error);
             }
+        };
+        const tsRenderSaveStatus = () => {
+            if (!tsSaveStatus) return;
+            tsSaveStatus.hidden = !tsSavingFrame && !tsSaveResult;
+            tsSaveStatus.dataset.kind = tsSaveResult?.error ? "error" : "";
+            const tsApproximate = tsSaveResult?.approximate ? this.tsT("label.frameApproximate", "Estimated frame number") : "";
+            tsSaveStatus.title = [tsSaveResult?.path, tsApproximate].filter(Boolean).join(" · ");
+            const tsText = tsSavingFrame ? this.tsT("status.savingFrame", "Saving frame…")
+                : tsSaveResult?.error ? `${this.tsT("toast.frameFailed", "Could not save the frame")}. ${tsSaveResult.error}`
+                    : tsSaveResult?.indexed ? this.tsT("status.frameSaved", "Saved")
+                        : tsSaveResult ? this.tsT("toast.frameNotIndexed", "Frame saved. Rescan to show it in the library.") : "";
+            if (tsSaveStatus.textContent !== tsText) tsSaveStatus.textContent = tsText;
         };
         const tsSaveFrame = async () => {
             if (tsSaveFrameButton.disabled) {
@@ -2617,12 +2731,15 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsVideo.pause();
             const tsPosition = tsVideo.ended ? "last" : Math.round(tsVideo.currentTime * 1e6);
             tsSavingFrame = true;
+            tsSaveResult = null;
             tsUpdateSaveFrame();
+            tsRenderSaveStatus();
             try {
-                await tsSaveVideoFrame(tsAsset, tsPosition, tsVideo);
+                tsSaveResult = await tsSaveVideoFrame(tsAsset, tsPosition, tsVideo);
             } finally {
                 tsSavingFrame = false;
                 tsUpdateSaveFrame();
+                tsRenderSaveStatus();
             }
         };
         const tsFrameEvents = ["loadeddata", "seeking", "seeked", "emptied", "error"];
@@ -2743,7 +2860,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsHandleFirstFrame = () => tsJumpToEdge(-1);
         const tsHandleLastFrame = () => tsJumpToEdge(1);
 
-        this.tsStageLocaleRefresh = tsUpdateFrameLabel;
+        this.tsStageLocaleRefresh = () => {
+            tsUpdateFrameLabel();
+            tsRenderSaveStatus();
+        };
         const tsHandleLoadedMetadata = () => tsUpdateFrameLabel();
         const tsHandleTimeUpdate = () => tsUpdateFrameLabel();
         const tsHandleSeeked = () => tsUpdateFrameLabel();

@@ -34,7 +34,7 @@ For a persistent failure, collect the [server and browser diagnostics](README.md
 | 📝 **Export prompts**  [local draft](README.md#local-draft-features) | Select images and press `Export Prompts` — one image gives `<name>.txt` with its prompt, several give one ZIP with a `.txt` per image, named after it |
 | 📋 **Copy paths**  [local draft](README.md#local-draft-features) | `Copy Path` in the lightbox, or select files and press `Copy Paths` — full paths on the ComfyUI machine, one per line |
 | 🔔 **Action feedback** | Toast notifications when a copy / delete / load / rescan succeeds or fails — no more silent failures |
-| 🌍 **Localized UI** | Follows ComfyUI's own language setting — English, Russian, Chinese and Japanese ship today |
+| 🌍 **Language and appearance** | Follow ComfyUI live, with all 14 interface languages and support for custom palettes |
 | ♿ **Accessible grid** | Screen-reader listbox semantics with selection state, plus a keyboard focus ring |
 
 ### 📁 Supported formats

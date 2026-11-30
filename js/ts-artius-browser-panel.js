@@ -1,4 +1,5 @@
-﻿import { api } from "/scripts/api.js";
+import { tsApplyLocaleAttributes, tsLocalizeRoot } from "./ts-artius-browser-locales.js";
+import { api } from "/scripts/api.js";
 import {
     tsApiURL,
     tsAssetDragMime,
@@ -320,6 +321,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (!tsLocale || typeof tsLocale !== "object") {
             return;
         }
+        tsApplyLocaleAttributes(this, tsEvent.detail.code || this.lang || "en");
         this.tsState.tsLocale = tsLocale;
         this.tsLocaleRevision = (this.tsLocaleRevision || 0) + 1;
         if (!this.tsRefs) {
@@ -346,7 +348,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             || tsLocaleCode !== tsResolveLocaleCode(this.tsState.tsLanguage, tsResolveComfyLocale())) {
             return;
         }
-        this.tsHandleLocaleChanged({ detail: { locale: tsLocale } });
+        this.tsHandleLocaleChanged({ detail: { locale: tsLocale, code: tsLocaleCode } });
     }
 
     async tsInitAsync() {
@@ -531,9 +533,30 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsBrowserWidthObserver = new ResizeObserver((tsEntries) => {
             const tsEntry = tsEntries?.[0];
             const tsWidth = Math.round(Number(tsEntry?.contentRect?.width || tsObservedTarget.clientWidth || 0));
+            this.tsSyncViewOptions(tsWidth);
             this.tsHandleObservedWidth(tsWidth);
         });
         this.tsBrowserWidthObserver.observe(tsObservedTarget);
+        this.tsSyncViewOptions(tsObservedTarget.clientWidth);
+    }
+
+    tsSyncViewOptions(tsWidth) {
+        const tsOptions = this.tsRefs?.tsViewOptions;
+        if (!tsOptions || !tsWidth) return;
+        const tsCompact = tsWidth <= 460;
+        const tsToggle = this.tsRefs.tsViewToggle;
+        const tsWasCompact = tsOptions.hasAttribute("popover");
+        if (tsWasCompact === tsCompact) return;
+        const tsFocused = this.shadowRoot.activeElement;
+        if (tsCompact) {
+            tsToggle.hidden = false;
+            tsOptions.setAttribute("popover", "auto");
+            if (tsOptions.contains(tsFocused)) tsToggle.focus({ preventScroll: true });
+        } else {
+            tsOptions.removeAttribute("popover");
+            tsToggle.hidden = true;
+            if (tsFocused === tsToggle || tsOptions.contains(tsFocused)) this.tsRefs.tsSortSelect.focus({ preventScroll: true });
+        }
     }
 
     tsHandleObservedWidth(tsWidth) {
@@ -590,7 +613,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             }
             const tsBodyRect = tsBody.getBoundingClientRect();
             const tsMaxWidth = Math.min(700, Math.max(120, tsBodyRect.width - 200));
-            const tsDelta = tsEvent.clientX - tsDragStartX;
+            const tsDelta = (tsEvent.clientX - tsDragStartX) * (this.dir === "rtl" ? -1 : 1);
             const tsNewWidth = Math.max(120, Math.min(tsMaxWidth, tsDragStartWidth + tsDelta));
             this.tsState.tsTreeWidth = tsNewWidth;
             this.tsApplyTreeWidth();
@@ -978,7 +1001,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         </div>
                         <div class="ts-toolbar-cluster ts-search-cluster">
                             <input class="ts-search" type="search">
-                            <button class="ts-toggle-button ts-search-scope" type="button" data-active="false"></button>
+                            <button class="ts-toggle-button ts-search-scope" type="button" data-active="false"><span></span></button>
                         </div>
                         </div>
                         <div class="ts-toolbar-slot">
@@ -989,6 +1012,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         <div class="ts-toolbar-cluster ts-type-cluster">
                             <div class="ts-type-chips"></div>
                         </div>
+                        <button class="ts-view-toggle" type="button" popovertarget="ts-view-options" hidden></button>
+                        <div class="ts-view-options" id="ts-view-options">
                         <div class="ts-toolbar-cluster ts-sort-group">
                             <select class="ts-sort-select"></select>
                             <button class="ts-sort-direction" type="button"></button>
@@ -998,6 +1023,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                             <button class="ts-mode-button ts-mode-tree" type="button"></button>
                         </div>
                         <input class="ts-preview-size" type="range" min="${tsPreviewSizeRange.min}" max="${tsPreviewSizeRange.max}" step="${tsPreviewSizeRange.step}" value="${tsPreviewSizeRange.default}">
+                        </div>
                         <button class="ts-toggle-button ts-favorites-toggle" type="button" data-active="false"></button>
                         <button class="ts-toggle-button ts-filters-toggle" type="button" data-active="false"></button>
                         </div>
@@ -1059,10 +1085,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                     </div>
                 </div>
                 <div class="ts-context-menu" role="menu" data-open="false" hidden></div>
-                <div class="ts-shortcuts" data-open="false" role="dialog" aria-modal="true" hidden>
+                <div class="ts-shortcuts" data-open="false" role="dialog" aria-modal="true" aria-labelledby="ts-shortcuts-title" hidden>
                     <div class="ts-shortcuts-panel">
                         <div class="ts-shortcuts-head">
-                            <h3 class="ts-shortcuts-title"></h3>
+                            <h3 class="ts-shortcuts-title" id="ts-shortcuts-title"></h3>
                             <button class="ts-shortcuts-close" type="button" aria-label=""></button>
                         </div>
                         <div class="ts-shortcuts-body"></div>
@@ -1102,6 +1128,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsModeFlat: this.shadowRoot.querySelector(".ts-mode-flat"),
             tsModeTree: this.shadowRoot.querySelector(".ts-mode-tree"),
             tsPreviewSize: this.shadowRoot.querySelector(".ts-preview-size"),
+            tsViewOptions: this.shadowRoot.querySelector(".ts-view-options"),
+            tsViewToggle: this.shadowRoot.querySelector(".ts-view-toggle"),
             tsAutoscan: this.shadowRoot.querySelector(".ts-autoscan"),
             tsAutoscanLabel: this.shadowRoot.querySelector(".ts-autoscan-label"),
             tsRescan: this.shadowRoot.querySelector(".ts-rescan"),
@@ -1299,6 +1327,21 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsRefs.tsProjectMenu.style.right = `${Math.max(4, document.documentElement.clientWidth - tsRect.right)}px`;
         });
         this.tsRefs.tsProjectMenu.querySelector("a").addEventListener("click", () => this.tsRefs.tsProjectMenu.hidePopover());
+        this.tsRefs.tsViewOptions.addEventListener("beforetoggle", (tsEvent) => {
+            if (tsEvent.newState !== "open") return;
+            const tsAnchor = this.tsRefs.tsViewToggle.getBoundingClientRect();
+            const tsViewport = document.documentElement;
+            const tsWidth = Math.min(260, tsViewport.clientWidth - 16);
+            const tsLeft = this.dir === "rtl" ? tsAnchor.right - tsWidth : tsAnchor.left;
+            const tsBelow = tsViewport.clientHeight - tsAnchor.bottom;
+            const tsOpenBelow = tsBelow >= 180 || tsBelow >= tsAnchor.top;
+            Object.assign(this.tsRefs.tsViewOptions.style, {
+                left: `${Math.max(8, Math.min(tsViewport.clientWidth - tsWidth - 8, tsLeft))}px`,
+                top: tsOpenBelow ? `${tsAnchor.bottom + 4}px` : "auto",
+                bottom: tsOpenBelow ? "auto" : `${tsViewport.clientHeight - tsAnchor.top + 4}px`,
+                maxHeight: `${Math.max(0, (tsOpenBelow ? tsBelow : tsAnchor.top) - 12)}px`,
+            });
+        });
         this.tsRefs.tsSelectionCount.addEventListener("click", () => {
             this.tsClearSelection();
             this.tsRefs.tsShell.focus({ preventScroll: true });
@@ -1577,6 +1620,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsModeTree.textContent = this.tsT("button.tree", "Tree");
         this.tsRefs.tsModeTree.title = this.tsT("tooltip.mode.tree", "Switch to the folder tree.");
         this.tsRefs.tsPreviewSize.title = this.tsT("tooltip.previewSize", "Adjust preview size.");
+        this.tsRefs.tsPreviewSize.setAttribute("aria-label", this.tsRefs.tsPreviewSize.title);
+        this.tsRefs.tsViewToggle.textContent = this.tsT("button.viewOptions", "View");
         this.tsRefs.tsAutoscanLabel.textContent = this.tsT("toggle.autoscan", "Autoscan");
         this.tsRefs.tsAutoscan.title = this.tsT("tooltip.autoscan", "Automatically rescan assets when the browser starts or when ComfyUI finishes execution.");
         this.tsRefs.tsRescan.textContent = this.tsT("button.rescan", "Rescan");
@@ -1589,6 +1634,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRenderSelectionButtons();
         this.tsRefs.tsToolbarResizer.title = this.tsT("tooltip.toolbarResize", "Drag to resize the toolbar.");
         this.tsRefs.tsGalleryContent.setAttribute("aria-label", this.tsT("aria.gallery", "Asset grid"));
+        this.tsRefs.tsSortSelect.setAttribute("aria-label", this.tsT("aria.sort", "Sort assets"));
         this.tsRenderSearchHint();
         this.tsRefs.tsFavoritesToggle.textContent = this.tsT("button.favorites", "Favorites");
         this.tsRefs.tsFavoritesToggle.title = this.tsT("tooltip.favorites", "Show only assets you starred.");
@@ -1603,6 +1649,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsFilterMaxWidth.placeholder = this.tsT("filter.max", "max");
         this.tsRefs.tsFilterMinHeight.placeholder = this.tsT("filter.min", "min");
         this.tsRefs.tsFilterMaxHeight.placeholder = this.tsT("filter.max", "max");
+        const tsRangeLabel = this.tsT("aria.filterRange", "{field}, {bound}");
+        for (const [tsFrom, tsTo, tsType] of tsFilterPairs) {
+            const tsField = { date: this.tsRefs.tsFilterLabelDate, width: this.tsRefs.tsFilterLabelWidth,
+                height: this.tsRefs.tsFilterLabelHeight }[tsType].textContent;
+            this.tsRefs[tsFrom].setAttribute("aria-label", tsRangeLabel.replace("{field}", tsField).replace("{bound}", this.tsT("filter.dateFrom", "From")));
+            this.tsRefs[tsTo].setAttribute("aria-label", tsRangeLabel.replace("{field}", tsField).replace("{bound}", this.tsT("filter.dateTo", "To")));
+        }
         this.tsRefs.tsShortcutsTitle.textContent = this.tsT("shortcuts.title", "Keyboard shortcuts");
         this.tsRefs.tsHelpToggle.title = this.tsT("tooltip.help", "Keyboard shortcuts (?)");
         this.tsRefs.tsHelpToggle.setAttribute("aria-label", this.tsT("tooltip.help", "Keyboard shortcuts (?)"));
@@ -1618,7 +1671,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // leave them in the previous language.
         this.tsRenderRootOptions();
         this.tsRenderSortDirection();
-        this.tsViewer?.tsSetLocale(this.tsState.tsLocale);
+        this.tsViewer?.tsSetLocale(this.tsState.tsLocale, this.lang);
         this.tsRenderActionFeedback();
     }
 
@@ -1686,7 +1739,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     tsRenderSearchHint() {
         const tsWorkflowSection = this.tsIsWorkflowSection();
         const tsPromptScope = !tsWorkflowSection && this.tsState.tsSearchScope === "all";
-        this.tsRefs.tsSearchScope.textContent = tsPromptScope
+        this.tsRefs.tsSearchScope.firstElementChild.textContent = tsPromptScope
             ? this.tsT("button.searchPrompts", "Name and text") : this.tsT("button.searchFilename", "Filename");
         this.tsRefs.tsSearchScope.title = this.tsT("tooltip.searchPrompts", "Toggle between filenames only and filenames, prompts and model names.");
         this.tsSetToggleState(this.tsRefs.tsSearchScope, tsPromptScope);
@@ -1701,6 +1754,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             : tsPromptScope
                 ? this.tsT("tooltip.searchAll", "Search filenames, prompts and model names.")
                 : this.tsT("tooltip.search", "Search assets by filename only.");
+        this.tsRefs.tsSearch.setAttribute("aria-label", tsWorkflowSection ? this.tsRefs.tsSearch.title : this.tsT("aria.search", "Search assets"));
     }
 
     tsRenderSortOptions() {
@@ -2607,7 +2661,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     tsRenderRootOptions() {
-        const tsBuildRootOption = (tsRoot) => `<option value="${this.tsEscapeAttribute(tsRoot.root_id)}">${this.tsEscapeHTML(tsRoot.label)}</option>`;
+        const tsBuildRootOption = (tsRoot) => `<option value="${this.tsEscapeAttribute(tsRoot.root_id)}">${this.tsEscapeHTML(this.tsRootLabel(tsRoot))}</option>`;
         const tsOptions = this.tsIsWorkflowSection()
             ? (this.tsState.tsRoots || []).map(tsBuildRootOption)
             : [`<option value="all">${this.tsT("label.allRoots", "All Folders")}</option>`]
@@ -3110,9 +3164,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             }
         }
         const tsRoot = tsState.tsRoots?.find((tsItem) => tsItem.root_id === tsState.tsRootId);
-        if (!this.tsIsWorkflowSection() && tsState.tsRootId !== "all" && tsRoot?.label) tsLines.push(tsRoot.label);
+        if (!this.tsIsWorkflowSection() && tsState.tsRootId !== "all" && tsRoot?.label) tsLines.push(this.tsRootLabel(tsRoot));
         if (tsState.tsMode === "tree" && tsState.tsFolder) tsLines.push(tsState.tsFolder);
         return tsLines;
+    }
+
+    tsRootLabel(tsRoot) {
+        return tsLocalizeRoot(tsRoot.root_id, tsRoot.label, (tsKey, tsFallback) => this.tsT(tsKey, tsFallback));
     }
 
     tsBuildEmptyStateMarkup() {
@@ -3363,6 +3421,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 class="ts-card"
                 role="option"
                 aria-label="${this.tsEscapeAttribute(tsItem.filename || "")}"
+                tabindex="-1"
                 data-card-id="${tsItem.id}"
                 draggable="${tsWorkflowSection ? "false" : "true"}"
                 style="width:${tsMetrics.tsCardWidth}px;height:${tsMetrics.tsCardHeight}px;"
@@ -3783,7 +3842,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             return tsLabel;
         }
         const tsCode = tsResolveLocaleCode(this.tsState.tsLanguage, tsResolveComfyLocale());
-        return tsLabel?.[tsCode] || tsLabel?.en || tsAction?.id || "";
+        return tsLabel?.[tsCode] || tsLabel?.[tsCode.split("-")[0]] || tsLabel?.en || tsAction?.id || "";
     }
 
     async tsRunExternalAction(tsActionId, tsAsset) {
@@ -4173,6 +4232,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     tsHandleGalleryDoubleClick(tsEvent) {
+        if (tsEvent.target.closest("[data-action]")) return;
         const tsCard = tsEvent.target.closest("[data-card-id]");
         if (!tsCard) {
             return;
@@ -4286,6 +4346,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             return;
         }
         const tsGhost = document.createElement("div");
+        tsApplyLocaleAttributes(tsGhost, this.lang);
         tsGhost.textContent = this.tsT("toast.filesCount", "{count} files").replace("{count}", String(tsCount));
         Object.assign(tsGhost.style, {
             position: "fixed",
@@ -4293,10 +4354,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             left: "-1000px",
             padding: "6px 12px",
             borderRadius: "999px",
-            font: "600 12px/1.2 system-ui, sans-serif",
-            color: "#fff",
-            background: "rgba(40, 110, 220, 0.95)",
-            boxShadow: "0 6px 18px rgba(0, 0, 0, 0.35)",
+            font: "inherit",
+            color: "var(--input-text, var(--foreground, CanvasText))",
+            background: "var(--popover, var(--comfy-menu-bg, Canvas))",
+            boxShadow: "0 6px 18px var(--shadow-color, #0005)",
             whiteSpace: "nowrap",
             pointerEvents: "none",
         });
@@ -4556,6 +4617,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsEnsureIndexVisible(tsGlobalIndex);
         }, {
             tsCompareItems,
+            tsOnReturnFocus: tsCompareItems.length ? null : (tsItem) => this.tsFocusViewedCard(tsItem?.id),
             tsOnDetail: (tsDetail) => {
                 if (tsDetail.type !== "image" || tsDetail.prompt_checked === false) return;
                 const tsCard = this.tsFindItemById(tsDetail.id);
@@ -4577,6 +4639,18 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 return this.tsState.tsItems.length > tsBefore;
             },
         });
+    }
+
+    tsFocusViewedCard(tsId) {
+        if (!this.isConnected || !this.tsRefs.tsGalleryScroll.clientHeight) return false;
+        const tsIndex = this.tsItemIndexById.get(tsId);
+        if (tsIndex !== undefined) {
+            this.tsEnsureIndexVisible(tsIndex);
+            this.tsRenderGrid();
+        }
+        const tsCard = tsIndex === undefined ? null : this.tsRefs.tsGalleryContent.querySelector(`[data-card-id="${tsId}"]`);
+        (tsCard || this.tsRefs.tsShell).focus({ preventScroll: true });
+        return true;
     }
 
     async tsOpenWorkflowById(tsWorkflowId) {

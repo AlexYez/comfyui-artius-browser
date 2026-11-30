@@ -60,6 +60,11 @@ jobs:
           ts_directory = pathlib.Path("js/localization")
           ts_english = json.loads((ts_directory / "en.json").read_text(encoding="utf-8"))
           ts_failures = []
+          ts_manifest = pathlib.Path("js/ts-artius-browser-locales.js").read_text(encoding="utf-8")
+          ts_supported = set(re.findall(r'"([a-z]{2}(?:-[A-Z]{2})?)"', ts_manifest.split("]);", 1)[0]))
+          ts_shipped = {ts_path.stem for ts_path in ts_directory.glob("*.json")}
+          if ts_supported != ts_shipped:
+              ts_failures.append(f"locale files missing={ts_supported - ts_shipped}, unexpected={ts_shipped - ts_supported}")
           for ts_path in sorted(ts_directory.glob("*.json")):
               ts_data = json.loads(ts_path.read_text(encoding="utf-8"))
               if not isinstance(ts_data, dict):

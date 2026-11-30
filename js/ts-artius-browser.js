@@ -251,7 +251,8 @@ function tsUpdateRegisteredSidebarTab(tsStrings) {
     // reactive store, so the toolbar re-renders. Re-registering instead would
     // close the sidebar when our tab is the active one.
     try {
-        const tsTabs = app?.extensionManager?.getSidebarTabs?.();
+        const tsManager = app?.extensionManager;
+        const tsTabs = tsManager?.sidebarTab?.sidebarTabs || tsManager?.getSidebarTabs?.();
         const tsTab = Array.isArray(tsTabs)
             ? tsTabs.find((tsCandidate) => tsCandidate?.id === tsProjectSettings.sidebarId)
             : null;
@@ -378,7 +379,10 @@ app.registerExtension({
             },
         };
 
-        if (app?.extensionManager?.registerSidebarTab) {
+        if (app?.extensionManager?.sidebarTab?.registerSidebarTab) {
+            app.extensionManager.sidebarTab.registerSidebarTab(tsSidebarDefinition);
+            tsStartComfyLocaleWatch();
+        } else if (app?.extensionManager?.registerSidebarTab) {
             app.extensionManager.registerSidebarTab(tsSidebarDefinition);
             tsStartComfyLocaleWatch();
         } else {

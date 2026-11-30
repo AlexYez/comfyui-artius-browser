@@ -24,7 +24,7 @@ There is no separate frontend build: ComfyUI serves the JavaScript modules direc
 - **Videos:** shared playback and frame stepping; two-video comparison switches between side-by-side and wipe.
 - **Autoscan:** completed generations index their named output files while the queue continues. Full-directory fallback scans wait for an idle queue.
 - **Library actions:** favorites, native drag-and-drop, downloads and deletion to the system trash.
-- **Language:** follows ComfyUI without a page reload; complete English, Russian, Simplified Chinese and Japanese dictionaries.
+- **Appearance and language:** follow ComfyUI live. Artius uses the host palette and includes all 14 languages offered by ComfyUI, including Traditional Chinese, Brazilian Portuguese, Arabic, Persian and Hebrew.
 
 Search starts in **Filename** mode. Switch to **Name and text** to include prompts and model names. The [guides](guides/README.md) cover formats, shortcuts, filters and troubleshooting. Local-only drafts are labelled there; the published behavior is recorded in the [changelog](CHANGELOG.md).
 

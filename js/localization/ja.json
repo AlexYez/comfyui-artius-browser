@@ -306,5 +306,21 @@
     "filter.contextTypes": "種類：{types}",
     "filter.any": "指定なし",
     "filter.contextDate": "日付：{from} – {to}",
-    "empty.folder": "選択したフォルダーにはまだアセットが見つかっていません。"
+    "empty.folder": "選択したフォルダーにはまだアセットが見つかっていません。",
+    "root.input": "入力",
+    "root.output": "出力",
+    "meta.param.steps": "ステップ数",
+    "meta.param.sampler": "サンプラー",
+    "meta.param.scheduler": "スケジューラ",
+    "meta.param.cfg": "CFG スケール",
+    "meta.param.denoise": "ノイズ除去強度",
+    "meta.param.guidance": "ガイダンススケール",
+    "viewer.dialog": "ファイルのプレビュー",
+    "aria.search": "アセットを検索",
+    "aria.sort": "アセットを並べ替え",
+    "aria.filterRange": "{field}（{bound}）",
+    "button.viewOptions": "表示",
+    "meta.loadFailed": "メタデータを読み込めませんでした。",
+    "status.savingFrame": "フレームを保存中…",
+    "status.frameSaved": "保存しました"
 }

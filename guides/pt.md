@@ -30,7 +30,7 @@
 | 📝 **Exportar prompts**  [local draft](README.md#local-draft-features) | Seleccione imagens e prima `Export Prompts` — uma imagem dá `<nome>.txt` com o seu prompt, várias dão um único ZIP com um `.txt` com o mesmo nome por imagem |
 | 📋 **Copiar caminhos**  [local draft](README.md#local-draft-features) | `Copy Path` no visualizador, ou seleccione ficheiros e prima `Copy Paths` — caminhos completos no computador que corre o ComfyUI, um por linha |
 | 🔔 **Feedback das acções** | Notificações quando copiar / eliminar / carregar / reanalisar tem sucesso ou falha — sem falhas silenciosas |
-| 🌍 **Interface localizada** | Segue o idioma configurado no ComfyUI — inglês, russo, chinês e japonês já incluídos |
+| 🌍 **Idioma e aparência** | Acompanham as configurações do ComfyUI em tempo real, com os 14 idiomas e suporte a paletas personalizadas |
 | ♿ **Grelha acessível** | Semântica listbox para leitores de ecrã com estado de selecção, e anel de foco de teclado |
 
 ### 📁 Formatos suportados

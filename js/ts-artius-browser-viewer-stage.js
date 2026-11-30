@@ -60,6 +60,11 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
         if (tsDeps.isImageCompareMode()) {
             const tsCompareItems = tsDeps.compareItems.slice(0, 4);
             const tsImageLabel = tsDeps.t("type.image", "Image");
+            const tsImageTag = (tsItem, tsSide = "") => {
+                const tsName = tsItem.filename || tsImageLabel;
+                const tsLocale = tsItem.filename ? "" : ' data-ts-i18n="type.image" data-ts-i18n-title="type.image"';
+                return `<span class="ts-image-compare-label" data-side="${tsSide}" dir="auto" title="${tsDeps.escapeAttribute(tsName)}"${tsLocale}>${tsDeps.escapeHTML(tsName)}</span>`;
+            };
             if (tsCompareItems.length === 2) {
                 const [tsBeforeItem, tsAfterItem] = tsCompareItems;
                 // Each image sits in its own layer, and the wipe clips the
@@ -78,6 +83,8 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             </div>
                             <div class="ts-image-compare-divider"></div>
                             <input class="ts-image-compare-range" type="range" min="0" max="100" value="50" aria-label="${tsDeps.escapeAttribute(tsDeps.t("label.imageCompareWipe", "Image comparison slider"))}" data-ts-i18n-aria-label="label.imageCompareWipe">
+                            ${tsImageTag(tsAfterItem, "left")}
+                            ${tsImageTag(tsBeforeItem, "right")}
                         </div>
                         <div class="ts-image-compare-zoom" data-active="false"></div>
                     </div>
@@ -88,6 +95,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                     ${tsCompareItems.map((tsCompareItem) => `
                         <div class="ts-image-compare-card">
                             <img class="ts-compare-image" src="${tsDeps.escapeAttribute(tsDeps.apiURL(tsResolveDisplayURL(tsCompareItem)))}" alt="${tsDeps.escapeAttribute(tsCompareItem.filename || tsImageLabel)}">
+                            ${tsImageTag(tsCompareItem)}
                         </div>
                     `).join("")}
                     <div class="ts-image-compare-zoom" data-active="false"></div>
@@ -161,6 +169,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                     ${tsBuildFrameStepper(tsDeps)}
                     <button class="ts-video-step ts-save-frame" type="button" disabled data-ts-i18n="button.framePNG" data-ts-i18n-title="tooltip.saveFrame" title="${tsDeps.escapeAttribute(tsDeps.t("tooltip.saveFrame", "Save frame to library"))}">${tsDeps.t("button.framePNG", "Save")}</button>
                     ${tsBuildLoopButtonMarkup("ts-video-loop", tsDeps)}
+                    <span class="ts-frame-save-status" role="status" hidden></span>
                 </div>
             </div>
         `;

@@ -33,7 +33,7 @@ export function tsBuildPromptMetaBlock(tsOptions = {}) {
                 <h4>${tsOptions.escapeHTML(tsOptions.title)}</h4>
                 ${tsCopyButton(tsOptions.field, tsOptions.copyLabel, tsOptions.copyDescription || tsOptions.title, tsOptions)}
             </div>
-            <div class="ts-prompt${tsPrompt ? " ts-prompt-field" : ""}"${tsPrompt ? ` tabindex="0" role="region" aria-label="${tsOptions.escapeAttribute(tsOptions.title)}"` : ""}>${tsOptions.escapeHTML(tsOptions.text)}</div>
+            <div class="ts-prompt${tsPrompt ? " ts-prompt-field" : ""}"${tsPrompt ? ` dir="auto" tabindex="0" role="region" aria-label="${tsOptions.escapeAttribute(tsOptions.title)}"` : ""}>${tsOptions.escapeHTML(tsOptions.text)}</div>
         </div>
     `;
 }
@@ -44,10 +44,29 @@ export function tsBuildPromptMetaBlock(tsOptions = {}) {
 // Takes the already translated "nothing found" text: the localization
 // check finds keys only in literal t("...") calls.
 function tsResolveEmptyText(tsDeps, tsEmptyText) {
+    if (tsDeps.failed) return "";
     return tsDeps.pending ? tsDeps.t("meta.loading", "Loading...") : tsEmptyText;
 }
 
-export function tsFormatGenerationParameters(tsAsset, tsOmitShownSeed = false) {
+function tsGenerationParameterLabel(tsLabel, tsT) {
+    if (!tsT) return tsLabel;
+    switch (tsLabel.toLowerCase()) {
+        case "seed": return tsT("meta.seed", "Seed");
+        case "steps": return tsT("meta.param.steps", "Steps");
+        case "sampler": return tsT("meta.param.sampler", "Sampler");
+        case "schedule type": return tsT("meta.param.scheduler", "Schedule type");
+        case "cfg scale": return tsT("meta.param.cfg", "CFG scale");
+        case "denoising strength": return tsT("meta.param.denoise", "Denoising strength");
+        case "guidance scale": return tsT("meta.param.guidance", "Guidance scale");
+        case "size": return tsT("meta.size", "Size");
+        case "width": return tsT("filter.width", "Width");
+        case "height": return tsT("filter.height", "Height");
+        case "model": return tsT("meta.models", "Models");
+        default: return tsLabel;
+    }
+}
+
+export function tsFormatGenerationParameters(tsAsset, tsOmitShownSeed = false, tsT) {
     const tsParameters = tsAsset?.metadata?.generation_parameters;
     if (!tsParameters || typeof tsParameters !== "object" || Array.isArray(tsParameters)) {
         return "";
@@ -55,7 +74,7 @@ export function tsFormatGenerationParameters(tsAsset, tsOmitShownSeed = false) {
     return Object.entries(tsParameters)
         .filter(([tsKey, tsValue]) => typeof tsValue === "string" && tsValue.trim()
             && !(tsOmitShownSeed && tsKey.toLowerCase() === "seed" && tsValue === tsAsset.seed))
-        .map(([tsLabel, tsValue]) => `${tsLabel}: ${tsValue}`)
+        .map(([tsLabel, tsValue]) => `${tsGenerationParameterLabel(tsLabel, tsT)}: ${tsValue}`)
         .join("\n");
 }
 
@@ -88,7 +107,7 @@ export function tsModelLabels(tsAsset, tsShort = false) {
 export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
     const tsPromptText = tsAsset.prompt_text || "";
     const tsNegativePromptText = tsAsset.negative_prompt_text || "";
-    const tsParameters = tsFormatGenerationParameters(tsAsset, true);
+    const tsParameters = tsFormatGenerationParameters(tsAsset, true, tsDeps.t);
     const tsParametersMarkup = tsParameters ? tsBuildPromptMetaBlock({
         title: tsAsset.metadata.generation_parameters_are_defaults
             ? tsDeps.t("meta.workflowDefaults", "Workflow defaults")
@@ -128,7 +147,7 @@ export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
             <div class="ts-meta-block">
                 <div class="ts-meta-row ts-seed-row">
                     <h4>${tsDeps.t("meta.seed", "Seed")}</h4>
-                    <div class="ts-seed">${tsDeps.escapeHTML(tsSeedText)}</div>
+                    <div class="ts-seed" dir="ltr">${tsDeps.escapeHTML(tsSeedText)}</div>
                     ${tsCopyButton("seed", tsDeps.t("button.copy", "Copy"), tsDeps.t("copy.seed", "Copy seed"), tsDeps)}
                 </div>
             </div>
@@ -178,7 +197,7 @@ function tsBuildTechnicalRowsMarkup(tsRows, tsDeps) {
                 ${tsRows.map((tsRow) => `
                     <div class="ts-technical-item">
                         <div class="ts-technical-label">${tsDeps.escapeHTML(tsRow.tsLabel)}</div>
-                        <div class="ts-technical-value">${tsDeps.escapeHTML(tsRow.tsValue)}</div>
+                        <div class="ts-technical-value"><bdi>${tsDeps.escapeHTML(tsRow.tsValue)}</bdi></div>
                     </div>
                 `).join("")}
             </div>
@@ -187,7 +206,8 @@ function tsBuildTechnicalRowsMarkup(tsRows, tsDeps) {
 }
 
 function tsBuildEmptyTechnicalMarkup(tsEmptyText, tsDeps) {
-    return `<p class="ts-meta-note">${tsDeps.escapeHTML(tsResolveEmptyText(tsDeps, tsEmptyText))}</p>`;
+    const tsText = tsResolveEmptyText(tsDeps, tsEmptyText);
+    return tsText ? `<p class="ts-meta-note">${tsDeps.escapeHTML(tsText)}</p>` : "";
 }
 
 export function tsBuild3DMetaMarkup(tsAsset, tsDeps) {
