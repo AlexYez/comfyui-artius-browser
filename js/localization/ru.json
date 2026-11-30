@@ -306,5 +306,21 @@
     "filter.contextTypes": "Типы: {types}",
     "filter.any": "без ограничений",
     "filter.contextDate": "Дата: {from} — {to}",
-    "empty.folder": "В выбранной папке ассетов пока не найдено."
+    "empty.folder": "В выбранной папке ассетов пока не найдено.",
+    "root.input": "Входные",
+    "root.output": "Результаты",
+    "meta.param.steps": "Шаги",
+    "meta.param.sampler": "Сэмплер",
+    "meta.param.scheduler": "Планировщик",
+    "meta.param.cfg": "Шкала CFG",
+    "meta.param.denoise": "Сила шумоподавления",
+    "meta.param.guidance": "Шкала направляющего сигнала",
+    "viewer.dialog": "Предпросмотр файла",
+    "aria.search": "Поиск ассетов",
+    "aria.sort": "Сортировка ассетов",
+    "aria.filterRange": "{field}, {bound}",
+    "button.viewOptions": "Вид",
+    "meta.loadFailed": "Не удалось загрузить метаданные.",
+    "status.savingFrame": "Сохраняю кадр…",
+    "status.frameSaved": "Сохранено"
 }

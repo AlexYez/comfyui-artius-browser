@@ -306,5 +306,21 @@
     "filter.contextTypes": "Types: {types}",
     "filter.any": "any",
     "filter.contextDate": "Date: {from} – {to}",
-    "empty.folder": "No assets have been found in the selected folder."
+    "empty.folder": "No assets have been found in the selected folder.",
+    "root.input": "Input",
+    "root.output": "Output",
+    "meta.param.steps": "Steps",
+    "meta.param.sampler": "Sampler",
+    "meta.param.scheduler": "Schedule type",
+    "meta.param.cfg": "CFG scale",
+    "meta.param.denoise": "Denoising strength",
+    "meta.param.guidance": "Guidance scale",
+    "viewer.dialog": "Asset preview",
+    "aria.search": "Search assets",
+    "aria.sort": "Sort assets",
+    "aria.filterRange": "{field}, {bound}",
+    "button.viewOptions": "View",
+    "meta.loadFailed": "Could not load metadata.",
+    "status.savingFrame": "Saving frame…",
+    "status.frameSaved": "Saved"
 }

@@ -306,5 +306,21 @@
     "filter.contextTypes": "类型：{types}",
     "filter.any": "不限",
     "filter.contextDate": "日期：{from} – {to}",
-    "empty.folder": "尚未在所选文件夹中找到资产。"
+    "empty.folder": "尚未在所选文件夹中找到资产。",
+    "root.input": "输入",
+    "root.output": "输出",
+    "meta.param.steps": "步数",
+    "meta.param.sampler": "采样器",
+    "meta.param.scheduler": "调度器",
+    "meta.param.cfg": "CFG 比例",
+    "meta.param.denoise": "降噪强度",
+    "meta.param.guidance": "引导比例",
+    "viewer.dialog": "文件预览",
+    "aria.search": "搜索素材",
+    "aria.sort": "排序素材",
+    "aria.filterRange": "{field}，{bound}",
+    "button.viewOptions": "视图",
+    "meta.loadFailed": "无法加载元数据。",
+    "status.savingFrame": "正在保存帧…",
+    "status.frameSaved": "已保存"
 }

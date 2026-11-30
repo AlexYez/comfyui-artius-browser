@@ -28,7 +28,7 @@
 | 📝 **导出提示词**  [local draft](README.md#local-draft-features) | 选择图片后点击 `Export Prompts` — 单张图片得到带提示词的 `<名称>.txt`,多张图片得到一个 ZIP,每张图片一个同名 `.txt` |
 | 📋 **复制路径**  [local draft](README.md#local-draft-features) | 在灯箱中点击 `Copy Path`,或选择文件后点击 `Copy Paths` — 运行 ComfyUI 的电脑上的完整路径,每行一个 |
 | 🔔 **操作反馈** | 复制 / 删除 / 加载 / 扫描成功或失败时弹出提示 — 不再有静默失败 |
-| 🌍 **界面本地化** | 跟随 ComfyUI 的语言设置 — 目前提供英文、俄文、中文与日文 |
+| 🌍 **语言与外观** | 实时跟随 ComfyUI 的设置，支持全部 14 种界面语言和自定义配色 |
 | ♿ **无障碍网格** | 面向屏幕阅读器的 listbox 语义(含选中状态),以及键盘焦点环 |
 
 ### 📁 支持的格式

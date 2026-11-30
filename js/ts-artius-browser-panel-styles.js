@@ -1,22 +1,12 @@
+import { tsThemeTokens } from "./ts-artius-browser-theme.js";
+
 export const tsPanelStyles = `<style>
                 :host {
                     display: flex;
                     flex: 1 1 auto;
                     min-height: 0;
                     height: 100%;
-                    color: var(--input-text, var(--fg-color, inherit));
-                    font-family: var(--font-family, "Segoe UI", sans-serif);
-                    --ts-accent: var(--p-button-primary-background, var(--theme-color, var(--input-text, var(--fg-color, currentColor))));
-                    --ts-bg-0: var(--comfy-menu-bg, var(--bg-color, transparent));
-                    --ts-bg-1: var(--comfy-input-bg, var(--comfy-menu-secondary-bg, var(--ts-bg-0)));
-                    --ts-bg-2: var(--content-bg, var(--comfy-input-bg, var(--ts-bg-1)));
-                    --ts-text: var(--input-text, var(--fg-color, inherit));
-                    --ts-bg-3: color-mix(in srgb, var(--ts-text) 5%, var(--ts-bg-0));
-                    --ts-border: var(--border-color, color-mix(in srgb, var(--ts-text) 14%, transparent));
-                    --ts-muted: var(--descrip-text, color-mix(in srgb, var(--ts-text) 72%, transparent));
-                    --ts-shadow-color: color-mix(in srgb, var(--ts-bg-0) 72%, black);
-                    --ts-shadow: 0 4px 18px color-mix(in srgb, var(--ts-shadow-color) 22%, transparent);
-                    --ts-surface-ghost: color-mix(in srgb, var(--ts-text) 4%, transparent);
+                    ${tsThemeTokens}
                     --ts-surface-soft: color-mix(in srgb, var(--ts-bg-0) 68%, var(--ts-bg-2));
                     --ts-surface-overlay: color-mix(in srgb, var(--ts-bg-0) 72%, transparent);
                     --ts-surface-overlay-strong: color-mix(in srgb, var(--ts-bg-0) 82%, transparent);
@@ -26,10 +16,14 @@ export const tsPanelStyles = `<style>
                     --ts-progress-glow: color-mix(in srgb, var(--ts-accent) 72%, var(--ts-text));
                     --ts-card-overlay-top: color-mix(in srgb, var(--ts-bg-0) 16%, transparent);
                     --ts-card-overlay-bottom: color-mix(in srgb, var(--ts-bg-0) 88%, transparent);
-                    --ts-danger: color-mix(in srgb, #d24b4b 72%, var(--ts-text));
-                    --ts-danger-surface: color-mix(in srgb, #d24b4b 18%, var(--ts-bg-2));
-                    --ts-danger-surface-hover: color-mix(in srgb, #d24b4b 26%, var(--ts-bg-2));
                 }
+
+                /* The virtual grid and pointer coordinates use a physical X axis. */
+                .ts-gallery-scroll { direction: ltr; }
+                :host([dir="rtl"]) .ts-card { direction: rtl; }
+                :host([dir="rtl"]) [data-toggle-key][aria-expanded="false"] { transform: scaleX(-1); }
+                :host([dir="rtl"]) .ts-filter-label { letter-spacing: normal; }
+                .ts-card-actions { direction: ltr; }
 
                 .ts-shell {
                     flex: 1 1 auto;
@@ -42,7 +36,7 @@ export const tsPanelStyles = `<style>
                 }
 
                 .ts-shell:focus-visible {
-                    outline: 2px solid var(--ts-accent);
+                    outline: 2px solid var(--ts-focus);
                     outline-offset: -2px;
                 }
 
@@ -139,7 +133,7 @@ export const tsPanelStyles = `<style>
                     border: 0;
                     background: transparent;
                     color: var(--ts-text);
-                    text-align: left;
+                    text-align: start;
                     font: inherit;
                     font-size: 12px;
                     padding: 7px 10px;
@@ -298,7 +292,7 @@ export const tsPanelStyles = `<style>
                 }
 
                 .ts-help-toggle {
-                    margin-left: auto;
+                    margin-inline-start: auto;
                     min-height: 22px;
                     width: 22px;
                     padding: 0;
@@ -324,7 +318,7 @@ export const tsPanelStyles = `<style>
                     padding: 8px;
                     border: 1px solid var(--ts-border);
                     border-radius: 8px;
-                    background: var(--ts-bg-2);
+                    background: var(--ts-popover);
                     color: var(--ts-text);
                     box-shadow: var(--ts-shadow);
                 }
@@ -343,8 +337,8 @@ export const tsPanelStyles = `<style>
                     padding: 1px 7px;
                     border-radius: 6px;
                     border: 1px solid transparent;
-                    background: #8b7fc4;
-                    color: #ffffff;
+                    background: var(--ts-bg-1);
+                    color: var(--ts-text);
                     font-size: 10px;
                     font-weight: 500;
                     letter-spacing: 0.02em;
@@ -353,7 +347,7 @@ export const tsPanelStyles = `<style>
                 }
 
                 .ts-donate:hover {
-                    background: #7a6db3;
+                    background: var(--ts-hover);
                     text-decoration: none;
                 }
 
@@ -382,8 +376,8 @@ export const tsPanelStyles = `<style>
                     padding: 1px 7px;
                     border-radius: 6px;
                     border: 1px solid transparent;
-                    background: #5fa14f;
-                    color: #ffffff;
+                    background: color-mix(in srgb, var(--ts-accent) 17%, var(--ts-bg-1));
+                    color: var(--ts-text);
                     font-size: 10px;
                     font-weight: 500;
                     letter-spacing: 0.02em;
@@ -392,7 +386,7 @@ export const tsPanelStyles = `<style>
                 }
 
                 .ts-update-badge:hover {
-                    background: #4f8a40;
+                    background: color-mix(in srgb, var(--ts-accent) 26%, var(--ts-bg-1));
                     text-decoration: none;
                 }
 
@@ -458,7 +452,7 @@ export const tsPanelStyles = `<style>
                 }
 
                 .ts-operation-status {
-                    border-left: 3px solid var(--ts-danger);
+                    border-inline-start: 3px solid var(--ts-danger);
                     padding: 6px 8px;
                     color: var(--ts-text);
                 }
@@ -496,6 +490,28 @@ export const tsPanelStyles = `<style>
                 .ts-toolbar-view > .ts-root-group {
                     flex: 1 1 180px;
                 }
+
+                .ts-view-options:not([popover]) { display: contents; }
+                .ts-view-options[popover] {
+                    position: fixed;
+                    inset: auto;
+                    box-sizing: border-box;
+                    width: min(260px, calc(100vw - 16px));
+                    margin: 0;
+                    padding: 10px;
+                    overflow: auto;
+                    border: 1px solid var(--ts-border);
+                    border-radius: 10px;
+                    background: var(--ts-popover);
+                    color: var(--ts-text);
+                    box-shadow: var(--ts-shadow);
+                }
+                .ts-view-options:popover-open {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                }
+                .ts-view-options[popover] .ts-preview-size { width: 100%; margin-inline: 0; }
 
                 .ts-toolbar-main button,
                 .ts-toolbar-main .ts-toolbar-cluster button,
@@ -703,13 +719,13 @@ export const tsPanelStyles = `<style>
                     min-width: 0;
                     /* Reserve exactly the toggle's measured width (set from JS
                        so the reservation follows the translated label). */
-                    padding-right: calc(var(--ts-search-scope-inset, 0px) + 10px);
+                    padding-inline-end: calc(var(--ts-search-scope-inset, 0px) + 10px);
                 }
 
                 .ts-toolbar-cluster.ts-search-cluster .ts-search-scope {
                     position: absolute;
                     top: 50%;
-                    right: 4px;
+                    inset-inline-end: 4px;
                     transform: translateY(-50%);
                     min-height: 28px;
                     height: 28px;
@@ -720,7 +736,14 @@ export const tsPanelStyles = `<style>
                     background: var(--ts-bg-3);
                     font-size: 12px;
                     line-height: 1;
+                    max-inline-size: 55%;
+                }
+
+                .ts-search-scope > span {
+                    min-width: 0;
                     white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
                 }
 
                 .ts-toolbar-cluster.ts-search-cluster .ts-search-scope::before {
@@ -763,7 +786,7 @@ export const tsPanelStyles = `<style>
 
                 button:focus-visible,
                 .ts-chip:focus-visible {
-                    outline: 2px solid var(--ts-accent);
+                    outline: 2px solid var(--ts-focus);
                     outline-offset: 1px;
                 }
 
@@ -891,7 +914,7 @@ export const tsPanelStyles = `<style>
                 }
 
                 .ts-tree-panel {
-                    border-right: 1px solid var(--ts-border);
+                    border-inline-end: 1px solid var(--ts-border);
                     overflow: auto;
                     padding: 10px 8px;
                     background: var(--ts-bg-1);
@@ -932,7 +955,7 @@ export const tsPanelStyles = `<style>
                     display: flex;
                     align-items: center;
                     gap: 4px;
-                    padding-left: calc(var(--ts-depth, 0) * 12px);
+                    padding-inline-start: calc(var(--ts-depth, 0) * 12px);
                     margin-bottom: 2px;
                 }
 
@@ -991,7 +1014,7 @@ export const tsPanelStyles = `<style>
                     border: 1px solid transparent;
                     background: transparent;
                     padding: 3px 6px;
-                    text-align: left;
+                    text-align: start;
                 }
 
                 .ts-tree-folder[data-active="true"] {
@@ -1094,6 +1117,11 @@ export const tsPanelStyles = `<style>
                     border-color: var(--ts-accent);
                 }
 
+                .ts-card:focus-visible {
+                    outline: 2px solid var(--ts-focus);
+                    outline-offset: -2px;
+                }
+
                 .ts-card[data-dragging="true"] {
                     opacity: 0.55;
                 }
@@ -1170,6 +1198,7 @@ export const tsPanelStyles = `<style>
                     grid-template-columns: repeat(2, 24px);
                     gap: 4px;
                     opacity: 0;
+                    pointer-events: none;
                     transform: translateY(-2px);
                     transition: opacity 0.14s ease, transform 0.14s ease;
                     z-index: 2;
@@ -1177,10 +1206,10 @@ export const tsPanelStyles = `<style>
 
                 /* :focus-within too: a card button reached with Tab used to be
                    focused while fully transparent. */
-                .ts-card:hover .ts-card-actions,
                 .ts-card[data-selected="true"] .ts-card-actions,
                 .ts-card:focus-within .ts-card-actions {
                     opacity: 1;
+                    pointer-events: auto;
                     transform: translateY(0);
                 }
                 .ts-card-actions button {
@@ -1210,7 +1239,7 @@ export const tsPanelStyles = `<style>
 
                 .ts-card-actions button:focus-visible,
                 .ts-card-favorite:focus-visible {
-                    outline: 2px solid var(--ts-accent);
+                    outline: 2px solid var(--ts-focus);
                     outline-offset: 1px;
                     opacity: 1;
                 }
@@ -1239,22 +1268,33 @@ export const tsPanelStyles = `<style>
                     font-size: calc(var(--ts-card-action-font-size, 10px) + 2px);
                     line-height: 1;
                     opacity: 0;
+                    pointer-events: none;
                     transition: opacity 0.14s ease, color 0.14s ease, transform 0.06s ease;
                     z-index: 2;
                 }
 
-                .ts-card:hover .ts-card-favorite,
                 .ts-card[data-selected="true"] .ts-card-favorite,
+                .ts-card-favorite:focus-visible,
                 .ts-card-favorite[data-favorite="true"] {
                     opacity: 1;
+                    pointer-events: auto;
+                }
+
+                @media (hover: hover) and (pointer: fine) {
+                    .ts-card:hover .ts-card-actions,
+                    .ts-card:hover .ts-card-favorite {
+                        opacity: 1;
+                        pointer-events: auto;
+                    }
+                    .ts-card:hover .ts-card-actions { transform: translateY(0); }
                 }
 
                 .ts-card-favorite[data-favorite="true"] {
-                    color: #f2c14e;
+                    color: var(--ts-warning);
                 }
 
                 .ts-card-favorite:hover {
-                    color: #f2c14e;
+                    color: var(--ts-warning);
                     border-color: transparent;
                 }
 
@@ -1350,7 +1390,7 @@ export const tsPanelStyles = `<style>
 
                     .ts-tree-panel {
                         max-height: 200px;
-                        border-right: 0;
+                        border-inline-end: 0;
                         border-bottom: 1px solid var(--ts-border);
                     }
 

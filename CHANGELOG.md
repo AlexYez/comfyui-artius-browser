@@ -4,6 +4,19 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.12] - 2026-11-30
+
+### Changed
+
+- The sidebar and lightbox follow the active ComfyUI palette, including custom palettes, and update in place across all 14 ComfyUI languages. The interface supports right-to-left layout for Arabic, Persian and Hebrew.
+- On narrow panels, sorting, thumbnail size and the list/tree controls share a View menu.
+- The image comparison identifies both files by name, and video frame saves show progress and the result beside the controls.
+
+### Fixed
+
+- The lightbox offers a retry when metadata fails to load. Positive and negative prompts remain at the top.
+- Closing the lightbox returns keyboard focus to the last viewed card. Hidden card actions no longer intercept touch input.
+
 ## [1.20.11] - 2026-11-29
 
 ### Changed

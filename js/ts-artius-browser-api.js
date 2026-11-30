@@ -1,3 +1,4 @@
+import { tsNormalizeLocale } from "./ts-artius-browser-locales.js";
 import { app } from "/scripts/app.js";
 import { api } from "/scripts/api.js";
 import { tsCaptureBrowserFrame } from "./ts-artius-browser-video-frame.js";
@@ -395,7 +396,7 @@ function tsT(tsKey, tsFallback) {
 }
 
 export async function tsLoadLocale(tsLocaleCode = tsProjectSettings.defaultLocale) {
-    const tsResolvedCode = String(tsLocaleCode || tsProjectSettings.defaultLocale).trim().toLowerCase().split(/[-_]/)[0];
+    const tsResolvedCode = tsNormalizeLocale(tsLocaleCode) || tsProjectSettings.defaultLocale;
     const tsRequestId = ++tsLocaleRequestId;
     const tsTable = await tsReadLocaleTable(tsResolvedCode);
     // A slow previous language must not change canvas-drop toasts back.
@@ -416,10 +417,6 @@ async function tsReadLocaleTable(tsCode) {
         const tsDefault = tsProjectSettings.defaultLocale;
         const tsBase = tsCode === tsDefault ? {} : await tsReadLocaleTable(tsDefault);
         try {
-            // Restrict codes to language identifiers before constructing a URL.
-            if (!/^[a-z]{2,3}$/.test(tsCode)) {
-                return tsBase;
-            }
             const tsResponse = await fetch(new URL(`./localization/${tsCode}.json`, import.meta.url));
             if (!tsResponse.ok) {
                 if (tsResponse.status === 404 && tsCode !== tsDefault) {
@@ -495,8 +492,11 @@ export async function tsSaveVideoFrame(tsAsset, tsPosition, tsPlayer = null) {
         return;
     }
     tsFrameSaves.add(tsKey);
+    const tsNotify = (...tsArgs) => {
+        if (!tsPlayer?.isConnected) tsShowToast(...tsArgs);
+    };
     try {
-        tsShowToast("info", tsT("status.extractingFrame", "Extracting video frame…"), tsAsset.filename);
+        tsNotify("info", tsT("status.extractingFrame", "Extracting video frame…"), tsAsset.filename);
         const tsURL = `${tsRouteBase}/frame/${tsAsset.id}/save?position=${encodeURIComponent(tsPosition)}`;
         let tsResponse = await tsFetchResponse(tsURL, { method: "POST" });
         if (!tsResponse.ok) {
@@ -510,9 +510,9 @@ export async function tsSaveVideoFrame(tsAsset, tsPosition, tsPlayer = null) {
                 const tsFPS = Number(tsAsset.technical_info?.fps || tsAsset.fps || 30);
                 tsCapture = await tsCaptureBrowserFrame(tsAssetFileURL(tsAsset), tsPosition, tsPlayer, tsFPS);
             } catch {
-                tsShowToast("error", tsT("toast.frameFailed", "Could not save the frame"),
-                    tsT("error.browserFrame", "The browser could not read this frame. Install FFmpeg on the computer running ComfyUI and try again."));
-                return;
+                const tsDetail = tsT("error.browserFrame", "The browser could not read this frame. Install FFmpeg on the computer running ComfyUI and try again.");
+                tsNotify("error", tsT("toast.frameFailed", "Could not save the frame"), tsDetail);
+                return { error: tsDetail };
             }
             tsResponse = await tsFetchResponse(`${tsURL}&frame=${tsCapture.tsHint}`, {
                 method: "POST", headers: { "Content-Type": "image/png" }, body: tsCapture.tsBlob,
@@ -524,7 +524,8 @@ export async function tsSaveVideoFrame(tsAsset, tsPosition, tsPlayer = null) {
             ? tsT("toast.frameSaved", "Frame saved to library")
             : tsT("toast.frameNotIndexed", "Frame saved. Rescan to show it in the library.");
         const tsNote = tsSaved.approximate ? tsT("label.frameApproximate", "Estimated frame number") : "";
-        tsShowToast(tsSaved.indexed ? "success" : "warn", tsSummary, [tsSaved.path, tsNote].filter(Boolean).join(" · "));
+        tsNotify(tsSaved.indexed ? "success" : "warn", tsSummary, [tsSaved.path, tsNote].filter(Boolean).join(" · "));
+        return tsSaved;
     } catch (tsError) {
         let tsDetail = tsExplainError(tsError);
         if (tsError.status === 409 && tsError.detail?.includes("Output library is disabled")) {
@@ -532,7 +533,8 @@ export async function tsSaveVideoFrame(tsAsset, tsPosition, tsPlayer = null) {
         } else if (tsError.status === 422) {
             tsDetail = tsT("error.frameDecode", "Check that FFmpeg is available to ComfyUI and can read this video.");
         }
-        tsShowToast("error", tsT("toast.frameFailed", "Could not save the frame"), tsDetail);
+        tsNotify("error", tsT("toast.frameFailed", "Could not save the frame"), tsDetail);
+        return { error: tsDetail };
     } finally {
         tsFrameSaves.delete(tsKey);
     }
