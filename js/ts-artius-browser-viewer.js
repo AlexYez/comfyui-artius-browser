@@ -721,17 +721,19 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     box-shadow: 0 0 0 1px var(--ts-playhead-shadow);
                     pointer-events: none;
                 }
-                .ts-image-compare-divider::after {
-                    content: "";
+                .ts-compare-handle {
                     position: absolute;
                     top: 50%;
                     left: 50%;
                     width: 28px;
                     height: 28px;
+                    display: grid;
+                    place-items: center;
                     border: 1px solid var(--ts-border);
                     border-radius: 999px;
                     transform: translate(-50%, -50%);
                     background: var(--ts-nav-surface);
+                    color: var(--ts-text);
                     backdrop-filter: blur(8px);
                     box-shadow: 0 8px 24px var(--ts-playhead-shadow);
                 }

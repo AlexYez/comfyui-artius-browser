@@ -27,6 +27,16 @@ function tsBuildCompareLabel(tsItem, tsKind, tsFallback, tsDeps, tsSide = "") {
     return `<span class="ts-${tsKind}-compare-label" data-side="${tsSide}" dir="auto" title="${tsDeps.escapeAttribute(tsName)}"${tsLocale}>${tsText}</span>`;
 }
 
+function tsBuildCompareDivider(tsVideo = false) {
+    return `<div class="ts-image-compare-divider${tsVideo ? " ts-video-compare-divider" : ""}" aria-hidden="true">
+        <span class="ts-compare-handle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M9 7l-5 5 5 5m6-10 5 5-5 5M4 12h16"/>
+            </svg>
+        </span>
+    </div>`;
+}
+
 // Jump-to-first/last-frame buttons, shared by the single and compare video
 // stages. The arrows are plain text glyphs, not emoji: Windows draws
 // U+23EE/U+23ED as coloured pictures.
@@ -87,7 +97,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             <div class="ts-image-compare-layer ts-image-compare-after">
                                 <img class="ts-compare-image" src="${tsDeps.escapeAttribute(tsDeps.apiURL(tsResolveDisplayURL(tsAfterItem)))}" alt="${tsDeps.escapeAttribute(tsAfterItem.filename || tsImageLabel)}">
                             </div>
-                            <div class="ts-image-compare-divider"></div>
+                            ${tsBuildCompareDivider()}
                             <input class="ts-image-compare-range" type="range" min="0" max="100" value="50" aria-label="${tsDeps.escapeAttribute(tsDeps.t("label.imageCompareWipe", "Image comparison slider"))}" data-ts-i18n-aria-label="label.imageCompareWipe">
                             ${tsBuildCompareLabel(tsAfterItem, "image", tsImageLabel, tsDeps, "left")}
                             ${tsBuildCompareLabel(tsBeforeItem, "image", tsImageLabel, tsDeps, "right")}
@@ -137,7 +147,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             `;
                         }).join("")}
                         ${tsCompareItems.length === 2 ? `
-                            <div class="ts-image-compare-divider ts-video-compare-divider"></div>
+                            ${tsBuildCompareDivider(true)}
                             <input class="ts-image-compare-range ts-video-compare-range" type="range" min="0" max="100" value="50" aria-label="${tsDeps.escapeAttribute(tsDeps.t("label.videoCompareWipe", "Video comparison slider"))}" data-ts-i18n-aria-label="label.videoCompareWipe">
                         ` : ""}
                     </div>

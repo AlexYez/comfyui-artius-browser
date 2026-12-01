@@ -10,14 +10,13 @@ import {
     tsGetRecentErrors,
     tsLoadLocale,
     tsPostJSON,
-    tsResolveComfyLocale,
 } from "./ts-artius-browser-api.js";
 import {
     tsApiSettings,
     tsBrowserRuntimeSettings,
     tsProjectSettings,
 } from "./ts-artius-browser-settings.js";
-import { tsResolveLocaleCode } from "./ts-artius-browser-panel-state.js";
+import { tsApplyBrowserAppearance, tsBuildBrowserSettings, tsResolveBrowserLocale } from "./ts-artius-browser-preferences.js";
 import { tsEnsurePanelElement, tsGetPanelSingleton } from "./ts-artius-browser-panel.js";
 import { tsStartGlobal3DThumbnailWorker } from "./ts-artius-browser-3d-worker.js";
 import { tsClaimExecutionRescan } from "./ts-artius-browser-rescan-claim.js";
@@ -268,7 +267,7 @@ function tsUpdateRegisteredSidebarTab(tsStrings) {
 }
 
 async function tsSyncLocale(tsForceApply = false) {
-    const tsCode = tsResolveLocaleCode(tsFallbackUILanguage, tsResolveComfyLocale());
+    const tsCode = tsResolveBrowserLocale(tsFallbackUILanguage);
     if (!tsForceApply && tsCode === tsActiveLocaleCode) {
         return null;
     }
@@ -278,7 +277,7 @@ async function tsSyncLocale(tsForceApply = false) {
         tsConsoleWarn("Timesaver Artius Browser locale load failed", tsError);
         return null;
     });
-    if (!tsLocale || tsSyncId !== tsLocaleSyncId || tsCode !== tsResolveLocaleCode(tsFallbackUILanguage, tsResolveComfyLocale())) {
+    if (!tsLocale || tsSyncId !== tsLocaleSyncId || tsCode !== tsResolveBrowserLocale(tsFallbackUILanguage)) {
         return null;
     }
     const tsStrings = tsBuildSidebarStrings(tsLocale);
@@ -308,7 +307,9 @@ function tsHandleComfyLocaleChange() {
 
 app.registerExtension({
     name: tsProjectSettings.extensionId,
+    settings: tsBuildBrowserSettings(tsHandleComfyLocaleChange, () => tsGetPanelSingleton(false)?.tsSyncToolbarPreferences()),
     async setup() {
+        tsApplyBrowserAppearance();
         tsEnsureSidebarIconStyle();
         tsEnsurePanelElement();
         tsEnsureCanvasDropBridge();

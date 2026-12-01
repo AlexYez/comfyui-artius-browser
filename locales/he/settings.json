@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "ערכת נושא",
+    "options": {
+      "Auto (ComfyUI)": "אוטומטי (ComfyUI)",
+      "Light": "בהירה",
+      "Dark": "כהה"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "שפה",
+    "options": {
+      "Auto (ComfyUI)": "אוטומטי (ComfyUI)"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "צבע הדגשה",
+    "options": {
+      "Auto (ComfyUI)": "אוטומטי (ComfyUI)",
+      "Blue": "כחול",
+      "Teal": "טורקיז",
+      "Green": "ירוק",
+      "Violet": "סגול",
+      "Rose": "ורוד",
+      "Amber": "ענבר",
+      "Custom": "מותאם אישית"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "צבע הדגשה מותאם אישית",
+    "tooltip": "משמש כשבוחרים «מותאם אישית» כצבע ההדגשה."
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "משאבים"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "שמע"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "סריקה אוטומטית"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "נקה את הבחירה"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "השוואה"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "מחיקת הפריטים שנבחרו"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "תמיכה"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "הורדת הפריטים שנבחרו"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "מועדפים"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "מסננים"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "רשימה"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "קיצורי מקלדת"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "תמונה"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "תלת־ממד"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "תפריט הפרויקט"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "בנייה מחדש של המטמון"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "ידית להתאמת הצפיפות בסרגל"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "בחירת תיקייה"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "סריקה"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "חיפוש משאבים"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "טווח החיפוש"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "מיון משאבים"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "כיוון המיון"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "גודל התמונות הממוזערות"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "כותרת הדפדפן"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "עץ תיקיות"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "גרסה חדשה זמינה"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "הגרסה המותקנת"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "סרטון"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "תהליכי עבודה"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "תפריט תצוגה מצומצם"
+  }
+}

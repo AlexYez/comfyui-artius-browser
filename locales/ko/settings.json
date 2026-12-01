@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "테마",
+    "options": {
+      "Auto (ComfyUI)": "자동(ComfyUI)",
+      "Light": "밝게",
+      "Dark": "어둡게"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "언어",
+    "options": {
+      "Auto (ComfyUI)": "자동(ComfyUI)"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "강조 색상",
+    "options": {
+      "Auto (ComfyUI)": "자동(ComfyUI)",
+      "Blue": "파랑",
+      "Teal": "청록",
+      "Green": "초록",
+      "Violet": "보라",
+      "Rose": "장밋빛",
+      "Amber": "호박색",
+      "Custom": "사용자 지정"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "사용자 지정 강조 색상",
+    "tooltip": "강조 색상을 ‘사용자 지정’으로 선택하면 적용됩니다."
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "에셋"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "오디오"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "자동 검색"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "선택 항목의 선택을 취소합니다"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "비교"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "선택 항목 삭제"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "후원"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "선택 항목 다운로드"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "즐겨찾기"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "필터"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "목록"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "키보드 단축키"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "이미지"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "3D"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "프로젝트 메뉴"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "캐시 재구축"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "도구 모음 간격 조절 핸들"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "폴더 선택기"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "검색"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "에셋 검색"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "검색 범위"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "에셋 정렬"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "정렬 방향"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "썸네일 크기"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "브라우저 제목"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "폴더 트리"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "새 버전 사용 가능"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "설치된 버전"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "동영상"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "워크플로"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "간소화된 보기 메뉴"
+  }
+}

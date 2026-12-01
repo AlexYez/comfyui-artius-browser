@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "Theme",
+    "options": {
+      "Auto (ComfyUI)": "Auto (ComfyUI)",
+      "Light": "Light",
+      "Dark": "Dark"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "Language",
+    "options": {
+      "Auto (ComfyUI)": "Auto (ComfyUI)"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "Accent color",
+    "options": {
+      "Auto (ComfyUI)": "Auto (ComfyUI)",
+      "Blue": "Blue",
+      "Teal": "Teal",
+      "Green": "Green",
+      "Violet": "Violet",
+      "Rose": "Rose",
+      "Amber": "Amber",
+      "Custom": "Custom"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "Custom accent color",
+    "tooltip": "Used when Accent color is set to Custom."
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "Assets"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "Audio"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "Autoscan"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "Clear the selection"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "Compare"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "Delete Selected"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "Donate"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "Download Selected"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "Favorites"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "Filters"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "Flat"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "Keyboard shortcuts"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "Image"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "3D"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "Project menu"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "Rebuild Cache"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "Toolbar density handle"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "Folder selector"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "Rescan"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "Search assets"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "Search scope"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "Sort assets"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "Sort direction"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "Thumbnail size"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "Browser title"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "Tree"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "New version available"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "Installed version"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "Video"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "Workflows"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "Compact View menu"
+  }
+}

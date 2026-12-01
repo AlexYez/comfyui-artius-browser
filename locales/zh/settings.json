@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "主题",
+    "options": {
+      "Auto (ComfyUI)": "自动（ComfyUI）",
+      "Light": "浅色",
+      "Dark": "深色"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "语言",
+    "options": {
+      "Auto (ComfyUI)": "自动（ComfyUI）"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "强调色",
+    "options": {
+      "Auto (ComfyUI)": "自动（ComfyUI）",
+      "Blue": "蓝色",
+      "Teal": "青绿色",
+      "Green": "绿色",
+      "Violet": "紫色",
+      "Rose": "玫瑰色",
+      "Amber": "琥珀色",
+      "Custom": "自定义"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "自定义强调色",
+    "tooltip": "将强调色设为“自定义”后使用此颜色。"
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "资产"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "音频"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "自动扫描"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "取消选择"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "对比"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "删除所选"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "赞助"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "下载所选"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "收藏"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "筛选"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "列表"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "键盘快捷键"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "图片"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "3D"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "项目菜单"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "重建缓存"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "工具栏密度调节杆"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "文件夹选择器"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "扫描"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "搜索素材"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "搜索范围"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "排序素材"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "排序方向"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "缩略图大小"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "浏览器标题"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "目录树"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "有新版本"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "已安装版本"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "视频"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "工作流"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "紧凑视图菜单"
+  }
+}

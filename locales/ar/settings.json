@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "السمة",
+    "options": {
+      "Auto (ComfyUI)": "تلقائي (ComfyUI)",
+      "Light": "فاتح",
+      "Dark": "داكن"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "اللغة",
+    "options": {
+      "Auto (ComfyUI)": "تلقائي (ComfyUI)"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "لون التمييز",
+    "options": {
+      "Auto (ComfyUI)": "تلقائي (ComfyUI)",
+      "Blue": "أزرق",
+      "Teal": "فيروزي",
+      "Green": "أخضر",
+      "Violet": "بنفسجي",
+      "Rose": "وردي",
+      "Amber": "كهرماني",
+      "Custom": "مخصص"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "لون تمييز مخصص",
+    "tooltip": "يُستخدم عند اختيار «مخصص» للون التمييز."
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "الأصول"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "صوت"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "فحص تلقائي"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "إزالة الاختيار من القائمة المختارة"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "قارن"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "حذف المحدد"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "ادعم المشروع"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "تنزيل المحدد"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "المفضلة"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "عوامل التصفية"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "قائمة"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "اختصارات لوحة المفاتيح"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "صورة"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "ثلاثي الأبعاد"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "قائمة المشروع"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "أعد بناء ذاكرة التخزين المؤقت"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "مقبض ضبط كثافة شريط الأدوات"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "محدد المجلد"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "افحص"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "بحث في الأصول"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "نطاق البحث"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "ترتيب الأصول"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "اتجاه الفرز"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "حجم الصور المصغرة"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "عنوان المتصفح"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "شجرة المجلدات"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "يتوفر إصدار جديد"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "الإصدار المثبت"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "فيديو"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "سير العمل"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "قائمة العرض المدمجة"
+  }
+}

@@ -4,6 +4,20 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.14] - 2026-12-01
+
+### Added
+
+- The Artius Browser section in ComfyUI settings offers light and dark appearance, a language override, six accent presets, and a custom color. The default follows ComfyUI.
+- Choose which toolbar controls are visible. Appearance and toolbar preferences are saved in the ComfyUI user profile so they survive extension updates.
+- Video thumbnails play silently on hover when the browser supports the original video. Playback stops on leave, and other cards keep their still previews.
+
+### Fixed
+
+- File-type filters stay highlighted under the pointer as soon as they are selected.
+- A second single click clears a lone selection. Double-click still opens the lightbox.
+- The image and video comparison wipe handles show a two-way arrow.
+
 ## [1.20.13] - 2026-11-30
 
 ### Changed

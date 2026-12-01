@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "主題",
+    "options": {
+      "Auto (ComfyUI)": "自動（ComfyUI）",
+      "Light": "淺色",
+      "Dark": "深色"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "語言",
+    "options": {
+      "Auto (ComfyUI)": "自動（ComfyUI）"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "強調色",
+    "options": {
+      "Auto (ComfyUI)": "自動（ComfyUI）",
+      "Blue": "藍色",
+      "Teal": "湖水綠",
+      "Green": "綠色",
+      "Violet": "紫色",
+      "Rose": "玫瑰色",
+      "Amber": "琥珀色",
+      "Custom": "自訂"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "自訂強調色",
+    "tooltip": "將強調色設為「自訂」後使用此色彩。"
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "素材"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "音訊"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "自動掃描"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "取消選擇"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "比較"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "刪除所選項目"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "支持專案"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "下載所選項目"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "最愛"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "篩選條件"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "清單"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "鍵盤快速鍵"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "圖片"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "3D"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "專案選單"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "重建快取"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "工具列密度調整把手"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "資料夾選擇器"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "掃描"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "搜尋素材"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "搜尋範圍"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "排序素材"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "排序方向"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "縮圖大小"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "瀏覽器標題"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "資料夾樹狀檢視"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "有新版本"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "已安裝版本"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "影片"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "工作流程"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "精簡檢視選單"
+  }
+}
