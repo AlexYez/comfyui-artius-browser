@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "テーマ",
+    "options": {
+      "Auto (ComfyUI)": "自動（ComfyUI）",
+      "Light": "ライト",
+      "Dark": "ダーク"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "言語",
+    "options": {
+      "Auto (ComfyUI)": "自動（ComfyUI）"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "アクセントカラー",
+    "options": {
+      "Auto (ComfyUI)": "自動（ComfyUI）",
+      "Blue": "ブルー",
+      "Teal": "ティール",
+      "Green": "グリーン",
+      "Violet": "バイオレット",
+      "Rose": "ローズ",
+      "Amber": "アンバー",
+      "Custom": "カスタム"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "カスタムアクセントカラー",
+    "tooltip": "アクセントカラーを「カスタム」に設定すると使用されます。"
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "アセット"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "音声"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "自動スキャン"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "選択を解除"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "比較"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "選択を削除"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "支援する"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "選択項目をダウンロード"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "お気に入り"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "フィルタ"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "リスト"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "キーボードショートカット"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "画像"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "3D"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "プロジェクトメニュー"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "キャッシュ再構築"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "ツールバーの間隔を調整するハンドル"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "フォルダー選択"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "スキャン"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "アセットを検索"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "検索範囲"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "アセットを並べ替え"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "並べ替えの順序"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "サムネイルのサイズ"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "ブラウザーのタイトル"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "ツリー"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "新しいバージョンがあります"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "インストール済みのバージョン"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "動画"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "ワークフロー"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "コンパクト表示メニュー"
+  }
+}

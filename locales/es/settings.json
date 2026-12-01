@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "Tema",
+    "options": {
+      "Auto (ComfyUI)": "Automático (ComfyUI)",
+      "Light": "Claro",
+      "Dark": "Oscuro"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "Idioma",
+    "options": {
+      "Auto (ComfyUI)": "Automático (ComfyUI)"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "Color de acento",
+    "options": {
+      "Auto (ComfyUI)": "Automático (ComfyUI)",
+      "Blue": "Azul",
+      "Teal": "Turquesa",
+      "Green": "Verde",
+      "Violet": "Violeta",
+      "Rose": "Rosa",
+      "Amber": "Ámbar",
+      "Custom": "Personalizado"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "Color de acento personalizado",
+    "tooltip": "Se usa al elegir Personalizado como color de acento."
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "Recursos"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "Audio"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "Escaneo automático"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "Desactive la selección"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "Comparar"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "Eliminar selección"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "Apoyar"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "Descargar selección"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "Favoritos"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "Filtros"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "Lista"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "Atajos de teclado"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "Imagen"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "3D"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "Menú del proyecto"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "Reconstruir caché"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "Ajuste de densidad de la barra"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "Selector de carpetas"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "Escanear"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "Buscar recursos"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "Ámbito de búsqueda"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "Ordenar recursos"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "Dirección de ordenación"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "Tamaño de las miniaturas"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "Título del navegador"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "Árbol"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "Nueva versión disponible"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "Versión instalada"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "Vídeo"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "Flujos de trabajo"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "Menú Vista compacto"
+  }
+}

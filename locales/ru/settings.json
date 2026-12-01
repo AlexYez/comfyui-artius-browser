@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "Тема",
+    "options": {
+      "Auto (ComfyUI)": "Авто (ComfyUI)",
+      "Light": "Светлая",
+      "Dark": "Тёмная"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "Язык",
+    "options": {
+      "Auto (ComfyUI)": "Авто (ComfyUI)"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "Акцентный цвет",
+    "options": {
+      "Auto (ComfyUI)": "Авто (ComfyUI)",
+      "Blue": "Синий",
+      "Teal": "Бирюзовый",
+      "Green": "Зелёный",
+      "Violet": "Фиолетовый",
+      "Rose": "Розовый",
+      "Amber": "Янтарный",
+      "Custom": "Свой"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "Свой акцентный цвет",
+    "tooltip": "Применяется, когда в списке акцентов выбран пункт «Свой»."
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "Ассеты"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "Аудио"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "Автоскан"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "Снять выделение"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "Сравнить"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "Удалить выбранное"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "Поддержать"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "Скачать выбранные"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "Избранное"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "Фильтры"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "Список"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "Горячие клавиши"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "Изображение"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "3D"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "Меню проекта"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "Пересобрать кэш"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "Регулятор плотности панели"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "Выбор папки"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "Сканировать"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "Поиск ассетов"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "Область поиска"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "Сортировка ассетов"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "Направление сортировки"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "Размер миниатюр"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "Название браузера"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "Дерево"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "Доступна новая версия"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "Установленная версия"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "Видео"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "Воркфлоу"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "Компактное меню «Вид»"
+  }
+}

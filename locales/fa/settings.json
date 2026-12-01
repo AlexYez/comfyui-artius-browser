@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "پوسته",
+    "options": {
+      "Auto (ComfyUI)": "خودکار (ComfyUI)",
+      "Light": "روشن",
+      "Dark": "تیره"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "زبان",
+    "options": {
+      "Auto (ComfyUI)": "خودکار (ComfyUI)"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "رنگ تأکیدی",
+    "options": {
+      "Auto (ComfyUI)": "خودکار (ComfyUI)",
+      "Blue": "آبی",
+      "Teal": "فیروزه‌ای",
+      "Green": "سبز",
+      "Violet": "بنفش",
+      "Rose": "صورتی",
+      "Amber": "کهربایی",
+      "Custom": "دلخواه"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "رنگ تأکیدی دلخواه",
+    "tooltip": "هنگامی استفاده می‌شود که رنگ تأکیدی روی «دلخواه» تنظیم شود."
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "دارایی‌ها"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "صدا"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "پویش خودکار"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "انتخاب را پاک کنید"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "مقایسه"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "حذف انتخاب‌شده‌ها"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "حمایت"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "دانلود انتخاب‌شده‌ها"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "علاقه‌مندی‌ها"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "فیلترها"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "فهرست"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "میان‌برهای صفحه‌کلید"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "تصویر"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "سه‌بعدی"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "منوی پروژه"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "بازسازی حافظهٔ نهان"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "دستگیرهٔ تنظیم تراکم نوار ابزار"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "انتخاب پوشه"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "پویش"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "جست‌وجوی دارایی‌ها"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "محدودهٔ جست‌وجو"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "مرتب‌سازی دارایی‌ها"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "جهت مرتب‌سازی"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "اندازهٔ بندانگشتی‌ها"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "عنوان مرورگر"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "درخت پوشه‌ها"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "نسخهٔ جدید در دسترس است"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "نسخهٔ نصب‌شده"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "ویدیو"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "گردش‌های کاری"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "منوی نمای فشرده"
+  }
+}

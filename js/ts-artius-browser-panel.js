@@ -27,7 +27,6 @@ import {
     tsRevealWorkflowInFolder,
     tsDeleteWorkflowFile,
     tsPostJSON,
-    tsResolveComfyLocale,
     tsRouteBase,
     tsSave3DThumbnail,
     tsSaveBrowserSettings,
@@ -54,7 +53,6 @@ import {
     tsNormalizeSortDirection,
     tsNormalizeViewMode,
     tsNormalizeWorkflowSortKey,
-    tsResolveLocaleCode,
     tsResolvePreviewSize,
     tsSyncSectionSettingsFromActiveState,
 } from "./ts-artius-browser-panel-state.js";
@@ -75,6 +73,7 @@ import { TS_COMPARE_MAX_ITEMS, TS_COMPARE_MIN_ITEMS } from "./ts-artius-browser-
 import { TS3DThumbnailQueue } from "./ts-artius-browser-panel-3d-queue.js";
 import { tsPanelSettings, tsProjectSettings } from "./ts-artius-browser-settings.js";
 import { tsPanelStyles } from "./ts-artius-browser-panel-styles.js";
+import { tsApplyToolbarPreferences, tsResolveBrowserLocale } from "./ts-artius-browser-preferences.js";
 
 const tsTypeOrder = tsPanelSettings.typeOrder;
 const tsDefaultLimit = tsPanelSettings.defaultLimit;
@@ -258,13 +257,18 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // panel re-hydrates its own text when the extension entry point detects
         // one. Bound/unbound alongside the api events.
         this.tsLocaleChangedListener = (tsEvent) => this.tsHandleLocaleChanged(tsEvent);
+        this.tsVisibilityChangedListener = () => {
+            if (document.hidden) this.tsStopGalleryPreview();
+        };
         this.attachShadow({ mode: "open" });
     }
 
     connectedCallback() {
         this.ts3DQueue.tsResume();
         window.addEventListener("tsab:locale-changed", this.tsLocaleChangedListener);
+        document.addEventListener("visibilitychange", this.tsVisibilityChangedListener);
         if (this.tsConnectedOnce) {
+            this.tsSyncToolbarPreferences();
             void this.tsRefreshLocale();
             this.tsBindApiEvents();
             this.tsStartWidthTracking();
@@ -290,12 +294,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         tsEnsureCanvasDropBridge();
         this.tsViewer = tsGetViewerSingleton();
         this.tsBuildShell();
+        this.tsSyncToolbarPreferences();
         this.tsBindEvents();
         this.tsInitAsync();
     }
 
     disconnectedCallback() {
-        this.tsStopWorkflowPreview();
+        this.tsStopGalleryPreview();
+        document.removeEventListener("visibilitychange", this.tsVisibilityChangedListener);
         window.removeEventListener("tsab:locale-changed", this.tsLocaleChangedListener);
         this.ts3DQueue.tsDispose();
         for (const tsTimerId of this.tsSidebarRefreshTimers) {
@@ -348,10 +354,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
 
     async tsRefreshLocale() {
         const tsRevision = this.tsLocaleRevision || 0;
-        const tsLocaleCode = tsResolveLocaleCode(this.tsState.tsLanguage, tsResolveComfyLocale());
+        const tsLocaleCode = tsResolveBrowserLocale(this.tsState.tsLanguage);
         const tsLocale = await tsLoadLocale(tsLocaleCode);
         if (tsRevision !== (this.tsLocaleRevision || 0)
-            || tsLocaleCode !== tsResolveLocaleCode(this.tsState.tsLanguage, tsResolveComfyLocale())) {
+            || tsLocaleCode !== tsResolveBrowserLocale(this.tsState.tsLanguage)) {
             return;
         }
         this.tsHandleLocaleChanged({ detail: { locale: tsLocale, code: tsLocaleCode } });
@@ -549,8 +555,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     tsSyncViewOptions(tsWidth) {
         const tsOptions = this.tsRefs?.tsViewOptions;
         if (!tsOptions || !tsWidth) return;
-        const tsCompact = tsWidth <= 460;
         const tsToggle = this.tsRefs.tsViewToggle;
+        const tsCompact = tsWidth <= 460 && !tsToggle.hasAttribute("data-ts-toolbar-unavailable");
         const tsWasCompact = tsOptions.hasAttribute("popover");
         if (tsWasCompact === tsCompact) return;
         const tsFocused = this.shadowRoot.activeElement;
@@ -561,7 +567,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         } else {
             tsOptions.removeAttribute("popover");
             tsToggle.hidden = true;
-            if (tsFocused === tsToggle || tsOptions.contains(tsFocused)) this.tsRefs.tsSortSelect.focus({ preventScroll: true });
+            if (tsFocused === tsToggle || tsOptions.contains(tsFocused)) {
+                const tsFirstControl = tsOptions.querySelector("[data-ts-toolbar-item]:not([hidden], [data-ts-toolbar-hidden])");
+                (tsFirstControl || this.tsRefs.tsShell).focus({ preventScroll: true });
+            }
         }
     }
 
@@ -1836,12 +1845,19 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                     >${this.tsEscapeHTML(this.tsT(`type.${tsType}`, tsType))}</button>
                 `)
                 .join("");
+            this.tsSyncToolbarPreferences();
         }
         this.tsRefs.tsTypeChips.querySelectorAll("[data-type]").forEach((tsButton) => {
             const tsActive = String(this.tsState.tsTypes.has(tsButton.dataset.type));
             tsButton.dataset.active = tsActive;
             tsButton.setAttribute("aria-pressed", tsActive);
         });
+    }
+
+    tsSyncToolbarPreferences() {
+        if (!this.tsRefs) return;
+        tsApplyToolbarPreferences(this.shadowRoot);
+        this.tsSyncViewOptions((this.tsMountPoint || this.parentElement || this).clientWidth);
     }
 
     tsHandleTypeChipClick(tsEvent) {
@@ -3336,7 +3352,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             && !this.tsHasLoadedOnce
             && this.tsState.tsSettingsHydrated;
         if (tsShowSkeletons) {
-            if (this.tsHoveredWorkflowVideo) this.tsStopWorkflowPreview();
+            if (this.tsHoveredPreviewCard) this.tsStopGalleryPreview();
             this.tsRefs.tsEmpty.textContent = "";
             this.tsLastEmptyMarkup = "";
             this.tsRenderSkeletonGrid(tsMetrics);
@@ -3352,7 +3368,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         }
         if (tsItems.length === 0) {
             this.tsRefs.tsGalleryContent.innerHTML = "";
-            if (this.tsHoveredWorkflowVideo) this.tsStopWorkflowPreview();
+            if (this.tsHoveredPreviewCard) this.tsStopGalleryPreview();
             this.tsLastGridMarkupKey = "empty";
             return;
         }
@@ -3394,7 +3410,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsEnteringFromSkeleton = String(this.tsLastGridMarkupKey || "").startsWith("skeleton:");
         this.tsLastGridMarkupKey = tsMarkupKey;
         this.tsReconcileGridCards(tsVisibleStartIndex, tsVisibleEndIndex, tsMetrics, tsWorkflowSection);
-        if (this.tsHoveredWorkflowVideo && !this.tsHoveredWorkflowVideo.isConnected) this.tsStopWorkflowPreview();
+        if (this.tsHoveredPreviewCard && !this.tsHoveredPreviewCard.isConnected) this.tsStopGalleryPreview();
         if (tsEnteringFromSkeleton) {
             this.tsPlayGridEntrance();
         }
@@ -3886,6 +3902,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             }
             this.tsState.tsLastSelectedIndex = tsCardIndex;
             this.tsState.tsSelectionAnchorId = tsCardId;
+        } else if (tsEvent.detail <= 1 && this.tsState.tsSelection.size === 1 && this.tsState.tsSelection.has(tsCardId)) {
+            this.tsClearSelection();
+            return;
         } else {
             this.tsState.tsSelection.clear();
             this.tsState.tsSelection.add(tsCardId);
@@ -3939,7 +3958,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (typeof tsLabel === "string") {
             return tsLabel;
         }
-        const tsCode = tsResolveLocaleCode(this.tsState.tsLanguage, tsResolveComfyLocale());
+        const tsCode = tsResolveBrowserLocale(this.tsState.tsLanguage);
         return tsLabel?.[tsCode] || tsLabel?.[tsCode.split("-")[0]] || tsLabel?.en || tsAction?.id || "";
     }
 
@@ -4339,7 +4358,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsOpenViewer(tsAssetId);
     }
 
-    tsResolveHoveredPreviewVideo(tsEvent) {
+    tsResolveHoveredPreviewCard(tsEvent) {
         // Ignore movement WITHIN one card: pointerover/out fire for every
         // child element, and restarting the clip on each of them would make a
         // hovered preview stutter instead of play.
@@ -4347,35 +4366,67 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (!tsCard || (tsEvent.relatedTarget && tsCard.contains(tsEvent.relatedTarget))) {
             return null;
         }
-        return tsCard.querySelector("video.ts-workflow-preview");
+        return tsCard;
     }
 
     tsHandleGalleryPointerOver(tsEvent) {
-        const tsVideo = this.tsResolveHoveredPreviewVideo(tsEvent);
-        if (!tsVideo || tsEvent.pointerType === "touch" || tsVideo === this.tsHoveredWorkflowVideo) {
+        const tsCard = this.tsResolveHoveredPreviewCard(tsEvent);
+        if (!tsCard || tsEvent.pointerType === "touch" || tsCard === this.tsHoveredPreviewCard) {
             return;
         }
-        this.tsStopWorkflowPreview();
-        this.tsHoveredWorkflowVideo = tsVideo;
-        this.tsWorkflowHoverTimer = window.setTimeout(() => {
-            this.tsWorkflowHoverTimer = null;
-            if (tsVideo.closest(".ts-card:hover")) tsVideo.play()?.catch(() => {});
-        }, tsPanelSettings.workflowHoverDelayMs);
+        this.tsStopGalleryPreview();
+        const tsMedia = tsCard.querySelector(".ts-card-media");
+        const tsWorkflowVideo = tsMedia?.querySelector("video.ts-workflow-preview");
+        const tsAsset = this.tsFindItemById(Number(tsCard.dataset.cardId));
+        // Use the original stream so hovering cannot request FFmpeg conversion.
+        const tsVideoURL = tsAsset?.type === "video" ? tsAssetFileURL(tsAsset) : "";
+        if (!tsMedia || (!tsWorkflowVideo && !tsVideoURL)) return;
+        this.tsHoveredPreviewCard = tsCard;
+        this.tsPreviewHoverTimer = window.setTimeout(() => {
+            this.tsPreviewHoverTimer = null;
+            if (document.hidden || !tsCard.isConnected || !tsCard.matches(".ts-card:hover")) {
+                this.tsStopGalleryPreview();
+                return;
+            }
+            const tsVideo = tsWorkflowVideo || document.createElement("video");
+            this.tsHoveredPreviewVideo = tsVideo;
+            if (!tsWorkflowVideo) {
+                tsVideo.className = "ts-asset-hover-video";
+                tsVideo.muted = true;
+                tsVideo.loop = true;
+                tsVideo.playsInline = true;
+                tsVideo.setAttribute("aria-hidden", "true");
+                tsMedia.append(tsVideo);
+                tsVideo.src = tsVideoURL;
+            }
+            void tsVideo.play()?.then(() => {
+                if (!tsWorkflowVideo && this.tsHoveredPreviewVideo === tsVideo) tsVideo.dataset.playing = "true";
+            }, () => {
+                if (!tsWorkflowVideo && this.tsHoveredPreviewVideo === tsVideo) this.tsStopGalleryPreview();
+            });
+        }, tsPanelSettings.previewHoverDelayMs);
     }
 
     tsHandleGalleryPointerOut(tsEvent) {
-        const tsVideo = this.tsResolveHoveredPreviewVideo(tsEvent);
-        if (tsVideo && tsVideo === this.tsHoveredWorkflowVideo) this.tsStopWorkflowPreview();
+        const tsCard = this.tsResolveHoveredPreviewCard(tsEvent);
+        if (tsCard && tsCard === this.tsHoveredPreviewCard) this.tsStopGalleryPreview();
     }
 
-    tsStopWorkflowPreview() {
-        window.clearTimeout(this.tsWorkflowHoverTimer);
-        this.tsWorkflowHoverTimer = null;
-        const tsVideo = this.tsHoveredWorkflowVideo;
-        this.tsHoveredWorkflowVideo = null;
+    tsStopGalleryPreview() {
+        window.clearTimeout(this.tsPreviewHoverTimer);
+        this.tsPreviewHoverTimer = null;
+        this.tsHoveredPreviewCard = null;
+        const tsVideo = this.tsHoveredPreviewVideo;
+        this.tsHoveredPreviewVideo = null;
         if (tsVideo) {
             if (!tsVideo.paused) tsVideo.pause();
-            if (tsVideo.currentTime > 0) tsVideo.currentTime = 0;
+            if (tsVideo.classList.contains("ts-asset-hover-video")) {
+                tsVideo.remove();
+                tsVideo.removeAttribute("src");
+                tsVideo.load();
+            } else if (tsVideo.currentTime > 0) {
+                tsVideo.currentTime = 0;
+            }
         }
     }
 
@@ -4388,6 +4439,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (!tsCard) {
             return;
         }
+        this.tsStopGalleryPreview();
         const tsDraggedId = Number(tsCard.dataset.cardId);
         // Drag the whole selection when the grabbed card is part of a
         // multi-selection; otherwise just the grabbed card. Single-asset
@@ -4672,6 +4724,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         if (tsIndex === undefined || tsIndex < 0) {
             return;
         }
+        this.tsStopGalleryPreview();
         const tsAsset = this.tsState.tsItems[tsIndex];
         const tsCompareTypes = new Set(["image", "video"]);
         const tsSelectedCompareItems = tsCompareTypes.has(tsAsset?.type)
@@ -4976,7 +5029,8 @@ export function tsEnsurePanelElement() {
     }
 }
 
-export function tsGetPanelSingleton() {
+export function tsGetPanelSingleton(tsCreate = true) {
+    if (!tsCreate) return tsPanelSingleton;
     tsEnsurePanelElement();
     if (!tsPanelSingleton) {
         tsPanelSingleton = document.createElement("ts-artius-browser-panel");

@@ -1,0 +1,129 @@
+{
+  "ArtiusBrowser_Theme": {
+    "name": "Tema",
+    "options": {
+      "Auto (ComfyUI)": "Otomatik (ComfyUI)",
+      "Light": "Açık",
+      "Dark": "Koyu"
+    }
+  },
+  "ArtiusBrowser_Language": {
+    "name": "Dil",
+    "options": {
+      "Auto (ComfyUI)": "Otomatik (ComfyUI)"
+    }
+  },
+  "ArtiusBrowser_Accent": {
+    "name": "Vurgu rengi",
+    "options": {
+      "Auto (ComfyUI)": "Otomatik (ComfyUI)",
+      "Blue": "Mavi",
+      "Teal": "Turkuaz",
+      "Green": "Yeşil",
+      "Violet": "Mor",
+      "Rose": "Pembe",
+      "Amber": "Kehribar",
+      "Custom": "Özel"
+    }
+  },
+  "ArtiusBrowser_CustomAccent": {
+    "name": "Özel vurgu rengi",
+    "tooltip": "Vurgu rengi Özel olarak seçildiğinde kullanılır."
+  },
+  "ArtiusBrowser_Toolbar_Assets": {
+    "name": "Varlıklar"
+  },
+  "ArtiusBrowser_Toolbar_Audio": {
+    "name": "Ses"
+  },
+  "ArtiusBrowser_Toolbar_Autoscan": {
+    "name": "Otomatik tarama"
+  },
+  "ArtiusBrowser_Toolbar_ClearSelection": {
+    "name": "Seçimi temizleyin"
+  },
+  "ArtiusBrowser_Toolbar_Compare": {
+    "name": "Karşılaştır"
+  },
+  "ArtiusBrowser_Toolbar_Delete": {
+    "name": "Seçilenleri sil"
+  },
+  "ArtiusBrowser_Toolbar_Donate": {
+    "name": "Destekle"
+  },
+  "ArtiusBrowser_Toolbar_Download": {
+    "name": "Seçilenleri indir"
+  },
+  "ArtiusBrowser_Toolbar_Favorites": {
+    "name": "Favoriler"
+  },
+  "ArtiusBrowser_Toolbar_Filters": {
+    "name": "Filtreler"
+  },
+  "ArtiusBrowser_Toolbar_FlatView": {
+    "name": "Liste"
+  },
+  "ArtiusBrowser_Toolbar_GitHub": {
+    "name": "GitHub"
+  },
+  "ArtiusBrowser_Toolbar_Help": {
+    "name": "Klavye kısayolları"
+  },
+  "ArtiusBrowser_Toolbar_Image": {
+    "name": "Görsel"
+  },
+  "ArtiusBrowser_Toolbar_Model": {
+    "name": "3B"
+  },
+  "ArtiusBrowser_Toolbar_Project": {
+    "name": "Proje menüsü"
+  },
+  "ArtiusBrowser_Toolbar_RebuildCache": {
+    "name": "Önbelleği yeniden oluştur"
+  },
+  "ArtiusBrowser_Toolbar_Resize": {
+    "name": "Araç çubuğu yoğunluğu tutamacı"
+  },
+  "ArtiusBrowser_Toolbar_Root": {
+    "name": "Klasör seçici"
+  },
+  "ArtiusBrowser_Toolbar_Scan": {
+    "name": "Tara"
+  },
+  "ArtiusBrowser_Toolbar_Search": {
+    "name": "Varlıklarda ara"
+  },
+  "ArtiusBrowser_Toolbar_SearchScope": {
+    "name": "Arama kapsamı"
+  },
+  "ArtiusBrowser_Toolbar_SortBy": {
+    "name": "Varlıkları sırala"
+  },
+  "ArtiusBrowser_Toolbar_SortDirection": {
+    "name": "Sıralama yönü"
+  },
+  "ArtiusBrowser_Toolbar_ThumbnailSize": {
+    "name": "Küçük resim boyutu"
+  },
+  "ArtiusBrowser_Toolbar_Title": {
+    "name": "Tarayıcı başlığı"
+  },
+  "ArtiusBrowser_Toolbar_TreeView": {
+    "name": "Klasör ağacı"
+  },
+  "ArtiusBrowser_Toolbar_Updates": {
+    "name": "Yeni sürüm mevcut"
+  },
+  "ArtiusBrowser_Toolbar_Version": {
+    "name": "Yüklü sürüm"
+  },
+  "ArtiusBrowser_Toolbar_Video": {
+    "name": "Video"
+  },
+  "ArtiusBrowser_Toolbar_Workflows": {
+    "name": "İş akışları"
+  },
+  "ArtiusBrowser_Toolbar_ViewMenu": {
+    "name": "Kompakt Görünüm menüsü"
+  }
+}

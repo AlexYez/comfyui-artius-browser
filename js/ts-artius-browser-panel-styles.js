@@ -424,8 +424,22 @@ export const tsPanelStyles = `<style>
                     position: relative;
                     min-width: 0;
                 }
-                .ts-toolbar-slot:has(.ts-toolbar-selection:not([hidden])) .ts-toolbar-view {
+                .ts-toolbar-slot:has(.ts-toolbar-selection:not([hidden]) button:not([hidden], [data-ts-toolbar-hidden])) .ts-toolbar-view {
                     visibility: hidden;
+                }
+                [data-ts-toolbar-hidden],
+                [data-ts-toolbar-unavailable] {
+                    display: none !important;
+                }
+                .ts-title:has(> [data-ts-toolbar-item]):not(:has(> [data-ts-toolbar-item]:not([hidden], [data-ts-toolbar-hidden], [data-ts-toolbar-unavailable]))),
+                :is(.ts-toolbar-cluster, .ts-toolbar-navigation, .ts-toolbar-actions, .ts-toolbar-view):has([data-ts-toolbar-item]):not(:has([data-ts-toolbar-item]:not([hidden], [data-ts-toolbar-hidden], [data-ts-toolbar-unavailable]))) {
+                    display: none;
+                }
+                .ts-toolbar-slot:not(:has(.ts-toolbar-view [data-ts-toolbar-item]:not([hidden], [data-ts-toolbar-hidden], [data-ts-toolbar-unavailable]))) .ts-toolbar-selection {
+                    position: static;
+                }
+                .ts-toolbar-slot:not(:has(.ts-toolbar-view [data-ts-toolbar-item]:not([hidden], [data-ts-toolbar-hidden], [data-ts-toolbar-unavailable]), .ts-toolbar-selection:not([hidden]) button:not([hidden], [data-ts-toolbar-hidden]))) {
+                    display: none;
                 }
                 .ts-toolbar-selection {
                     position: absolute;
@@ -828,7 +842,7 @@ export const tsPanelStyles = `<style>
                     cursor: default;
                 }
 
-                .ts-chip[data-active="true"],
+                .ts-type-chips .ts-chip[data-active="true"],
                 .ts-section-button[data-active="true"],
                 .ts-mode-button[data-active="true"] {
                     background: color-mix(in srgb, var(--ts-accent) 20%, var(--ts-bg-2));
@@ -1186,6 +1200,18 @@ export const tsPanelStyles = `<style>
 
                 .ts-card-media video.ts-workflow-preview {
                     object-fit: cover;
+                }
+
+                .ts-card-media video.ts-asset-hover-video {
+                    position: absolute;
+                    inset: 0;
+                    visibility: hidden;
+                    pointer-events: none;
+                }
+
+                .ts-card-media video.ts-asset-hover-video[data-playing="true"] {
+                    visibility: visible;
+                    background: var(--ts-bg-2);
                 }
 
                 .ts-card-placeholder {
