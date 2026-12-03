@@ -289,19 +289,19 @@ function coverSvg(input) {
     const badge = recipe.hasCategory ? badgeSvg(recipe.family, { fill: P.badge, ink: P.shade }, ctx) : '';
     const title = _titleSvg(P, _name(input && input.name));
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOX} ${BOX}" width="${size}" height="${size}" `
+    return `<svg preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOX} ${BOX}" width="${size}" height="${size}" `
         + `data-family="${recipe.family}" data-motif="${recipe.motif || ''}" data-scene="${recipe.scene || ''}">`
         + `<defs>${ctx.defs.join('')}</defs>`
         + background + texture + art
         + `<rect x="0" y="0" width="${BOX}" height="${BOX}" fill="${sheen}"/>`
         + `<rect x="0" y="0" width="${BOX}" height="${BOX}" fill="url(#${vignette})"/>`
         + title
-        // Блик по самому краю: без него тёмная обложка сливается с тёмным окном.
-        + `<rect x="0" y="0" width="${BOX}" height="${BOX}" fill="none" stroke="${fade(P.c[0], 0.3)}" stroke-width="1.6"/>`
         + badge
         + '</svg>';
 }
 
+// Retain the artwork cached by 1.20.15 and adapt its framing only for display.
+const legacyCoverFrame = /<rect x="0" y="0" width="100" height="100" fill="none" stroke="#[0-9a-f]{8}" stroke-width="1\.6"\/>/i;
 const coverPreviewCache = new Map();
 const coverPreviewPending = new Map();
 const coverPreviewLimit = 192;
@@ -326,7 +326,10 @@ export async function tsWorkflowCoverURL(item) {
             return generatedSVG;
         };
         pending = getOrCreateWorkflowCover(name, create).catch(() => create()).then((svg) => {
-            const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            const artwork = svg.startsWith('<svg preserveAspectRatio="none" ')
+                ? svg
+                : svg.replace('<svg ', '<svg preserveAspectRatio="none" ').replace(legacyCoverFrame, '');
+            const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(artwork);
             coverPreviewCache.set(name, url);
             if (coverPreviewCache.size > coverPreviewLimit) {
                 coverPreviewCache.delete(coverPreviewCache.keys().next().value);

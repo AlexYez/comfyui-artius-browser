@@ -1191,6 +1191,10 @@ export const tsPanelStyles = `<style>
                     object-fit: cover;
                 }
 
+                .ts-card-media img.ts-workflow-cover {
+                    object-fit: fill;
+                }
+
                 .ts-card-media video {
                     width: 100%;
                     height: 100%;
