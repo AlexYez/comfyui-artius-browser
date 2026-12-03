@@ -324,5 +324,12 @@
     "button.viewOptions": "Vista",
     "meta.loadFailed": "Impossibile caricare i metadati.",
     "status.savingFrame": "Salvataggio del fotogramma…",
-    "status.frameSaved": "Salvato"
+    "status.frameSaved": "Salvato",
+    "button.workflowOpened": "Aperti",
+    "tooltip.workflowOpened": "Mostra solo i workflow aperti nelle schede di ComfyUI.",
+    "tooltip.workflowOpenedUnavailable": "Questa versione di ComfyUI non espone l’elenco delle schede aperte.",
+    "badge.workflowActive": "Attivo",
+    "empty.openedWorkflows": "Nessun workflow aperto corrisponde ai filtri correnti.",
+    "button.workflowShowAll": "Mostra tutti i workflow",
+    "badge.workflowOpened": "Aperto"
 }

@@ -324,5 +324,12 @@
     "button.viewOptions": "Affichage",
     "meta.loadFailed": "Impossible de charger les métadonnées.",
     "status.savingFrame": "Enregistrement de l’image…",
-    "status.frameSaved": "Enregistré"
+    "status.frameSaved": "Enregistré",
+    "button.workflowOpened": "Ouverts",
+    "tooltip.workflowOpened": "Afficher uniquement les workflows ouverts dans les onglets de ComfyUI.",
+    "tooltip.workflowOpenedUnavailable": "Cette version de ComfyUI ne fournit pas la liste des onglets ouverts.",
+    "badge.workflowActive": "Actif",
+    "empty.openedWorkflows": "Aucun workflow ouvert ne correspond aux filtres actuels.",
+    "button.workflowShowAll": "Afficher tous les workflows",
+    "badge.workflowOpened": "Ouvert"
 }

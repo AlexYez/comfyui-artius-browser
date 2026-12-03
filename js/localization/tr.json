@@ -324,5 +324,12 @@
     "button.viewOptions": "Görünüm",
     "meta.loadFailed": "Meta veriler yüklenemedi.",
     "status.savingFrame": "Kare kaydediliyor…",
-    "status.frameSaved": "Kaydedildi"
+    "status.frameSaved": "Kaydedildi",
+    "button.workflowOpened": "Açık",
+    "tooltip.workflowOpened": "Yalnızca ComfyUI sekmelerinde açık iş akışlarını göster.",
+    "tooltip.workflowOpenedUnavailable": "Bu ComfyUI sürümü açık iş akışı sekmelerinin listesini sunmuyor.",
+    "badge.workflowActive": "Etkin",
+    "empty.openedWorkflows": "Açık iş akışlarından hiçbiri geçerli filtrelerle eşleşmiyor.",
+    "button.workflowShowAll": "Tüm iş akışlarını göster",
+    "badge.workflowOpened": "Açık"
 }

@@ -324,5 +324,12 @@
     "button.viewOptions": "View",
     "meta.loadFailed": "Could not load metadata.",
     "status.savingFrame": "Saving frame…",
-    "status.frameSaved": "Saved"
+    "status.frameSaved": "Saved",
+    "button.workflowOpened": "Opened",
+    "tooltip.workflowOpened": "Show only workflows open in ComfyUI tabs.",
+    "tooltip.workflowOpenedUnavailable": "This version of ComfyUI does not expose its open workflow tabs.",
+    "badge.workflowActive": "Active",
+    "empty.openedWorkflows": "No open workflows match the current filters.",
+    "button.workflowShowAll": "Show all workflows",
+    "badge.workflowOpened": "Opened"
 }

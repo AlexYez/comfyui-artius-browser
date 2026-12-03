@@ -324,5 +324,12 @@
     "button.viewOptions": "檢視",
     "meta.loadFailed": "無法載入中繼資料。",
     "status.savingFrame": "正在儲存影格…",
-    "status.frameSaved": "已儲存"
+    "status.frameSaved": "已儲存",
+    "button.workflowOpened": "已開啟",
+    "tooltip.workflowOpened": "只顯示已在 ComfyUI 分頁中開啟的工作流程。",
+    "tooltip.workflowOpenedUnavailable": "這個版本的 ComfyUI 未提供已開啟分頁的清單。",
+    "badge.workflowActive": "目前分頁",
+    "empty.openedWorkflows": "沒有符合目前篩選條件的已開啟工作流程。",
+    "button.workflowShowAll": "顯示所有工作流程",
+    "badge.workflowOpened": "已開啟"
 }

@@ -324,5 +324,12 @@
     "button.viewOptions": "表示",
     "meta.loadFailed": "メタデータを読み込めませんでした。",
     "status.savingFrame": "フレームを保存中…",
-    "status.frameSaved": "保存しました"
+    "status.frameSaved": "保存しました",
+    "button.workflowOpened": "開いている",
+    "tooltip.workflowOpened": "ComfyUI のタブで開いているワークフローだけを表示します。",
+    "tooltip.workflowOpenedUnavailable": "このバージョンの ComfyUI では、開いているタブの一覧を取得できません。",
+    "badge.workflowActive": "アクティブ",
+    "empty.openedWorkflows": "現在のフィルターに一致する開いているワークフローがありません。",
+    "button.workflowShowAll": "すべてのワークフローを表示",
+    "badge.workflowOpened": "開いている"
 }

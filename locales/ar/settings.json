@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "قائمة العرض المدمجة"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "المفتوحة"
   }
 }
