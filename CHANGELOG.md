@@ -4,6 +4,12 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.16] - 2026-12-03
+
+### Fixed
+
+- Procedural workflow covers fill their rounded cards without side gaps, a second border, or clipped titles. Existing cached covers use the same layout.
+
 ## [1.20.15] - 2026-12-03
 
 ### Added
