@@ -4,6 +4,13 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.15] - 2026-12-03
+
+### Added
+
+- Workflows without a custom preview get a procedural SVG cover with a category palette. Covers are saved by filename in the browser and reused after a page reload.
+- The Opened filter shows workflows currently open in ComfyUI tabs. Clicking a card opens its workflow or switches to its existing tab and preserves unsaved edits.
+
 ## [1.20.14] - 2026-12-01
 
 ### Added

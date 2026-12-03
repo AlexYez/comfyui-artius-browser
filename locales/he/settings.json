@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "תפריט תצוגה מצומצם"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "פתוחים"
   }
 }

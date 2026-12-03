@@ -1373,6 +1373,17 @@ export const tsPanelStyles = `<style>
                     overflow: hidden;
                     text-overflow: ellipsis;
                 }
+                .ts-card-media:has(> .ts-workflow-cover) .ts-card-badges {
+                    bottom: 25%;
+                }
+                .ts-card-badge[data-kind="workflow-opened"] {
+                    background: var(--ts-bg-2);
+                    color: var(--ts-text);
+                    border: 1px solid var(--ts-border);
+                }
+                .ts-card-badge[data-kind="workflow-opened"][data-current="true"] {
+                    border-color: var(--ts-accent);
+                }
                 .ts-empty {
                     position: absolute;
                     inset: 0;

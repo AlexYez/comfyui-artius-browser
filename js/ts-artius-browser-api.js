@@ -49,6 +49,7 @@ import {
     tsBuildUserdataFileURL as tsBuildUserdataFileURLBase,
     tsBuildWorkflowBrowserLibraryItems,
     tsNormalizeRelativePath,
+    tsToWorkflowBrowserFolderPath,
     tsToWorkflowStorePath,
 } from "./ts-artius-browser-api-paths.js";
 
@@ -315,10 +316,75 @@ export async function tsFetchWorkflowBrowserLibrary() {
     return tsBuildWorkflowBrowserLibraryItems(tsEntries, tsBuildUserdataFileURL);
 }
 
+function tsSavedWorkflowPath(tsWorkflow) {
+    if (tsWorkflow?.isTemporary || tsWorkflow?.isPersisted === false || typeof tsWorkflow?.path !== "string") return "";
+    const tsPath = tsNormalizeRelativePath(tsWorkflow.path);
+    return tsPath.startsWith(`${tsWorkflowUserdataRoot}/`) ? tsPath : "";
+}
+
+export function tsReadOpenWorkflowTabs() {
+    try {
+        const tsStore = app?.extensionManager?.workflow;
+        const tsOpenWorkflows = tsStore?.openWorkflows;
+        if (!Array.isArray(tsOpenWorkflows)) return null;
+        const tsPaths = new Set(tsOpenWorkflows.map(tsSavedWorkflowPath).filter(Boolean));
+        return { tsPaths, tsActivePath: tsSavedWorkflowPath(tsStore.activeWorkflow) };
+    } catch {
+        return null;
+    }
+}
+
+function tsActivateNativeWorkflowTab(tsStore, tsOpenWorkflows, tsIndex) {
+    // The native strip follows openWorkflows order, including unsaved tabs.
+    // Check the active position too before handing it the activation.
+    const tsStrip = document.querySelector('[data-testid="workflow-tabs-list"], [data-testid="workflow-tab-strip"]');
+    const tsButtons = tsStrip?.querySelectorAll('[data-testid="workflow-tab"] button[role="tab"]');
+    if (tsButtons?.length !== tsOpenWorkflows.length) return false;
+    const tsActivePath = tsStore.activeWorkflow?.path;
+    const tsActiveIndex = tsOpenWorkflows.findIndex((tsWorkflow) => tsWorkflow?.path && tsWorkflow.path === tsActivePath);
+    if (tsActiveIndex >= 0 && tsButtons[tsActiveIndex]?.getAttribute("aria-selected") !== "true") return false;
+    const tsButton = tsButtons[tsIndex];
+    if (!tsButton || tsButton.disabled) return false;
+    // Enter follows ComfyUI's usual tab activation and retains the live graph,
+    // including unsaved edits and undo history. Click also opens its popover.
+    tsButton.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
+    return true;
+}
+
 export async function tsLoadWorkflowIntoComfy(tsRelativePath) {
     const tsWorkflowPath = tsNormalizeRelativePath(tsRelativePath);
     if (!tsWorkflowPath) {
         return false;
+    }
+    const tsGraphOptions = {
+        openSource: "workflow_browser",
+        deferWarnings: false,
+        showMissingModelsDialog: true,
+        showMissingNodesDialog: true,
+    };
+    const tsStore = app?.extensionManager?.workflow;
+    const tsOpenWorkflows = tsStore?.openWorkflows;
+    const tsOpenIndex = Array.isArray(tsOpenWorkflows)
+        ? tsOpenWorkflows.findIndex((tsWorkflow) => tsSavedWorkflowPath(tsWorkflow) === tsWorkflowPath)
+        : -1;
+    if (tsOpenIndex >= 0) {
+        if (tsSavedWorkflowPath(tsStore.activeWorkflow) === tsWorkflowPath
+            || tsActivateNativeWorkflowTab(tsStore, tsOpenWorkflows, tsOpenIndex)) return true;
+    }
+    if (typeof app?.loadGraphData === "function" && tsStore) {
+        let tsNative = tsOpenIndex >= 0 ? tsOpenWorkflows[tsOpenIndex] : tsStore.getWorkflowByPath?.(tsWorkflowPath);
+        if (!tsNative && typeof tsStore.getWorkflowByPath === "function" && typeof tsStore.syncWorkflows === "function") {
+            await tsStore.syncWorkflows(tsToWorkflowBrowserFolderPath(tsWorkflowPath));
+            tsNative = tsStore.getWorkflowByPath?.(tsWorkflowPath);
+        }
+        if (tsNative && tsSavedWorkflowPath(tsNative) === tsWorkflowPath && typeof tsNative.load === "function") {
+            // Older layouts can lack the native tab trigger. Use their stored
+            // workflow object and in-memory state, including unsaved changes.
+            if (!tsNative.activeState) await tsNative.load();
+            if (tsNative.activeState) {
+                return (await app.loadGraphData(tsNative.activeState, true, true, tsNative, tsGraphOptions)) !== false;
+            }
+        }
     }
     const tsResponse = typeof api?.getUserData === "function"
         ? await api.getUserData(tsWorkflowPath)
@@ -329,13 +395,7 @@ export async function tsLoadWorkflowIntoComfy(tsRelativePath) {
     if (typeof app?.loadGraphData === "function") {
         const tsWorkflowData = await tsResponse.json();
         const tsWorkflowStorePath = tsToWorkflowStorePath(tsWorkflowPath);
-        await app.loadGraphData(tsWorkflowData, true, true, tsWorkflowStorePath, {
-            openSource: "workflow_browser",
-            deferWarnings: false,
-            showMissingModelsDialog: true,
-            showMissingNodesDialog: true,
-        });
-        return true;
+        return (await app.loadGraphData(tsWorkflowData, true, true, tsWorkflowStorePath, tsGraphOptions)) !== false;
     }
     const tsWorkflowName = tsWorkflowPath.split("/").at(-1) || "workflow.json";
     const tsWorkflowBlob = await tsResponse.blob();

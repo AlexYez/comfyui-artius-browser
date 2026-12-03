@@ -324,5 +324,12 @@
     "button.viewOptions": "Visualização",
     "meta.loadFailed": "Não foi possível carregar os metadados.",
     "status.savingFrame": "Salvando quadro…",
-    "status.frameSaved": "Salvo"
+    "status.frameSaved": "Salvo",
+    "button.workflowOpened": "Abertos",
+    "tooltip.workflowOpened": "Mostrar apenas workflows abertos em abas do ComfyUI.",
+    "tooltip.workflowOpenedUnavailable": "Esta versão do ComfyUI não fornece a lista de abas abertas.",
+    "badge.workflowActive": "Ativo",
+    "empty.openedWorkflows": "Nenhum workflow aberto corresponde aos filtros atuais.",
+    "button.workflowShowAll": "Mostrar todos os workflows",
+    "badge.workflowOpened": "Aberto"
 }

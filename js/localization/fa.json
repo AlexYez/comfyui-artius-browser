@@ -324,5 +324,12 @@
     "button.viewOptions": "نما",
     "meta.loadFailed": "بارگیری فراداده ممکن نبود.",
     "status.savingFrame": "در حال ذخیرهٔ فریم…",
-    "status.frameSaved": "ذخیره شد"
+    "status.frameSaved": "ذخیره شد",
+    "button.workflowOpened": "بازشده‌ها",
+    "tooltip.workflowOpened": "فقط گردش‌کارهای باز در زبانه‌های ComfyUI را نشان بده.",
+    "tooltip.workflowOpenedUnavailable": "این نسخهٔ ComfyUI فهرست زبانه‌های باز را در اختیار نمی‌گذارد.",
+    "badge.workflowActive": "فعال",
+    "empty.openedWorkflows": "هیچ گردش‌کار بازی با فیلترهای فعلی مطابقت ندارد.",
+    "button.workflowShowAll": "نمایش همهٔ گردش‌کارها",
+    "badge.workflowOpened": "باز"
 }

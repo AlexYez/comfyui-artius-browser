@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "Компактное меню «Вид»"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "Открытые"
   }
 }

@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "Menú Vista compacto"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "Abiertos"
   }
 }

@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "精簡檢視選單"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "已開啟"
   }
 }

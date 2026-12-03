@@ -324,5 +324,12 @@
     "button.viewOptions": "보기",
     "meta.loadFailed": "메타데이터를 불러오지 못했습니다.",
     "status.savingFrame": "프레임 저장 중…",
-    "status.frameSaved": "저장됨"
+    "status.frameSaved": "저장됨",
+    "button.workflowOpened": "열린 항목",
+    "tooltip.workflowOpened": "ComfyUI 탭에서 열린 워크플로만 표시합니다.",
+    "tooltip.workflowOpenedUnavailable": "이 버전의 ComfyUI는 열린 워크플로 탭 목록을 제공하지 않습니다.",
+    "badge.workflowActive": "활성 탭",
+    "empty.openedWorkflows": "현재 필터와 일치하는 열린 워크플로가 없습니다.",
+    "button.workflowShowAll": "모든 워크플로 표시",
+    "badge.workflowOpened": "열림"
 }

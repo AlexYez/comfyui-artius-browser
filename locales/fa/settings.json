@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "منوی نمای فشرده"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "بازشده‌ها"
   }
 }

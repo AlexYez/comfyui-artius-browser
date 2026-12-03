@@ -324,5 +324,12 @@
     "button.viewOptions": "תצוגה",
     "meta.loadFailed": "לא ניתן לטעון את המטא־נתונים.",
     "status.savingFrame": "הפריים נשמר כעת…",
-    "status.frameSaved": "נשמר"
+    "status.frameSaved": "נשמר",
+    "button.workflowOpened": "פתוחים",
+    "tooltip.workflowOpened": "להציג רק תהליכי עבודה הפתוחים בכרטיסיות של ComfyUI.",
+    "tooltip.workflowOpenedUnavailable": "גרסה זו של ComfyUI אינה מספקת רשימה של הכרטיסיות הפתוחות.",
+    "badge.workflowActive": "פעיל",
+    "empty.openedWorkflows": "אין תהליכי עבודה פתוחים התואמים למסננים הנוכחיים.",
+    "button.workflowShowAll": "הצגת כל תהליכי העבודה",
+    "badge.workflowOpened": "פתוח"
 }

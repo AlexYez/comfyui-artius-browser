@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "コンパクト表示メニュー"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "開いている"
   }
 }

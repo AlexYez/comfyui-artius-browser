@@ -27,6 +27,7 @@ import {
     tsRevealWorkflowInFolder,
     tsDeleteWorkflowFile,
     tsPostJSON,
+    tsReadOpenWorkflowTabs,
     tsRouteBase,
     tsSave3DThumbnail,
     tsSaveBrowserSettings,
@@ -74,6 +75,7 @@ import { TS3DThumbnailQueue } from "./ts-artius-browser-panel-3d-queue.js";
 import { tsPanelSettings, tsProjectSettings } from "./ts-artius-browser-settings.js";
 import { tsPanelStyles } from "./ts-artius-browser-panel-styles.js";
 import { tsApplyToolbarPreferences, tsResolveBrowserLocale } from "./ts-artius-browser-preferences.js";
+import { tsWorkflowCoverURL } from "./workflow-cover/cover-art.js";
 
 const tsTypeOrder = tsPanelSettings.typeOrder;
 const tsDefaultLimit = tsPanelSettings.defaultLimit;
@@ -244,6 +246,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsSidebarRefreshTimers = new Set();
         this.tsWorkflowLibrary = [];
         this.tsWorkflowLibraryLoaded = false;
+        this.tsWorkflowTabs = null;
+        this.tsWorkflowOpenedOnly = false;
         this.tsApiEventsBound = false;
         this.tsApiEventListeners = [
             ["tsab:index-start", (tsEvent) => this.tsHandleScanEvent(tsEvent, false)],
@@ -269,6 +273,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         document.addEventListener("visibilitychange", this.tsVisibilityChangedListener);
         if (this.tsConnectedOnce) {
             this.tsSyncToolbarPreferences();
+            this.tsWatchWorkflowTabs();
             void this.tsRefreshLocale();
             this.tsBindApiEvents();
             this.tsStartWidthTracking();
@@ -301,6 +306,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
 
     disconnectedCallback() {
         this.tsStopGalleryPreview();
+        window.clearInterval(this.tsWorkflowTabsTimer);
         document.removeEventListener("visibilitychange", this.tsVisibilityChangedListener);
         window.removeEventListener("tsab:locale-changed", this.tsLocaleChangedListener);
         this.ts3DQueue.tsDispose();
@@ -366,6 +372,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     async tsInitAsync() {
         await this.tsLoadUISettings();
         await this.tsRefreshLocale();
+        this.tsWatchWorkflowTabs();
         await this.tsFetchAssets(true);
         void this.tsMaybeBootstrapScan();
     }
@@ -977,10 +984,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             sortKey: this.tsState.tsSortKey,
             sortDirection: this.tsState.tsSortDirection,
             roots: this.tsGetWorkflowRootNodes(),
+            openedPaths: this.tsWorkflowOpenedOnly ? this.tsWorkflowTabs?.tsPaths : null,
         };
         // Every scrolled page of 60 used to filter and sort the WHOLE library
         // again. The result only changes with the library or the query.
-        const tsKey = JSON.stringify(tsOptions);
+        const tsKey = JSON.stringify({
+            ...tsOptions,
+            openedPaths: tsOptions.openedPaths ? [...tsOptions.openedPaths].sort() : null,
+        });
         const tsCached = this.tsWorkflowQueryCache;
         if (tsCached && tsCached.tsLibrary === this.tsWorkflowLibrary && tsCached.tsKey === tsKey) {
             return tsCached.tsResult;
@@ -988,6 +999,55 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsResult = tsBuildWorkflowQueryResult(this.tsWorkflowLibrary, tsOptions);
         this.tsWorkflowQueryCache = { tsLibrary: this.tsWorkflowLibrary, tsKey, tsResult };
         return tsResult;
+    }
+
+    tsWatchWorkflowTabs() {
+        if (this.tsWorkflowTabsTimer) window.clearInterval(this.tsWorkflowTabsTimer);
+        if (!this.isConnected || !this.tsIsWorkflowSection()) return;
+        this.tsSyncWorkflowTabs(false);
+        // The host exposes a computed list but no dedicated close-tab event.
+        // Read only the in-memory store while this section is connected.
+        this.tsWorkflowTabsTimer = window.setInterval(() => {
+            if (!document.hidden) this.tsSyncWorkflowTabs();
+        }, 400);
+    }
+
+    tsSyncWorkflowTabs(tsRefresh = true) {
+        if (!this.tsIsWorkflowSection()) return;
+        const tsPrevious = this.tsWorkflowTabs;
+        const tsCurrent = tsReadOpenWorkflowTabs();
+        const tsMembershipChanged = Boolean(tsCurrent) !== Boolean(tsPrevious)
+            || (tsCurrent && (tsCurrent.tsPaths.size !== tsPrevious?.tsPaths.size
+                || [...tsCurrent.tsPaths].some((tsPath) => !tsPrevious.tsPaths.has(tsPath))));
+        if (!tsMembershipChanged && tsPrevious?.tsActivePath === tsCurrent?.tsActivePath) return;
+        const tsWasFiltered = this.tsWorkflowOpenedOnly;
+        this.tsWorkflowTabs = tsCurrent;
+        if (!tsCurrent) this.tsWorkflowOpenedOnly = false;
+        this.tsRenderWorkflowOpenedToggle();
+        if (tsRefresh && tsWasFiltered && tsMembershipChanged) {
+            void this.tsFetchAssets(true, { tsPreserveView: true });
+        } else if (tsRefresh || this.tsState.tsItems[0]?.type === "workflow") {
+            this.tsScheduleGridRender(true);
+        }
+    }
+
+    tsRenderWorkflowOpenedToggle() {
+        const tsButton = this.tsRefs?.tsWorkflowOpenedToggle;
+        if (!tsButton) return;
+        tsButton.hidden = !this.tsIsWorkflowSection();
+        tsButton.disabled = !this.tsWorkflowTabs;
+        tsButton.textContent = this.tsT("button.workflowOpened", "Opened");
+        tsButton.title = tsButton.disabled
+            ? this.tsT("tooltip.workflowOpenedUnavailable", "This version of ComfyUI does not expose its open workflow tabs.")
+            : this.tsT("tooltip.workflowOpened", "Show only workflows open in ComfyUI tabs.");
+        this.tsSetToggleState(tsButton, this.tsWorkflowOpenedOnly);
+    }
+
+    tsSetWorkflowOpenedOnly(tsEnabled) {
+        if (!this.tsIsWorkflowSection() || !this.tsWorkflowTabs || this.tsWorkflowOpenedOnly === tsEnabled) return;
+        this.tsWorkflowOpenedOnly = tsEnabled;
+        this.tsRenderWorkflowOpenedToggle();
+        void this.tsFetchAssets(true);
     }
 
     tsBuildShell() {
@@ -1041,6 +1101,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         </div>
                         <button class="ts-toggle-button ts-favorites-toggle" type="button" data-active="false"></button>
                         <button class="ts-toggle-button ts-filters-toggle" type="button" data-active="false"></button>
+                        <button class="ts-toggle-button ts-workflow-opened-toggle" type="button" data-active="false" hidden></button>
                         </div>
                         <div class="ts-toolbar-selection" hidden>
                         <button class="ts-selection-count" type="button"></button>
@@ -1153,6 +1214,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsAutoscanLabel: this.shadowRoot.querySelector(".ts-autoscan-label"),
             tsRescan: this.shadowRoot.querySelector(".ts-rescan"),
             tsFavoritesToggle: this.shadowRoot.querySelector(".ts-favorites-toggle"),
+            tsWorkflowOpenedToggle: this.shadowRoot.querySelector(".ts-workflow-opened-toggle"),
             tsFiltersToggle: this.shadowRoot.querySelector(".ts-filters-toggle"),
             tsFilterPanel: this.shadowRoot.querySelector(".ts-filter-panel"),
             tsFilterDateFrom: this.shadowRoot.querySelector(".ts-filter-date-from"),
@@ -1335,6 +1397,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsTypeChips.addEventListener("click", (tsEvent) => this.tsHandleTypeChipClick(tsEvent));
         this.tsRefs.tsFavoritesToggle.addEventListener("click", () => this.tsToggleFavoritesFilter());
         this.tsRefs.tsFiltersToggle.addEventListener("click", () => this.tsToggleFilterPanel());
+        this.tsRefs.tsWorkflowOpenedToggle.addEventListener("click", () => this.tsSetWorkflowOpenedOnly(!this.tsWorkflowOpenedOnly));
         this.tsBindFilterInputs();
         this.tsRefs.tsFilterClear.addEventListener("click", () => this.tsClearFilters());
         this.tsRefs.tsRescan.addEventListener("click", () => this.tsRequestRescan());
@@ -1746,6 +1809,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsApplySearchScopeInset();
         this.tsRenderFavoritesToggle();
         this.tsRenderFilterPanel();
+        this.tsRenderWorkflowOpenedToggle();
         this.tsRefs.tsTypeCluster.style.display = tsWorkflowHiddenDisplay;
         this.tsRefs.tsRootGroup.style.display = tsWorkflowHiddenDisplay;
         this.tsRefs.tsRootSelect.style.display = tsWorkflowHiddenDisplay;
@@ -2120,6 +2184,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsWorkflowLibraryLoaded = false;
         }
         this.tsApplySectionSettings();
+        this.tsWatchWorkflowTabs();
         this.tsQueueSaveUISettings();
         this.tsRenderSectionButtons();
         this.tsRenderToolbarForSection();
@@ -2418,7 +2483,11 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     async tsFetchAssets(tsReset = true, tsOptions = {}) {
         const tsPreserveView = Boolean(tsReset && tsOptions?.tsPreserveView && this.tsState.tsItems.length > 0);
         const tsRefreshIds = tsPreserveView ? tsOptions.tsRefreshIds : null;
-        const tsQueryKey = `${this.tsState.tsSection}:${this.tsBuildRequestPath(null)}`;
+        const tsListingKey = () => JSON.stringify([
+            this.tsState.tsSection, this.tsBuildRequestPath(null),
+            this.tsIsWorkflowSection() && this.tsWorkflowOpenedOnly,
+        ]);
+        const tsQueryKey = tsListingKey();
         if (this.tsState.tsLoading && tsReset && tsQueryKey !== this.tsActiveQueryKey) {
             this.tsFetchController?.abort();
             // A changed query owns the UI immediately, even if the old host
@@ -2455,8 +2524,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsActiveQueryKey = tsQueryKey;
         const tsController = typeof AbortController === "function" ? new AbortController() : null;
         this.tsFetchController = tsController;
-        const tsIsCurrent = () => tsFetchId === this.tsFetchId
-            && tsQueryKey === `${this.tsState.tsSection}:${this.tsBuildRequestPath(null)}`;
+        const tsIsCurrent = () => tsFetchId === this.tsFetchId && tsQueryKey === tsListingKey();
         const tsFetchPromise = (async () => {
             let tsDidMutate = false;
             this.tsState.tsLoading = true;
@@ -3089,9 +3157,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
 
     tsBuildCardMediaMarkup(tsItem, tsPreviewURL) {
         if (!tsPreviewURL) {
-            const tsPlaceholderLabel = this.tsIsWorkflowSection()
-                ? String(tsItem?.filename || this.tsT("type.workflow", "WORKFLOW")).replace(/\.json$/i, "")
-                : String(tsItem?.type || "").toUpperCase();
+            if (this.tsIsWorkflowSection()) {
+                return `<img class="ts-workflow-cover" alt="" loading="lazy" decoding="async" draggable="false">`;
+            }
+            const tsPlaceholderLabel = String(tsItem?.type || "").toUpperCase();
             return `<div class="ts-card-placeholder">${this.tsEscapeHTML(tsPlaceholderLabel)}</div>`;
         }
         if (this.tsIsWorkflowSection() && tsItem?.preview_kind === "video" && tsPreviewURL) {
@@ -3175,11 +3244,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsContext = this.tsBuildFilterContext();
         if (this.tsIsWorkflowSection()) {
             return {
-                tsTitle: this.tsT("empty.workflows", "No workflows match the current filters."),
+                tsTitle: this.tsWorkflowOpenedOnly
+                    ? this.tsT("empty.openedWorkflows", "No open workflows match the current filters.")
+                    : this.tsT("empty.workflows", "No workflows match the current filters."),
                 tsLines: tsContext,
                 tsAction: this.tsState.tsSearch
                     ? { tsAction: "clear-search", tsLabel: this.tsT("empty.clearSearchAction", "Clear search") }
-                    : null,
+                    : this.tsWorkflowOpenedOnly ? { tsAction: "show-all-workflows", tsLabel: this.tsT("button.workflowShowAll", "Show all workflows") } : null,
             };
         }
         const tsSearchText = String(this.tsState.tsSearch || "").trim();
@@ -3326,6 +3397,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsFetchAssets(true);
         } else if (tsAction === "rescan") {
             void this.tsRequestRescan();
+        } else if (tsAction === "show-all-workflows") {
+            this.tsSetWorkflowOpenedOnly(false);
         }
     }
 
@@ -3457,6 +3530,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 tsNode = this.tsCardTemplate.content.firstElementChild;
                 tsNode.tsCardMarkup = tsMarkup;
                 tsFreshNodes.push(tsNode);
+                if (tsWorkflowSection) {
+                    const tsCover = tsNode.querySelector(".ts-workflow-cover");
+                    if (tsCover) {
+                        void tsWorkflowCoverURL(tsItem).then((tsURL) => {
+                            tsCover.src = tsURL;
+                        }).catch((tsError) => tsConsoleWarn("Timesaver Artius Browser failed to draw workflow cover", tsError));
+                    }
+                }
             }
             const tsColumn = tsIndex % tsMetrics.tsColumns;
             const tsRow = Math.floor(tsIndex / tsMetrics.tsColumns);
@@ -3474,6 +3555,22 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             if (tsNode.dataset.selected !== tsSelectedText) {
                 tsNode.dataset.selected = tsSelectedText;
                 tsNode.setAttribute("aria-selected", tsSelectedText);
+            }
+            if (tsWorkflowSection) {
+                // Keep the thumbnail and keyboard focus when another tab becomes active.
+                const tsBadge = tsNode.querySelector('[data-kind="workflow-opened"]');
+                const tsOpened = this.tsWorkflowTabs?.tsPaths.has(tsItem.relative_path);
+                const tsActive = tsOpened && this.tsWorkflowTabs.tsActivePath === tsItem.relative_path;
+                const tsStatus = tsOpened
+                    ? (tsActive ? this.tsT("badge.workflowActive", "Active") : this.tsT("badge.workflowOpened", "Opened"))
+                    : "";
+                tsBadge.hidden = !tsStatus;
+                tsBadge.dataset.current = String(Boolean(tsActive));
+                if (tsBadge.textContent !== tsStatus) {
+                    tsBadge.textContent = tsStatus;
+                    if (tsStatus) tsNode.setAttribute("aria-description", tsStatus);
+                    else tsNode.removeAttribute("aria-description");
+                }
             }
         }
         for (const tsStale of tsExisting.values()) {
@@ -3529,7 +3626,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             <div
                 class="ts-card"
                 role="option"
-                aria-label="${this.tsEscapeAttribute(tsItem.filename || "")}"
+                aria-label="${this.tsEscapeAttribute(tsItem.filename || (tsWorkflowSection ? this.tsT("type.workflow", "Workflow") : ""))}"
                 tabindex="-1"
                 data-card-id="${tsItem.id}"
                 draggable="${tsWorkflowSection ? "false" : "true"}"
@@ -3566,6 +3663,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         ${tsWorkflowFolderBadge ? `
                             <div class="ts-card-badge" data-kind="workflow-folder" title="${this.tsEscapeAttribute(tsWorkflowFolderBadge)}">${this.tsEscapeHTML(tsWorkflowFolderBadge)}</div>
                         ` : ""}
+                        ${tsWorkflowSection ? '<div class="ts-card-badge" data-kind="workflow-opened" hidden></div>' : ""}
                         ${tsBadges.map((tsBadge, tsBadgeIndex) => `
                             <div class="ts-card-badge" data-kind="${tsBadgeIndex === 0 ? "type" : "meta"}">${this.tsEscapeHTML(tsBadge)}</div>
                         `).join("")}
@@ -3892,6 +3990,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         }
         const tsCardId = Number(tsCard.dataset.cardId);
         const tsCardIndex = Number(tsCard.dataset.cardIndex);
+        if (this.tsIsWorkflowSection() && !tsEvent.shiftKey && !tsEvent.ctrlKey && !tsEvent.metaKey) {
+            if (tsEvent.detail <= 1) {
+                tsCard.focus({ preventScroll: true });
+                this.tsSelectSingleIndex(tsCardIndex);
+                void this.tsOpenWorkflowById(tsCardId);
+            }
+            return;
+        }
         if (tsEvent.shiftKey) {
             this.tsSelectRange(tsCardIndex);
         } else if (tsEvent.ctrlKey || tsEvent.metaKey) {
@@ -4351,11 +4457,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         tsEvent.preventDefault();
         tsEvent.stopPropagation();
         const tsAssetId = Number(tsCard.dataset.cardId);
-        if (this.tsIsWorkflowSection()) {
-            void this.tsOpenWorkflowById(tsAssetId);
-            return;
-        }
-        this.tsOpenViewer(tsAssetId);
+        if (!this.tsIsWorkflowSection()) this.tsOpenViewer(tsAssetId);
     }
 
     tsResolveHoveredPreviewCard(tsEvent) {
@@ -4809,6 +4911,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             if (!tsLoaded) {
                 tsConsoleWarn("Timesaver Artius Browser workflow load API is unavailable");
                 tsShowToast("error", this.tsT("toast.workflowLoadFailed", "Failed to load workflow"));
+            } else {
+                this.tsSyncWorkflowTabs();
             }
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser failed to load workflow", tsError);

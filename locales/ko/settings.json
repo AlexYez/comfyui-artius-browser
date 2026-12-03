@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "간소화된 보기 메뉴"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "열린 항목"
   }
 }

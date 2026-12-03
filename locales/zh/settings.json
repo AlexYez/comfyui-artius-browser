@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "紧凑视图菜单"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "已打开"
   }
 }

@@ -22,6 +22,7 @@ export function tsBuildWorkflowQueryResult(tsItems, tsOptions = {}) {
     const tsSearchNeedle = String(tsOptions.search || "").trim().toLowerCase();
     const tsSelectedFolder = tsOptions.mode === "tree" ? String(tsOptions.folder || "") : "";
     const tsFilteredForTree = (tsItems || []).filter((tsItem) => {
+        if (tsOptions.openedPaths && !tsOptions.openedPaths.has(tsItem.relative_path)) return false;
         if (tsSearchNeedle && !String(tsItem?.filename || "").toLowerCase().includes(tsSearchNeedle)) {
             return false;
         }

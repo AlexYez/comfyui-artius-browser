@@ -45,6 +45,7 @@ const tsToolbarControls = [
     ["ThumbnailSize", "Thumbnail size", ".ts-preview-size"],
     ["Favorites", "Favorites", ".ts-favorites-toggle"],
     ["Filters", "Filters", ".ts-filters-toggle"],
+    ["OpenedWorkflows", "Opened workflows filter", ".ts-workflow-opened-toggle"],
     ["ClearSelection", "Selection count and clear button", ".ts-selection-count"],
     ["Compare", "Compare selected files", ".ts-compare-selected"],
     ["Download", "Download selected files", ".ts-download-selected"],

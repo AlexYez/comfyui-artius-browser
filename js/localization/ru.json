@@ -324,5 +324,12 @@
     "button.viewOptions": "Вид",
     "meta.loadFailed": "Не удалось загрузить метаданные.",
     "status.savingFrame": "Сохраняю кадр…",
-    "status.frameSaved": "Сохранено"
+    "status.frameSaved": "Сохранено",
+    "button.workflowOpened": "Открытые",
+    "tooltip.workflowOpened": "Показывать только workflow, открытые во вкладках ComfyUI.",
+    "tooltip.workflowOpenedUnavailable": "В этой версии ComfyUI список открытых вкладок недоступен.",
+    "badge.workflowActive": "Активная вкладка",
+    "empty.openedWorkflows": "Нет открытых workflow, подходящих под текущие фильтры.",
+    "button.workflowShowAll": "Показать все workflow",
+    "badge.workflowOpened": "Открыт"
 }

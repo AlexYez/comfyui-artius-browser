@@ -324,5 +324,12 @@
     "button.viewOptions": "العرض",
     "meta.loadFailed": "تعذّر تحميل البيانات الوصفية.",
     "status.savingFrame": "جارٍ حفظ الإطار…",
-    "status.frameSaved": "تم الحفظ"
+    "status.frameSaved": "تم الحفظ",
+    "button.workflowOpened": "المفتوحة",
+    "tooltip.workflowOpened": "عرض سير العمل المفتوح في علامات تبويب ComfyUI فقط.",
+    "tooltip.workflowOpenedUnavailable": "لا يتيح هذا الإصدار من ComfyUI قائمة علامات التبويب المفتوحة.",
+    "badge.workflowActive": "نشط",
+    "empty.openedWorkflows": "لا يوجد سير عمل مفتوح يطابق عوامل التصفية الحالية.",
+    "button.workflowShowAll": "عرض كل مهام سير العمل",
+    "badge.workflowOpened": "مفتوح"
 }

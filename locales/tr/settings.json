@@ -125,5 +125,8 @@
   },
   "ArtiusBrowser_Toolbar_ViewMenu": {
     "name": "Kompakt Görünüm menüsü"
+  },
+  "ArtiusBrowser_Toolbar_OpenedWorkflows": {
+    "name": "Açık"
   }
 }

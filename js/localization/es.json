@@ -324,5 +324,12 @@
     "button.viewOptions": "Vista",
     "meta.loadFailed": "No se pudieron cargar los metadatos.",
     "status.savingFrame": "Guardando fotograma…",
-    "status.frameSaved": "Guardado"
+    "status.frameSaved": "Guardado",
+    "button.workflowOpened": "Abiertos",
+    "tooltip.workflowOpened": "Mostrar solo los flujos de trabajo abiertos en pestañas de ComfyUI.",
+    "tooltip.workflowOpenedUnavailable": "Esta versión de ComfyUI no proporciona la lista de pestañas abiertas.",
+    "badge.workflowActive": "Activo",
+    "empty.openedWorkflows": "Ningún flujo de trabajo abierto coincide con los filtros actuales.",
+    "button.workflowShowAll": "Mostrar todos los flujos de trabajo",
+    "badge.workflowOpened": "Abierto"
 }
