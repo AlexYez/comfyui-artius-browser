@@ -34,6 +34,7 @@
     "sort.created_at": "Data",
     "sort.filename": "Nome do arquivo",
     "sort.filename.workflow": "Nomes",
+    "sort.folder_path.workflow": "Categoria",
     "sort.size_bytes": "Tamanho",
     "tooltip.sortDirection": "Direção de ordenação: clique para reverter.",
     "button.flat": "Lista",

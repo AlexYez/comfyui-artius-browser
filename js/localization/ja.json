@@ -34,6 +34,7 @@
     "sort.created_at": "日付",
     "sort.filename": "ファイル名",
     "sort.filename.workflow": "名前",
+    "sort.folder_path.workflow": "カテゴリ",
     "sort.size_bytes": "サイズ",
     "tooltip.sortDirection": "昇順と降順を切り替えます。",
     "button.flat": "リスト",

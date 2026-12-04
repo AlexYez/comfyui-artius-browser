@@ -149,7 +149,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsAssetSortKey: tsPanelSettings.defaultSort.key,
             tsAssetSortDirection: tsPanelSettings.defaultSort.direction,
             tsAssetPreviewSize: tsPreviewSizeRange.default,
-            tsWorkflowSortKey: tsPanelSettings.defaultSort.key === "size_bytes" ? "created_at" : tsPanelSettings.defaultSort.key,
+            tsWorkflowSortKey: tsNormalizeWorkflowSortKey(tsPanelSettings.defaultSort.key, "created_at"),
             tsWorkflowSortDirection: tsPanelSettings.defaultSort.direction,
             tsWorkflowPreviewSize: tsPreviewSizeRange.default,
             tsSelection: new Set(),
@@ -1859,6 +1859,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             ? [
                 ["created_at", this.tsT("sort.created_at", "Date")],
                 ["filename", tsFilenameLabel],
+                ["folder_path", this.tsT("sort.folder_path.workflow", "Category")],
             ]
             : [
                 ["created_at", this.tsT("sort.created_at", "Date")],
@@ -2825,6 +2826,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsOrders = {
             created_at: [this.tsT("sort.oldest", "Oldest first"), this.tsT("sort.newest", "Newest first")],
             filename: [this.tsT("sort.nameAsc", "A–Z"), this.tsT("sort.nameDesc", "Z–A")],
+            folder_path: [this.tsT("sort.nameAsc", "A–Z"), this.tsT("sort.nameDesc", "Z–A")],
             size_bytes: [this.tsT("sort.smallest", "Smallest first"), this.tsT("sort.largest", "Largest first")],
         };
         const tsOrder = tsOrders[this.tsState.tsSortKey] || tsOrders.created_at;

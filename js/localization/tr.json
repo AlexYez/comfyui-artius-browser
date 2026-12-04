@@ -34,6 +34,7 @@
     "sort.created_at": "Tarih",
     "sort.filename": "Dosya adı",
     "sort.filename.workflow": "Adlar İsimler",
+    "sort.folder_path.workflow": "Kategori",
     "sort.size_bytes": "Boyut",
     "tooltip.sortDirection": "Sıralama yönü: tersine çevirmek için tıklayın.",
     "button.flat": "Liste",

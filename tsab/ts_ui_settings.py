@@ -8,7 +8,7 @@ from .ts_settings import TS_DEFAULT_PREVIEW_SIZE, TS_PREVIEW_SIZE_MAX, TS_PREVIE
 TS_BROWSER_SECTIONS = {"assets", "workflows"}
 TS_VIEW_MODES = {"flat", "tree"}
 TS_ASSET_SORT_KEYS = {"created_at", "filename", "size_bytes"}
-TS_WORKFLOW_SORT_KEYS = {"created_at", "filename"}
+TS_WORKFLOW_SORT_KEYS = {"created_at", "filename", "folder_path"}
 TS_SORT_DIRECTIONS = {"asc", "desc"}
 TS_ASSET_TYPES = {"image", "video", "audio", "3d"}
 TS_SEARCH_SCOPES = {"filename", "all"}

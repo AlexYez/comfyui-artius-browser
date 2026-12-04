@@ -4,6 +4,12 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.17] - 2026-12-04
+
+### Added
+
+- Workflows can be sorted by category, grouping folders with their subfolders and keeping root-level workflows last. The selected order is saved with the Workflows settings.
+
 ## [1.20.16] - 2026-12-03
 
 ### Fixed

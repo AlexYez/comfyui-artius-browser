@@ -34,6 +34,7 @@
     "sort.created_at": "تاریخ",
     "sort.filename": "نام فایل",
     "sort.filename.workflow": "نام‌ها را بخوانید",
+    "sort.folder_path.workflow": "دسته‌بندی",
     "sort.size_bytes": "اندازه",
     "tooltip.sortDirection": "جهت مرتب‌سازی: برای معکوس کردن کلیک کنید.",
     "button.flat": "فهرست",

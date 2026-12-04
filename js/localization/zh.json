@@ -34,6 +34,7 @@
     "sort.created_at": "日期",
     "sort.filename": "文件名",
     "sort.filename.workflow": "名称",
+    "sort.folder_path.workflow": "类别",
     "sort.size_bytes": "大小",
     "tooltip.sortDirection": "切换升序与降序排序。",
     "button.flat": "列表",
