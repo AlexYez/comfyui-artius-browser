@@ -40,7 +40,7 @@ export function tsNormalizeAssetSortKey(tsValue, tsFallback) {
 
 export function tsNormalizeWorkflowSortKey(tsValue, tsFallback) {
     const tsSafeFallback = tsFallback === "size_bytes" ? "created_at" : tsFallback;
-    return tsValue === "created_at" || tsValue === "filename" ? tsValue : tsSafeFallback;
+    return tsValue === "created_at" || tsValue === "filename" || tsValue === "folder_path" ? tsValue : tsSafeFallback;
 }
 
 export function tsNormalizeAssetTypeSet(tsValues, tsTypeOrder) {
@@ -68,7 +68,7 @@ const tsSectionSettingFields = [
         tsActive: "tsSortKey",
         tsAsset: "tsAssetSortKey",
         tsWorkflow: "tsWorkflowSortKey",
-        tsCoerceWorkflow: (tsValue) => (tsValue === "size_bytes" ? "created_at" : tsValue),
+        tsCoerceWorkflow: (tsValue) => tsNormalizeWorkflowSortKey(tsValue, "created_at"),
     },
     { tsActive: "tsSortDirection", tsAsset: "tsAssetSortDirection", tsWorkflow: "tsWorkflowSortDirection" },
     { tsActive: "tsPreviewSize", tsAsset: "tsAssetPreviewSize", tsWorkflow: "tsWorkflowPreviewSize" },

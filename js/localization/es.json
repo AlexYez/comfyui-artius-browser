@@ -34,6 +34,7 @@
     "sort.created_at": "Fecha",
     "sort.filename": "Nombre de archivo",
     "sort.filename.workflow": "Nombres",
+    "sort.folder_path.workflow": "Categoría",
     "sort.size_bytes": "Tamaño",
     "tooltip.sortDirection": "Dirección de ordenación: haga clic para invertir.",
     "button.flat": "Lista",

@@ -34,6 +34,7 @@
     "sort.created_at": "תאריך",
     "sort.filename": "שם קובץ",
     "sort.filename.workflow": "שמות",
+    "sort.folder_path.workflow": "קטגוריה",
     "sort.size_bytes": "גודל",
     "tooltip.sortDirection": "כיוון המיון: לחץ כדי להיפך.",
     "button.flat": "רשימה",

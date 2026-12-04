@@ -34,6 +34,7 @@
     "sort.created_at": "Дата",
     "sort.filename": "Имя файла",
     "sort.filename.workflow": "Имена",
+    "sort.folder_path.workflow": "Категория",
     "sort.size_bytes": "Размер",
     "tooltip.sortDirection": "Направление сортировки: нажмите, чтобы развернуть.",
     "button.flat": "Список",

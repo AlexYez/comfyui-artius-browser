@@ -34,6 +34,7 @@
     "sort.created_at": "التاريخ",
     "sort.filename": "اسم الملف",
     "sort.filename.workflow": "الأسماء أسماء الأسماء",
+    "sort.folder_path.workflow": "الفئة",
     "sort.size_bytes": "الحجم",
     "tooltip.sortDirection": "اتجاه الترتيب: انقر لعكس الترتيب.",
     "button.flat": "قائمة",

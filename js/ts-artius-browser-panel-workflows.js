@@ -1,3 +1,36 @@
+const tsWorkflowCollator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+
+function tsCompareWorkflowNames(tsLeft, tsRight) {
+    return tsWorkflowCollator.compare(tsLeft?.filename || "", tsRight?.filename || "");
+}
+
+function tsSortWorkflowsByFolder(tsItems, tsDirection) {
+    const tsGroups = new Map();
+    for (const tsItem of tsItems) {
+        const tsPath = tsItem.folder_path || "";
+        if (!tsGroups.has(tsPath)) {
+            tsGroups.set(tsPath, { tsParts: tsPath ? tsPath.split("/") : [], tsItems: [] });
+        }
+        tsGroups.get(tsPath).tsItems.push(tsItem);
+    }
+    return [...tsGroups.values()].sort((tsLeft, tsRight) => {
+        const tsA = tsLeft.tsParts;
+        const tsB = tsRight.tsParts;
+        // Workflows in the library root have no category and go last.
+        if (!tsA.length || !tsB.length) return tsB.length - tsA.length;
+        for (let tsIndex = 0; tsIndex < Math.min(tsA.length, tsB.length); tsIndex += 1) {
+            const tsLeftFolder = tsA[tsIndex];
+            const tsRightFolder = tsB[tsIndex];
+            if (tsLeftFolder === tsRightFolder) continue;
+            // Keep distinct paths together even if the natural collation ties (e.g. 2 and 02).
+            const tsOrder = tsWorkflowCollator.compare(tsLeftFolder, tsRightFolder) || (tsLeftFolder < tsRightFolder ? -1 : 1);
+            return tsDirection * tsOrder;
+        }
+        // Put the parent category before its subfolders in either direction.
+        return tsA.length - tsB.length;
+    }).flatMap((tsGroup) => tsGroup.tsItems.sort(tsCompareWorkflowNames));
+}
+
 export function tsBuildWorkflowRootNodes(tsLabel = "Workflows") {
     return [{
         root_id: "workflows",
@@ -36,17 +69,17 @@ export function tsBuildWorkflowQueryResult(tsItems, tsOptions = {}) {
         return tsItemFolder === tsSelectedFolder || tsItemFolder.startsWith(`${tsSelectedFolder}/`);
     });
     const tsSortDirectionFactor = tsOptions.sortDirection === "asc" ? 1 : -1;
-    const tsSortedItems = [...tsVisibleItems].sort((tsLeft, tsRight) => {
-        if (tsOptions.sortKey === "filename") {
-            // numeric: "shot 2" before "shot 10", the way a file manager
-            // lists them; plain code-point order put 10 first.
-            return tsSortDirectionFactor * String(tsLeft?.filename || "").localeCompare(String(tsRight?.filename || ""), undefined, { sensitivity: "base", numeric: true });
-        }
-        if (tsOptions.sortKey === "size_bytes") {
-            return tsSortDirectionFactor * (Number(tsLeft?.size_bytes || 0) - Number(tsRight?.size_bytes || 0));
-        }
-        return tsSortDirectionFactor * (Number(tsLeft?.modified_at || tsLeft?.created_at || 0) - Number(tsRight?.modified_at || tsRight?.created_at || 0));
-    });
+    const tsSortedItems = tsOptions.sortKey === "folder_path"
+        ? tsSortWorkflowsByFolder(tsVisibleItems, tsSortDirectionFactor)
+        : tsVisibleItems.sort((tsLeft, tsRight) => {
+            if (tsOptions.sortKey === "filename") {
+                return tsSortDirectionFactor * tsCompareWorkflowNames(tsLeft, tsRight);
+            }
+            if (tsOptions.sortKey === "size_bytes") {
+                return tsSortDirectionFactor * (Number(tsLeft?.size_bytes || 0) - Number(tsRight?.size_bytes || 0));
+            }
+            return tsSortDirectionFactor * (Number(tsLeft?.modified_at || tsLeft?.created_at || 0) - Number(tsRight?.modified_at || tsRight?.created_at || 0));
+        });
     return {
         items: tsSortedItems,
         folders: tsBuildWorkflowFolders(tsFilteredForTree),

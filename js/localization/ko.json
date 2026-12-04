@@ -34,6 +34,7 @@
     "sort.created_at": "날짜",
     "sort.filename": "파일명",
     "sort.filename.workflow": "이름 이름은 이름을 뜻한다",
+    "sort.folder_path.workflow": "카테고리",
     "sort.size_bytes": "크기",
     "tooltip.sortDirection": "정렬 방향: 반전하려면 클릭합니다.",
     "button.flat": "목록",
