@@ -2,7 +2,7 @@
 
 [Руководства / Guides](README.md) · [Project entry](../README.md)
 
-> Release and local-feature status: [shared guide status](README.md#released-and-local-changes).
+> [現在の機能](README.md#current-features) · [Changelog](../CHANGELOG.md)
 
 > **Artius Browser** は ComfyUI のサイドバーに常駐し、画像・動画・音声・
 > 3D モデル・workflow ファイルといったアセットの検索、プレビュー、
@@ -23,11 +23,9 @@
 | 🚀 **ドラッグ&ドロップ** | ネイティブ `LoadImage` / `LoadVideo` / `LoadAudio` / `Load3D` ノードに直接 |
 | 🗑️ **安全な削除** | `send2trash` 経由でシステムのゴミ箱へ — 完全削除はしません |
 | 🔄 **自動スキャン / キャッシュ再構築** | オンデマンドの更新、またはゼロからの再構築 |
-| 🏷️ **バージョンラベル + 更新通知** | タイトル横に現在のバージョン;1 日 1 回 GitHub をチェックし、新しいリリースがあれば `New version available` チップを表示 |
+| 🏷️ **バージョンラベル + 更新通知** | インストール済みのバージョンを表示します。更新通知から GitHub リポジトリを開けます。 |
 | 🧲 **複数選択のドラッグ** | 選択全体をキャンバスにドラッグ — アセットごとにネイティブノードを 1 つ、自動でグリッド配置 |
 | 📦 **選択項目をダウンロード** | 画像・動画・音声・3D を自由に選んで `Download Selected` を押す — 複数なら 1 つの ZIP、1 つならそのままダウンロード |
-| 📝 **プロンプトを書き出し**  [local draft](README.md#local-draft-features) | 画像を選んで `Export Prompts` を押す — 1 枚ならプロンプト入りの `<名前>.txt`、複数なら画像ごとに同名の `.txt` を入れた 1 つの ZIP |
-| 📋 **パスをコピー**  [local draft](README.md#local-draft-features) | ライトボックスの `Copy Path`、またはファイルを選んで `Copy Paths` — ComfyUI を動かすマシン上のフルパスを 1 行に 1 つ |
 | 🔔 **操作フィードバック** | コピー / 削除 / 読み込み / 再スキャンの成功・失敗をトースト表示 — 無言の失敗をなくします |
 | 🌍 **言語と外観** | ComfyUI の設定に即時に追従。14 言語とカスタムパレットに対応 |
 | ♿ **アクセシブルなグリッド** | 選択状態を持つスクリーンリーダー向け listbox セマンティクスとキーボードフォーカスリング |
@@ -99,9 +97,11 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 
 | ボタン | 動作 |
 |:---:|---|
-| 開く矢印 · ダブルクリック | ComfyUI に読み込む |
+| 開く矢印 | ComfyUI に読み込む |
 | ダウンロード矢印 | workflow JSON をダウンロード |
 | ゴミ箱 | workflow + 一致するプレビューサイドカーをゴミ箱へ |
+
+カードを一度クリックするとワークフローが開き、開いている場合はその ComfyUI タブに切り替わります。開いているワークフローで絞り込むことができ、カテゴリ順ではフォルダとサブフォルダが使われます。専用のプレビューがない場合はカバー画像が生成されます。
 
 ### 🎯 ComfyUI ネイティブ統合
 
@@ -115,7 +115,7 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 | 3D | `Load 3D & Animation` / `Load3D` |
 | Workflow | ネイティブフロントエンド workflow loader |
 
-3D ファイルは ComfyUI の input ストレージに自動的にステージングされ、ネイティブ 3D ノードからは UI で選択したファイルと全く同じように見えます。`Workflows` タブは `workflows` ([userdata](README.md#released-and-local-changes)) を直接読み込み — 別キャッシュも並列インデックスもありません。
+3D ファイルは ComfyUI の input ストレージに自動的にステージングされ、ネイティブ 3D ノードからは UI で選択したファイルと全く同じように見えます。`Workflows` タブは `workflows` ([userdata](README.md#current-features)) を直接読み込み。
 
 他にインストールされたパックがより良いローダーを提供している場合はそちらが優先されます。キャンバスにドロップした動画は **TS Video Loader** ノード(`comfyui-timesaver`)になり、ファイルを `input/` にコピーせず元の場所から読み込みます。そのパックがなければ、上記のネイティブノードがそのまま作成されます。
 

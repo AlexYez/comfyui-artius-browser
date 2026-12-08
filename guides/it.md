@@ -2,7 +2,7 @@
 
 [Руководства / Guides](README.md) · [Project entry](../README.md)
 
-> Release and local-feature status: [shared guide status](README.md#released-and-local-changes).
+> [Funzioni attuali](README.md#current-features) · [Changelog](../CHANGELOG.md)
 
 > **Artius Browser** vive nella barra laterale di ComfyUI e rende indolore
 > trovare, anteprimare, trascinare e caricare i tuoi asset — immagini, video,
@@ -23,11 +23,9 @@
 | 🚀 **Drag-and-drop** | Direttamente nei nodi nativi `LoadImage` / `LoadVideo` / `LoadAudio` / `Load3D` |
 | 🗑️ **Eliminazione sicura** | Inviato al cestino di sistema tramite `send2trash` — mai eliminato definitivamente |
 | 🔄 **Autoscan / Ricostruzione cache** | Aggiornamento on-demand, o ricostruzione da zero |
-| 🏷️ **Etichetta versione + chip aggiornamento** | Versione corrente accanto al titolo; controlla GitHub una volta al giorno e mostra `New version available` quando esce una nuova release |
+| 🏷️ **Etichetta versione + chip aggiornamento** | Mostra la versione installata e apre il repository GitHub quando è disponibile un aggiornamento. |
 | 🧲 **Trascinamento multi-selezione** | Trascina l'intera selezione sul canvas — un nodo nativo per asset, disposti automaticamente a griglia |
 | 📦 **Scarica selezionati** | Seleziona qualsiasi mix di immagini, video, audio e 3D e premi `Download Selected` — più file arrivano in un unico ZIP, un file singolo così com'è |
-| 📝 **Esporta prompt**  [local draft](README.md#local-draft-features) | Seleziona le immagini e premi `Export Prompts` — un'immagine dà `<nome>.txt` con il suo prompt, più immagini un unico ZIP con un `.txt` omonimo per ciascuna |
-| 📋 **Copia percorsi**  [local draft](README.md#local-draft-features) | `Copy Path` nella lightbox, oppure seleziona i file e premi `Copy Paths` — percorsi completi sul computer con ComfyUI, uno per riga |
 | 🔔 **Feedback delle azioni** | Notifiche quando copia / elimina / carica / riscansione riesce o fallisce — niente più errori silenziosi |
 | 🌍 **Lingua e aspetto** | Seguono in tempo reale le impostazioni di ComfyUI. Include tutte le 14 lingue e supporta le tavolozze personalizzate |
 | ♿ **Griglia accessibile** | Semantica listbox per screen reader con stato di selezione, più anello di focus da tastiera |
@@ -99,9 +97,11 @@ Poi **riavvia ComfyUI** e fai un **hard refresh** del browser con `Ctrl+F5`.
 
 | Pulsante | Azione |
 |:---:|---|
-| Freccia di apertura · doppio clic | Carica workflow in ComfyUI |
+| Freccia di apertura | Carica workflow in ComfyUI |
 | Freccia di download | Scarica JSON del workflow |
 | Cestino | Sposta workflow + anteprime sidecar corrispondenti nel cestino |
+
+Un clic apre il workflow o attiva la sua scheda in ComfyUI. Il filtro dei workflow aperti mostra le schede esistenti. L’ordinamento per categoria segue cartelle e sottocartelle. In assenza di un’anteprima personalizzata, il browser genera una copertina.
 
 ### 🎯 Integrazione nativa con ComfyUI
 
@@ -115,7 +115,7 @@ Questo pack non reinventa i loader — instrada il drag-and-drop ai nodi nativi:
 | 3D | `Load 3D & Animation` / `Load3D` |
 | Workflow | Loader nativo del frontend |
 
-I file 3D vengono automaticamente messi in staging nello storage di input di ComfyUI, così i nodi 3D nativi li vedono esattamente come file selezionati dall'UI del nodo. Il tab `Workflows` legge direttamente `workflows` ([userdata](README.md#released-and-local-changes)) — nessuna cache separata, nessun indice parallelo.
+I file 3D vengono automaticamente messi in staging nello storage di input di ComfyUI, così i nodi 3D nativi li vedono esattamente come file selezionati dall'UI del nodo. Il tab `Workflows` legge direttamente `workflows` ([userdata](README.md#current-features)).
 
 Se un altro pack installato pubblica un loader migliore, vince quello: un video trascinato sul canvas diventa un nodo **TS Video Loader** (da `comfyui-timesaver`) che legge il file dove si trova già, invece di copiarlo in `input/`. Senza quel pack viene creato il nodo nativo esattamente come sopra.
 

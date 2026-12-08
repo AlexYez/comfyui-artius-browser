@@ -2,7 +2,7 @@
 
 [Руководства / Guides](README.md) · [Project entry](../README.md)
 
-> Release and local-feature status: [shared guide status](README.md#released-and-local-changes).
+> [현재 기능](README.md#current-features) · [Changelog](../CHANGELOG.md)
 
 > **Artius Browser**는 ComfyUI 사이드바에 자리잡아 이미지, 비디오, 오디오,
 > 3D 모델, workflow 파일 같은 에셋을 빠르게 찾고, 미리보고, 드래그하고,
@@ -23,11 +23,9 @@
 | 🚀 **드래그 앤 드롭** | 네이티브 `LoadImage` / `LoadVideo` / `LoadAudio` / `Load3D` 노드로 직접 |
 | 🗑️ **안전한 삭제** | `send2trash`를 통해 시스템 휴지통으로 — 영구 삭제 안 함 |
 | 🔄 **자동 스캔 / 캐시 재구성** | 필요시 새로고침, 또는 처음부터 재구성 |
-| 🏷️ **버전 라벨 + 업데이트 칩** | 제목 옆에 현재 버전; GitHub 을 하루 1 회 확인하고 새 릴리스가 있으면 `New version available` 칩 표시 |
+| 🏷️ **버전 라벨 + 업데이트 칩** | 설치 버전을 표시하며 업데이트 알림에서 GitHub 저장소를 열 수 있습니다. |
 | 🧲 **다중 선택 드래그** | 선택 전체를 캔버스로 드래그 — 에셋마다 네이티브 노드 1 개, 자동 격자 배치 |
 | 📦 **선택 항목 다운로드** | 이미지·비디오·오디오·3D를 자유롭게 선택하고 `Download Selected` 클릭 — 여러 파일은 ZIP 하나로, 파일 하나는 그대로 다운로드 |
-| 📝 **프롬프트 내보내기**  [local draft](README.md#local-draft-features) | 이미지를 선택하고 `Export Prompts` 클릭 — 이미지 하나는 프롬프트가 담긴 `<이름>.txt`, 여러 개는 이미지마다 같은 이름의 `.txt`가 든 ZIP 하나 |
-| 📋 **경로 복사**  [local draft](README.md#local-draft-features) | 라이트박스의 `Copy Path`, 또는 파일을 선택하고 `Copy Paths` — ComfyUI가 실행되는 컴퓨터의 전체 경로를 한 줄에 하나씩 |
 | 🔔 **동작 피드백** | 복사 / 삭제 / 불러오기 / 재스캔의 성공·실패를 토스트로 알림 — 조용한 실패 없음 |
 | 🌍 **언어와 테마** | ComfyUI 설정을 실시간으로 따르며, 14개 언어와 사용자 지정 팔레트를 지원 |
 | ♿ **접근성 그리드** | 선택 상태를 포함한 스크린 리더용 listbox 시맨틱과 키보드 포커스 링 |
@@ -99,9 +97,11 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 
 | 버튼 | 동작 |
 |:---:|---|
-| 열기 화살표 · 더블 클릭 | ComfyUI 로 불러오기 |
+| 열기 화살표 | ComfyUI 로 불러오기 |
 | 다운로드 화살표 | workflow JSON 다운로드 |
 | 휴지통 | workflow + 일치하는 미리보기 sidecar 를 휴지통으로 |
+
+카드를 한 번 클릭하면 워크플로가 열리며, 이미 열려 있으면 해당 ComfyUI 탭으로 전환합니다. 열린 워크플로만 표시할 수 있으며, 카테고리 정렬은 폴더와 하위 폴더를 기준으로 합니다. 전용 미리 보기가 없으면 표지를 생성합니다.
 
 ### 🎯 ComfyUI 네이티브 통합
 
@@ -115,7 +115,7 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 | 3D | `Load 3D & Animation` / `Load3D` |
 | Workflow | 네이티브 프론트엔드 workflow loader |
 
-3D 파일은 ComfyUI 의 input 저장소에 자동으로 스테이징되어, 네이티브 3D 노드에서는 노드 UI 에서 선택한 파일과 정확히 같은 방식으로 보입니다. `Workflows` 탭은 `workflows` ([userdata](README.md#released-and-local-changes)) 를 직접 읽습니다 — 별도 캐시도 병렬 인덱스도 없습니다.
+3D 파일은 ComfyUI 의 input 저장소에 자동으로 스테이징되어, 네이티브 3D 노드에서는 노드 UI 에서 선택한 파일과 정확히 같은 방식으로 보입니다. `Workflows` 탭은 `workflows` ([userdata](README.md#current-features)) 를 직접 읽습니다.
 
 설치된 다른 팩이 더 나은 로더를 제공하면 그쪽이 우선합니다. 캔버스에 드롭한 비디오는 **TS Video Loader** 노드(`comfyui-timesaver`)가 되어 파일을 `input/` 으로 복사하지 않고 원래 위치에서 읽습니다. 해당 팩이 없으면 위의 네이티브 노드가 그대로 생성됩니다.
 

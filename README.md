@@ -19,14 +19,14 @@ There is no separate frontend build: ComfyUI serves the JavaScript modules direc
 
 ## What it does
 
-- **Assets and Workflows** have independent search, view and preview settings.
+- **Assets and Workflows** have independent search, sorting, view and preview settings. Sort workflows by folder category, filter to open workflows, and click a card to open or activate its ComfyUI tab.
 - **Images:** prompt/workflow inspection, zoom, wipe comparison and a comparison grid.
 - **Videos:** shared playback and frame stepping; two-video comparison switches between side-by-side and wipe.
 - **Autoscan:** completed generations index their named output files while the queue continues. Full-directory fallback scans wait for an idle queue.
 - **Library actions:** favorites, native drag-and-drop, downloads and deletion to the system trash.
-- **Appearance and language:** follow ComfyUI live. Artius uses the host palette and includes all 14 languages offered by ComfyUI, including Traditional Chinese, Brazilian Portuguese, Arabic, Persian and Hebrew.
+- **Appearance and language:** follow ComfyUI by default. Artius settings let you override the theme and language, choose an accent color and customize the toolbar. All 14 interface languages are included.
 
-Search starts in **Filename** mode. Switch to **Name and text** to include prompts and model names. The [guides](guides/README.md) cover formats, shortcuts, filters and troubleshooting. Local-only drafts are labelled there; the published behavior is recorded in the [changelog](CHANGELOG.md).
+Search starts in **Filename** mode. Switch to **Name and text** to include prompts and model names. The [guides](guides/README.md) cover formats, shortcuts, filters and troubleshooting. See the [changelog](CHANGELOG.md) for release history.
 
 ## Repository map and development
 

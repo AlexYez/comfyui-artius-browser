@@ -2,7 +2,7 @@
 
 [Руководства / Guides](README.md) · [Project entry](../README.md)
 
-> Release and local-feature status: [shared guide status](README.md#released-and-local-changes).
+> [Fonctions actuelles](README.md#current-features) · [Changelog](../CHANGELOG.md)
 
 > **Artius Browser** vit dans la barre latérale de ComfyUI et rend agréable
 > la recherche, la prévisualisation, le glisser-déposer et le chargement de
@@ -24,11 +24,9 @@
 | 🚀 **Glisser-déposer** | Directement vers les nœuds natifs `LoadImage` / `LoadVideo` / `LoadAudio` / `Load3D` |
 | 🗑️ **Suppression sûre** | Envoyé à la corbeille système via `send2trash` — jamais de suppression définitive |
 | 🔄 **Autoscan / Reconstruction du cache** | Rafraîchissement à la demande, ou reconstruction depuis zéro |
-| 🏷️ **Étiquette de version + chip de mise à jour** | Version actuelle à côté du titre ; vérifie GitHub une fois par jour et affiche `New version available` quand une nouvelle release sort |
+| 🏷️ **Étiquette de version + chip de mise à jour** | Affiche la version installée et renvoie au dépôt GitHub lorsqu’une mise à jour est disponible. |
 | 🧲 **Glisser une sélection multiple** | Glissez toute la sélection sur le canvas — un nœud natif par asset, disposés automatiquement en grille |
 | 📦 **Télécharger la sélection** | Sélectionnez n'importe quel mélange d'images, vidéos, audio et 3D, puis `Download Selected` — plusieurs fichiers arrivent dans un seul ZIP, un fichier seul tel quel |
-| 📝 **Exporter les prompts**  [local draft](README.md#local-draft-features) | Sélectionnez des images puis `Export Prompts` — une image donne `<nom>.txt` avec son prompt, plusieurs donnent un seul ZIP avec un `.txt` du même nom par image |
-| 📋 **Copier les chemins**  [local draft](README.md#local-draft-features) | `Copy Path` dans la visionneuse, ou sélectionnez des fichiers puis `Copy Paths` — chemins complets sur la machine qui exécute ComfyUI, un par ligne |
 | 🔔 **Retour d'action** | Notifications quand copier / supprimer / charger / rescanner réussit ou échoue — fini les échecs silencieux |
 | 🌍 **Langue et apparence** | Suivent les réglages de ComfyUI en direct. Les 14 langues et les palettes personnalisées sont prises en charge |
 | ♿ **Grille accessible** | Sémantique listbox pour lecteurs d'écran avec état de sélection, plus un anneau de focus clavier |
@@ -100,9 +98,11 @@ Puis **redémarrez ComfyUI** et faites un **rafraîchissement forcé** du naviga
 
 | Bouton | Action |
 |:---:|---|
-| Flèche d’ouverture · double-clic | Charger le workflow dans ComfyUI |
+| Flèche d’ouverture | Charger le workflow dans ComfyUI |
 | Flèche de téléchargement | Télécharger le JSON du workflow |
 | Corbeille | Envoyer à la corbeille le workflow + sidecars d'aperçu correspondants |
+
+Un clic ouvre le workflow ou active son onglet dans ComfyUI. Le filtre des workflows ouverts affiche les onglets existants. Le tri par catégorie suit les dossiers et sous-dossiers. Le navigateur génère une couverture en l’absence d’aperçu personnalisé.
 
 ### 🎯 Intégration native avec ComfyUI
 
@@ -116,7 +116,7 @@ Ce pack ne réinvente pas les loaders — il route le glisser-déposer vers les 
 | 3D | `Load 3D & Animation` / `Load3D` |
 | Workflow | Loader natif du frontend |
 
-Les fichiers 3D sont automatiquement préparés dans le stockage d'input de ComfyUI, de sorte que les nœuds 3D natifs les voient exactement comme des fichiers sélectionnés depuis l'UI du nœud. L'onglet `Workflows` lit `workflows` ([userdata](README.md#released-and-local-changes)) directement — pas de cache séparé, pas d'index parallèle.
+Les fichiers 3D sont automatiquement préparés dans le stockage d'input de ComfyUI, de sorte que les nœuds 3D natifs les voient exactement comme des fichiers sélectionnés depuis l'UI du nœud. L'onglet `Workflows` lit `workflows` ([userdata](README.md#current-features)) directement.
 
 Si un autre pack installé publie un meilleur loader, c'est lui qui gagne : une vidéo déposée sur le canvas devient un nœud **TS Video Loader** (de `comfyui-timesaver`) qui lit le fichier là où il se trouve déjà, au lieu d'en copier un dans `input/`. Sans ce pack, le nœud natif est créé exactement comme ci-dessus.
 

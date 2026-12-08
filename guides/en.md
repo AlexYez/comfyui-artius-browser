@@ -2,7 +2,7 @@
 
 [Руководства / Guides](README.md) · [Project entry](../README.md)
 
-> Release and local-feature status: [shared guide status](README.md#released-and-local-changes).
+> [Release history](../CHANGELOG.md) · [Shared guide notes](README.md#current-features)
 
 For a persistent failure, collect the [server and browser diagnostics](README.md#diagnostics).
 
@@ -23,18 +23,16 @@ For a persistent failure, collect the [server and browser diagnostics](README.md
 | 🪟 **Two tabs** | `Assets` and `Workflows` with **independent** state (search, sort, view, preview size, tree-panel width) |
 | 🔍 **Filename-first search** | Fast and predictable by default; one toggle inside the search field extends it to prompts and model names |
 | ⭐ **Favorites** | Star the keepers, filter the grid down to them — survives a full `Rebuild Cache` |
-| 🧬 **Model info** | Checkpoints, LoRAs and VAEs read from the PNG prompt, shown in the lightbox and searchable |
+| 🧬 **Model info** | Checkpoints, LoRAs and VAEs from generation metadata can be inspected in the lightbox and searched by name |
 | 🔎 **Click to 100%** | One click in the lightbox jumps to true pixel scale, with a navigator minimap for panning |
 | 🚀 **Drag-and-drop** | Direct into native `LoadImage` / `LoadVideo` / `LoadAudio` / `Load3D` nodes |
 | 🗑️ **Safe delete** | Sends to system trash via `send2trash` — never hard-delete |
 | 🔄 **Autoscan / Rebuild Cache** | Refresh on demand, or rebuild from scratch |
-| 🏷️ **Version label + update badge** | Installed version next to the title. The badge opens the project's GitHub repository when a newer version is available |
+| 🏷️ **Version label + update badge** | Shows the installed version and links to the project on GitHub when an update is available. |
 | 🧲 **Multi-select drag** | Drag a whole selection onto the canvas — one native node per asset, auto-arranged in a grid |
 | 📦 **Download selected** | Select any mix of images, videos, audio and 3D, press `Download Selected` — several files arrive as one ZIP, a single file as itself |
-| 📝 **Export prompts**  [local draft](README.md#local-draft-features) | Select images and press `Export Prompts` — one image gives `<name>.txt` with its prompt, several give one ZIP with a `.txt` per image, named after it |
-| 📋 **Copy paths**  [local draft](README.md#local-draft-features) | `Copy Path` in the lightbox, or select files and press `Copy Paths` — full paths on the ComfyUI machine, one per line |
 | 🔔 **Action feedback** | Toast notifications when a copy / delete / load / rescan succeeds or fails — no more silent failures |
-| 🌍 **Language and appearance** | Follow ComfyUI live, with all 14 interface languages and support for custom palettes |
+| 🌍 **Language and appearance** | Follow ComfyUI by default. In ComfyUI settings, open **Artius Browser** to set a language or theme override, pick an accent color, and choose which toolbar controls are visible |
 | ♿ **Accessible grid** | Screen-reader listbox semantics with selection state, plus a keyboard focus ring |
 
 ### 📁 Supported formats
@@ -104,9 +102,11 @@ Then **restart ComfyUI** and **hard refresh** the browser with `Ctrl+F5`.
 
 | Button | Action |
 |:---:|---|
-| Open arrow · double-click | Load workflow into ComfyUI |
+| Open arrow | Load workflow into ComfyUI |
 | Download arrow | Download workflow JSON |
 | Trash bin | Trash workflow + matching preview sidecars |
+
+Workflow cards open a file with one click or switch to its existing ComfyUI tab. Use **Opened** to see those tabs and **Category** to sort by folders and subfolders. Workflows without a custom preview get a procedural cover that the browser caches.
 
 ### 🎯 Native ComfyUI integration
 
@@ -122,7 +122,7 @@ This pack doesn't reinvent loaders — it routes drag-and-drop to native nodes:
 
 3D files are staged into ComfyUI input storage so the native 3D nodes see them
 exactly like files picked from the node UI. The `Workflows` tab reads
-`workflows` ([userdata](README.md#released-and-local-changes)) directly — no separate cache, no parallel index.
+the native `workflows` folder in the active ComfyUI profile directly.
 
 When another installed pack publishes a better loader, it wins: a video dropped on the canvas becomes a **TS Video Loader** node (from `comfyui-timesaver`) reading the file where it already sits, instead of a copy landing in `input/`. Without that pack, the native node is created exactly as above.
 
@@ -143,10 +143,11 @@ When another installed pack publishes a better loader, it wins: a video dropped 
 <summary><strong>🎬 Videos</strong></summary>
 
 - Inline playback with current-frame display
+- Hover a video card to play a muted preview, when the browser supports the original video.
 - Open a video, seek or step to a frame, then choose **Save**. Right-click its thumbnail to save the first or last frame directly. Find the PNG in the library under `output/Images/Extracted-Frames`. The first frame of `clip.mp4` is `clip_frame_000000.png`. Repeated saves add a counter. Without FFmpeg, the browser captures frames from videos it can decode.
-- ⬅️ / ➡️ frame-stepping
+- Up/Down in the single-video lightbox; Left/Right in video comparison.
 - Codec, FPS, duration, bitrate, format, audio-track info
-- Sync compare for 2, 3 or 4 selected videos with one shared transport (**Compare** button in the toolbar)
+- Select two to four videos and choose **Compare** for shared playback. With two videos, switch between **Side by side** and **Wipe** without losing the current position. Three or four videos use a grid.
 
 </details>
 
@@ -171,15 +172,14 @@ When another installed pack publishes a better loader, it wins: a video dropped 
 ### 🧠 Image metadata
 
 - The executed ComfyUI graph takes priority. AUTOMATIC1111 infotext, supported JSON records and EXIF comments can supply missing prompts or parameters.
-- Positive and negative prompts are shown separately when they differ.
+- Positive and negative prompts appear at the top. When the executed graph identifies the generation path, the lightbox shows the primary sampler’s seed and the active models: the base model first, LoRAs in application order with recorded strengths, then any separate VAE.
 - The lightbox labels parameters taken from the saved workflow as workflow defaults. An embedded workflow can be copied separately when present.
 
 ### 🛡️ Compatibility & safety
 
 - Drag-and-drop graph access goes through a thin Comfy adapter — current
   canvas APIs preferred, legacy `LiteGraph` paths isolated.
-- Asset search is filename-focused. Unsupported `metadata` query params
-  return `400 Bad Request` instead of silently doing nothing.
+- Asset search defaults to filename. **Name and text** also searches prompts and model names.
 - Asset listing pagination is **keyset-based** (`after_sort` + `after_id`);
   deep pages are O(1) regardless of library size.
 - Companion images (PNG sidecars whose stem matches a sibling video / audio
@@ -188,7 +188,7 @@ When another installed pack publishes a better loader, it wins: a video dropped 
 
 ### ⚡ Performance notes
 
-- Filename-only search · compact metadata · compact preview cache
+- Filename-first search · compact metadata · compact preview cache
 - Virtualized grid · keyset pagination · stale-while-revalidate response cache
   *(LRU 10, 30 s TTL)* for instant filter / sort re-toggles
 - Frontend-only workflow browsing · frontend-generated 3D thumbnails persisted to disk

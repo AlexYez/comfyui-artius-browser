@@ -2,7 +2,7 @@
 
 [Руководства / Guides](README.md) · [Project entry](../README.md)
 
-> Release and local-feature status: [shared guide status](README.md#released-and-local-changes).
+> [当前功能](README.md#current-features) · [Changelog](../CHANGELOG.md)
 
 > **Artius Browser** 驻留在 ComfyUI 的侧边栏中，让你轻松查找、预览、拖拽
 > 和加载各种素材 — 图片、视频、音频、3D 模型和 workflow 文件。即使面对超大
@@ -22,11 +22,9 @@
 | 🚀 **拖拽** | 直接拖入原生 `LoadImage` / `LoadVideo` / `LoadAudio` / `Load3D` 节点 |
 | 🗑️ **安全删除** | 通过 `send2trash` 移至系统回收站 — 永不硬删除 |
 | 🔄 **自动扫描 / 重建缓存** | 按需刷新或从零重建 |
-| 🏷️ **版本标签 + 更新提示** | 标题旁显示当前版本;每天检查一次 GitHub,新版本发布时显示 `New version available` |
+| 🏷️ **版本标签 + 更新提示** | 显示已安装的版本。有可用更新时，点击提示可打开 GitHub 仓库。 |
 | 🧲 **多选拖拽** | 将整个选择拖到画布 — 每个资产一个原生节点,自动网格排列 |
 | 📦 **下载所选** | 任意选择图片、视频、音频和 3D,点击 `Download Selected` — 多个文件打包为一个 ZIP,单个文件直接下载 |
-| 📝 **导出提示词**  [local draft](README.md#local-draft-features) | 选择图片后点击 `Export Prompts` — 单张图片得到带提示词的 `<名称>.txt`,多张图片得到一个 ZIP,每张图片一个同名 `.txt` |
-| 📋 **复制路径**  [local draft](README.md#local-draft-features) | 在灯箱中点击 `Copy Path`,或选择文件后点击 `Copy Paths` — 运行 ComfyUI 的电脑上的完整路径,每行一个 |
 | 🔔 **操作反馈** | 复制 / 删除 / 加载 / 扫描成功或失败时弹出提示 — 不再有静默失败 |
 | 🌍 **语言与外观** | 实时跟随 ComfyUI 的设置，支持全部 14 种界面语言和自定义配色 |
 | ♿ **无障碍网格** | 面向屏幕阅读器的 listbox 语义(含选中状态),以及键盘焦点环 |
@@ -98,9 +96,11 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 
 | 按钮 | 操作 |
 |:---:|---|
-| 打开箭头 · 双击 | 加载到 ComfyUI |
+| 打开箭头 | 加载到 ComfyUI |
 | 下载箭头 | 下载 workflow JSON |
 | 回收站 | 将 workflow 与匹配的预览 sidecar 移至回收站 |
+
+单击卡片可打开工作流，或切换到它已在 ComfyUI 打开的标签页。可以筛选已打开的工作流，按类别排序时会使用文件夹和子文件夹。没有自定义预览时，浏览器会生成封面。
 
 ### 🎯 ComfyUI 原生集成
 
@@ -114,7 +114,7 @@ pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 | 3D | `Load 3D & Animation` / `Load3D` |
 | Workflow | 原生前端 workflow 加载器 |
 
-3D 文件会自动暂存到 ComfyUI 的 input 存储中,这样原生 3D 节点看到它们的方式就和从节点 UI 中选择的文件完全一样。`Workflows` 标签页直接读取 `workflows` ([userdata](README.md#released-and-local-changes)) — 没有独立缓存,没有并行索引。
+3D 文件会自动暂存到 ComfyUI 的 input 存储中,这样原生 3D 节点看到它们的方式就和从节点 UI 中选择的文件完全一样。`Workflows` 标签页直接读取 `workflows` ([userdata](README.md#current-features))。
 
 如果安装的其他节点包提供了更好的加载器,则优先使用它:拖到画布上的视频会创建 **TS Video Loader** 节点(来自 `comfyui-timesaver`),直接读取文件原位置,而不是复制到 `input/`。没有该节点包时,仍然创建上表中的原生节点。
 
