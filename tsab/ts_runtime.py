@@ -482,8 +482,8 @@ class TSAssetBrowserRuntime:
         ts_path = TSWriteLibraryFrame(ts_root, ts_source, ts_number, ts_png)
         ts_relative = ts_path.relative_to(ts_root).as_posix()
         try:
-            # A manual save can wait for an active scan on this worker. A
-            # transient busy response would leave the new file undiscoverable.
+            # The PNG is already saved. Try to index it immediately, but do
+            # not hold a request worker for the duration of a full scan.
             self.ts_indexer.TSIndexRelativeFilesSync("output", [ts_relative], ts_wait=True)
             ts_row = self.ts_database.TSGetAssetByPath(TSNormalizePathString(ts_path))
             if ts_row is not None:

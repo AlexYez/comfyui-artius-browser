@@ -43,10 +43,8 @@ jobs:
 
       - name: Syntax-check every frontend module
         run: |
-          set -e
-          for tsFile in js/*.js; do
-            node --check "$tsFile"
-          done
+          set -eo pipefail
+          find js -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
 
       - name: Verify localization files
         # Every shipped language must cover the canonical keys and parameters.

@@ -234,6 +234,8 @@ TS_CONFIG_FLOAT_BOUNDS = {
 TS_CONFIG_BOOLEAN_KEYS = (
     ("logging", "enable_verbose"),
     ("logging", "enable_progress_console"),
+    ("ui", "autoscan"),
+    ("ui", "asset_favorites_only"),
 )
 
 TS_DEFAULT_CONFIG = {

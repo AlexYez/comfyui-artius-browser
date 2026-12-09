@@ -92,10 +92,10 @@ class TSStoragePaths:
     def TSResolveCachePath(self, ts_relative_cache_path: str) -> Path:
         ts_candidate = Path(ts_relative_cache_path)
         ts_root = self._TSResolvedCacheRoot()
-        if not ts_candidate.is_absolute() and ".." not in ts_candidate.parts:
+        if not ts_candidate.anchor and ".." not in ts_candidate.parts:
             # The common case: a relative "cache/thumbnails/<key>.webp" the
             # database wrote itself. Lexically joined under the resolved root
-            # it cannot leave it (no "..", not absolute), so the per-card
+            # it cannot leave it (no "..", drive, or root), so the per-card
             # resolve() - 15 ms for a 60-card page - buys nothing here.
             return Path(os.path.normpath(ts_root / ts_candidate))
         if ts_candidate.is_absolute():

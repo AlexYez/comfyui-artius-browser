@@ -5,9 +5,7 @@ from .ts_types import TSScanStatus
 
 def TSComputeProgressPercent(ts_status: TSScanStatus) -> float:
     if ts_status.ts_phase == "walk":
-        if ts_status.ts_total_files <= 0:
-            return 0.0
-        return min(55.0, 55.0 * (ts_status.ts_scanned / max(1, ts_status.ts_total_files)))
+        return 0.0
     if ts_status.ts_phase == "hash":
         if ts_status.ts_total_candidates <= 0:
             return 100.0
@@ -19,8 +17,6 @@ def TSComputeProgressPercent(ts_status: TSScanStatus) -> float:
 
 def TSBuildProgressMessage(ts_status: TSScanStatus) -> str:
     if ts_status.ts_phase == "walk":
-        if ts_status.ts_total_files > 0:
-            return f"Scanning files {ts_status.ts_scanned}/{ts_status.ts_total_files}"
         return f"Scanning files {ts_status.ts_scanned}"
     if ts_status.ts_phase == "hash":
         if ts_status.ts_total_candidates > 0:

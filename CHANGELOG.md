@@ -4,6 +4,20 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.18] - 2026-12-09
+
+### Fixed
+
+- Scan progress shows a file count during discovery and adds the total once it is known.
+- Saving a video frame returns promptly when a full scan is running. The saved frame can be picked up by a later scan.
+- Fresh display proxies survive concurrent cache cleanup, and placeholder PNGs become available only after encoding finishes.
+- Autoscan and Favorites settings use consistent boolean parsing. Metadata extraction uses the same rules during scans and on-demand refreshes.
+- Verbose diagnostics retain failure messages, asset IDs are validated consistently, and Lightbox translations are rendered as text.
+
+### Changed
+
+- The release workflow checks JavaScript in subdirectories, and pull request CI checks backend code with Pyflakes.
+
 ## [1.20.17] - 2026-12-04
 
 ### Added

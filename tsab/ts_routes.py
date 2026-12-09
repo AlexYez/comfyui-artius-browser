@@ -280,7 +280,10 @@ async def TSHandleSaveVideoFrame(ts_runtime, ts_request):
 
 async def TSHandleFile(ts_runtime, ts_request):
     ts_path = ts_request.query.get("path")
-    ts_asset_id = TSParseMaybeInt(ts_request.query.get("id"))
+    ts_raw_id = ts_request.query.get("id")
+    ts_asset_id = TSParsePositiveAssetId(ts_raw_id)
+    if ts_raw_id is not None and ts_asset_id is None:
+        raise TSWeb.HTTPBadRequest(reason="Invalid asset id")
     TSLogVerbose("route.file.request", asset_id=ts_asset_id, path=ts_path, request_path=ts_request.path)
     return await asyncio.to_thread(ts_runtime.TSBuildFileResponse, ts_path=ts_path, ts_asset_id=ts_asset_id)
 

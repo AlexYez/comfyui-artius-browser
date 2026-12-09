@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import os
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +23,8 @@ from .ts_utils import TSJsonLoads, TSKeyedLockRegistry, TSRowValue
 
 # Bumped when the conversion itself changes, so old copies are not served.
 TS_DISPLAY_PROXY_VERSION = "1"
+# FileResponse opens the proxy after this service returns its path.
+TS_DISPLAY_PROXY_EVICTION_GRACE_SECONDS = 60
 TS_DISPLAY_MODE_NATIVE = "native"
 TS_DISPLAY_MODE_PROXY = "proxy"
 TS_DISPLAY_PROXY_CONTENT_TYPES = {
@@ -98,6 +102,8 @@ class TSDisplayProxyService:
         self.ts_directory = Path(ts_cache_directory) / "display"
         self.ts_tools = ts_tools
         self.ts_locks = TSKeyedLockRegistry()
+        self.ts_cache_lock = threading.Lock()
+        self.ts_active_partials: set[Path] = set()
         self.ts_encoders: set[str] | None = None
 
     def _TSAvailableEncoders(self) -> set[str]:
@@ -132,15 +138,19 @@ class TSDisplayProxyService:
             return None
         ts_key = TSBuildDisplayProxyKey(ts_row)
         with self.ts_locks(ts_key):
-            for ts_existing in self.ts_directory.glob(f"{ts_key}.*"):
-                if ".part" in ts_existing.name or not ts_existing.is_file() or ts_existing.stat().st_size <= 0:
-                    continue
-                # Touched on use, so the size cap evicts what nobody opens.
-                try:
-                    os.utime(ts_existing, None)
-                except OSError:
-                    pass
-                return ts_existing
+            with self.ts_cache_lock:
+                for ts_existing in self.ts_directory.glob(f"{ts_key}.*"):
+                    if ".part" in ts_existing.name:
+                        continue
+                    try:
+                        if not ts_existing.is_file() or ts_existing.stat().st_size <= 0:
+                            continue
+                        # The trimmer cannot race this refresh of the eviction deadline.
+                        os.utime(ts_existing, None)
+                    except OSError:
+                        if not ts_existing.is_file():
+                            continue
+                    return ts_existing
             self.ts_directory.mkdir(parents=True, exist_ok=True)
             if ts_type == "video":
                 ts_proxy_path = self._TSConvertVideo(ts_source_path, ts_key)
@@ -197,19 +207,31 @@ class TSDisplayProxyService:
         # conversion killed halfway never leaves a truncated file that would
         # be served as if it were whole.
         ts_partial = self.ts_directory / f"{ts_key}.part{ts_suffix}"
-        ts_success = self.ts_tools.TSRunFFmpegConversion(ts_arguments, ts_partial, ts_timeout)
-        if not ts_success:
+        with self.ts_cache_lock:
+            self.ts_active_partials.add(ts_partial)
+        try:
+            ts_success = self.ts_tools.TSRunFFmpegConversion(ts_arguments, ts_partial, ts_timeout)
+            if not ts_success:
+                TSLogVerbose("display_proxy.failed", source_path=str(ts_source_path))
+                return None
+            with self.ts_cache_lock:
+                os.utime(ts_partial, None)
+                os.replace(ts_partial, ts_target)
+        finally:
+            with self.ts_cache_lock:
+                self.ts_active_partials.discard(ts_partial)
             try:
-                ts_partial.unlink()
+                ts_partial.unlink(missing_ok=True)
             except OSError:
                 pass
-            TSLogVerbose("display_proxy.failed", source_path=str(ts_source_path))
-            return None
-        os.replace(ts_partial, ts_target)
         TSLogVerbose("display_proxy.created", source_path=str(ts_source_path), proxy=ts_target.name)
         return ts_target
 
     def _TSTrimCache(self, ts_keep: Path | None = None) -> None:
+        with self.ts_cache_lock:
+            self._TSTrimCacheLocked(ts_keep)
+
+    def _TSTrimCacheLocked(self, ts_keep: Path | None) -> None:
         try:
             ts_files = [ts_path for ts_path in self.ts_directory.iterdir() if ts_path.is_file()]
         except OSError:
@@ -225,10 +247,13 @@ class TSDisplayProxyService:
             ts_entries.append((ts_stat.st_mtime, ts_stat.st_size, ts_path))
         if ts_total <= TS_DISPLAY_PROXY_CACHE_MAX_BYTES:
             return
-        for _ts_mtime, ts_size, ts_path in sorted(ts_entries, key=lambda ts_entry: ts_entry[0]):
+        ts_cutoff = time.time() - TS_DISPLAY_PROXY_EVICTION_GRACE_SECONDS
+        for ts_mtime, ts_size, ts_path in sorted(ts_entries, key=lambda ts_entry: ts_entry[0]):
             if ts_total <= TS_DISPLAY_PROXY_CACHE_MAX_BYTES:
                 break
-            if ts_keep is not None and ts_path == ts_keep:
+            if ts_mtime >= ts_cutoff:
+                break
+            if ts_path == ts_keep or ts_path in self.ts_active_partials:
                 continue
             try:
                 ts_path.unlink()

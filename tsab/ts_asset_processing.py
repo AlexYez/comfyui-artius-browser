@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Callable
 
 from .ts_asset_metadata import TSNeedsPromptMetadataRefresh
+from .ts_db_payload import TSBuildExtractedMetadataFields
 from .ts_hashing import TSComputeFileHash, TSDetectSupportedType
 from .ts_types import TSAssetStat
 from .ts_utils import TSJsonLoads
@@ -162,24 +163,11 @@ class TSAssetProcessingService:
             ts_handler = self.ts_handler_registry.TSResolveHandler(str(ts_fresh_row["extension"] or ""), str(ts_fresh_row["type"] or ""))
             if ts_handler is None:
                 return ts_fresh_row
-            ts_metadata_payload = ts_handler.TSExtractMetadata(ts_fresh_row)
-            ts_metadata_json = str(ts_metadata_payload.get("metadata") or "{}")
-            ts_prompt_text = str(ts_metadata_payload.get("prompt_text") or "")
-            ts_workflow_text = str(ts_metadata_payload.get("workflow_text") or "")
-            ts_model_text = str(ts_metadata_payload.get("model_text") or "")
-            ts_has_metadata = bool(
-                ts_metadata_payload.get("has_metadata")
-                or (ts_metadata_json and ts_metadata_json != "{}")
-                or ts_prompt_text
-                or ts_workflow_text
-            )
             ts_payload = self.ts_database.TSBuildUpdatedPayload(
                 ts_fresh_row,
-                ts_metadata=ts_metadata_json,
-                ts_prompt_text=ts_prompt_text,
-                ts_workflow_text=ts_workflow_text,
-                ts_model_text=ts_model_text,
-                ts_has_metadata=ts_has_metadata,
+                **TSBuildExtractedMetadataFields(
+                    ts_handler.TSExtractMetadata(ts_fresh_row), ts_previous_has_metadata=bool(ts_fresh_row["has_metadata"]),
+                ),
             )
             ts_updated_row = self.ts_database.TSUpsertAsset(ts_payload)
             self.ts_emit_asset_upsert(ts_updated_row)

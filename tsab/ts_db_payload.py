@@ -7,6 +7,21 @@ from .ts_types import TSAssetPayload
 from .ts_utils import TSRowValue
 
 
+def TSBuildExtractedMetadataFields(ts_metadata: dict[str, Any], *, ts_previous_has_metadata: bool) -> dict[str, Any]:
+    ts_json = str(ts_metadata.get("metadata") or "{}")
+    ts_prompt = str(ts_metadata.get("prompt_text") or "")
+    ts_workflow = str(ts_metadata.get("workflow_text") or "")
+    return {
+        "ts_metadata": ts_json,
+        "ts_prompt_text": ts_prompt,
+        "ts_workflow_text": ts_workflow,
+        "ts_model_text": str(ts_metadata.get("model_text") or ""),
+        # A handler that omits its decision preserves known metadata. An
+        # explicit False is authoritative unless the extracted fields are populated.
+        "ts_has_metadata": bool(ts_metadata.get("has_metadata", ts_previous_has_metadata) or ts_json != "{}" or ts_prompt or ts_workflow),
+    }
+
+
 def TSComputeAssetStatus(ts_is_indexed: bool, ts_has_preview: bool, ts_has_metadata: bool) -> str:
     if ts_is_indexed and ts_has_preview and ts_has_metadata:
         return "metadata_ready"

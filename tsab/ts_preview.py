@@ -5,6 +5,7 @@ import hashlib
 import io
 import logging
 import shutil
+import tempfile
 import time
 from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path
@@ -429,7 +430,9 @@ class TSPreviewCache:
     def TSGeneratePlaceholderPreview(self, ts_preview_key: str, ts_label: str) -> str:
         ts_output_path = self.TSBuildPreviewPath(ts_preview_key, "placeholders", ".png")
         try:
-            if not ts_output_path.exists():
+            with self._TSGetPreviewKeyLock("placeholders", ts_preview_key):
+                if ts_output_path.exists():
+                    return self.TSRelativePreviewPath(ts_output_path)
                 ts_output_path.parent.mkdir(parents=True, exist_ok=True)
                 ts_width, ts_height = self._TSPlaceholderSize()
                 ts_inset = max(18, round(min(ts_width, ts_height) * 0.08))
@@ -456,7 +459,14 @@ class TSPreviewCache:
                     fill=ts_text_color,
                     font=ts_font,
                 )
-                ts_image.save(ts_output_path, format="PNG", optimize=True, compress_level=6)
+                ts_temp = tempfile.NamedTemporaryFile(dir=ts_output_path.parent, suffix=".part", delete=False)
+                ts_temp_path = Path(ts_temp.name)
+                try:
+                    with ts_temp:
+                        ts_image.save(ts_temp, format="PNG", optimize=True, compress_level=6)
+                    ts_temp_path.replace(ts_output_path)
+                finally:
+                    ts_temp_path.unlink(missing_ok=True)
             return self.TSRelativePreviewPath(ts_output_path)
         except Exception as ts_error:
             TSLogVerbose("preview.placeholder.failed", label=ts_label, preview_path=str(ts_output_path), error=str(ts_error))

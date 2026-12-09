@@ -29,6 +29,7 @@ from .ts_types import TSAssetPayload, TSAssetStat, TSRootDefinition, TSScanStatu
 from .ts_utils import TSJsonLoads, TSNormalizePathString, TSNormalizeResolvedPathString
 
 TSLogger = logging.getLogger("TSArtiusBrowser")
+TS_TARGETED_INDEX_LOCK_WAIT_SECONDS = 0.5
 
 
 class TSIndexer:
@@ -175,10 +176,12 @@ class TSIndexer:
         # unavailable names two short retries without holding the scan lock.
         ts_pending = ts_requested
         ts_seen_paths: set[str] = set()
+        ts_deadline = time.monotonic() + TS_TARGETED_INDEX_LOCK_WAIT_SECONDS if ts_wait else 0.0
         for ts_delay in (0, 0.1, 0.25):
             if ts_delay:
                 time.sleep(ts_delay)
-            if (not ts_wait and self.ts_status.ts_running) or not self.ts_thread_lock.acquire(blocking=ts_wait):
+            ts_timeout = max(0.0, ts_deadline - time.monotonic()) if ts_wait else 0.0
+            if (not ts_wait and self.ts_status.ts_running) or not self.ts_thread_lock.acquire(timeout=ts_timeout):
                 ts_result["busy"] = True
                 break
             try:

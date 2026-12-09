@@ -59,64 +59,54 @@ def TSSetProgressConsole(ts_enabled: bool) -> None:
 def TSIsProgressConsole() -> bool:
     return _TS_PROGRESS_ENABLED
 
-# Verbose actions whose prefix matches any entry here are dropped even when
-# verbose logging is ON — they are high-frequency, low-signal events (per-asset
-# upserts, per-request route hits, scan bookkeeping) that would drown out the
-# rare events worth reading. This is an UNCONDITIONAL filter: enabling verbose
-# will not surface these. To debug one of them, temporarily remove its prefix
-# from this tuple.
-TS_SUPPRESSED_VERBOSE_PREFIXES = (
-    "storage.",
-    "db.connection.",
+# Only routine events belong here. Match exact names so a new failure under
+# the same namespace is visible automatically when verbose logging is enabled.
+TS_SUPPRESSED_VERBOSE_ACTIONS = {
+    "storage.paths.initialized",
+    "storage.directories.ensured",
+    "storage.roots.built",
+    "db.connection.opened",
     "db.migrated",
-    "db.snapshot",
+    "db.snapshot.batch",
     "db.asset.upserted",
-    "db.assets.",
-    "db.folders.",
-    "routes.",
-    "route.assets.",
-    "route.asset.",
-    "route.rescan.",
-    "route.delete.",
+    "db.assets.counted_by_type",
+    "db.assets.page_queried",
+    "db.assets.upserted.batch",
+    "db.folders.listed",
+    "routes.registered",
+    "route.assets.request",
+    "route.assets.response",
+    "route.asset.request",
+    "route.rescan.request",
+    "route.delete.request",
     "route.preview.request",
     "route.file.request",
     "tools.resolve",
     "tools.health",
-    "tools.run.",
-    "tools.ffmpeg.",
-    "tools.ffprobe.complete",
-    "preview.thumbnail.",
-    "preview.video.",
-    "preview.waveform.",
-    "preview.placeholder.",
+    "tools.ffmpeg.video_frame",
+    "tools.ffmpeg.waveform",
     "runtime.initialized",
-    "runtime.bootstrap.",
-    "runtime.start.",
-    "runtime.scan.",
-    "runtime.assets.",
+    "runtime.bootstrap.start",
+    "runtime.scan.requested",
+    "runtime.scan.scheduled",
+    "runtime.assets.query",
+    "runtime.assets.response",
     "runtime.event.emit",
     "runtime.roots",
     "runtime.asset.detail",
     "runtime.assets.delete.request",
-    "runtime.asset.delete.",
     "indexer.scan.started_async",
     "indexer.scan.queued",
     "indexer.scan.dequeued",
     "indexer.scan.start",
-    "indexer.scan.no_roots",
-    "indexer.root.walk.",
-    "indexer.hash.phase",
-    "indexer.batch.",
     "indexer.path.ignored",
-    "indexer.asset.upserted",
-    "indexer.candidate.",
-)
+}
 
 
 def TSLogVerbose(ts_action: str, **ts_fields: Any) -> None:
     if not _TS_VERBOSE_ENABLED:
         return
-    if any(ts_action.startswith(ts_prefix) for ts_prefix in TS_SUPPRESSED_VERBOSE_PREFIXES):
+    if ts_action in TS_SUPPRESSED_VERBOSE_ACTIONS:
         return
     if ts_fields:
         TSLogger.info("[TSAB] %s | %s", ts_action, TSJsonDumps(ts_fields))

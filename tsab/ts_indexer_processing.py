@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any, Callable
 
+from .ts_db_payload import TSBuildExtractedMetadataFields
 from .ts_hashing import TSComputeFileHash, TSDetectSupportedType
 from .ts_indexer_payload import TSCarryExistingRowValues
 from .ts_logging import TSLogVerbose
@@ -37,27 +38,13 @@ def TSProcessCandidateTuple(
         }
         ts_preview_path = ts_handler.TSGeneratePreview(ts_processing_row)
         ts_has_preview = bool(ts_preview_path) and not ts_preview_cache.TSIsPlaceholderPreview(ts_preview_path)
-        ts_metadata_payload = ts_handler.TSExtractMetadata(ts_processing_row)
-        ts_metadata_json = str(ts_metadata_payload.get("metadata") or "{}")
-        ts_prompt_text = str(ts_metadata_payload.get("prompt_text") or "")
-        ts_workflow_text = str(ts_metadata_payload.get("workflow_text") or "")
-        ts_model_text = str(ts_metadata_payload.get("model_text") or "")
-        ts_has_metadata = bool(
-            ts_metadata_payload.get("has_metadata")
-            or (ts_metadata_json and ts_metadata_json != "{}")
-            or ts_prompt_text
-            or ts_workflow_text
-            or ts_payload.ts_has_metadata
-        )
         ts_payload = replace(
             ts_payload,
             ts_preview_path=ts_preview_path or ts_payload.ts_preview_path,
-            ts_metadata=ts_metadata_json,
-            ts_prompt_text=ts_prompt_text,
-            ts_workflow_text=ts_workflow_text,
-            ts_model_text=ts_model_text,
             ts_has_preview=ts_has_preview,
-            ts_has_metadata=ts_has_metadata,
+            **TSBuildExtractedMetadataFields(
+                ts_handler.TSExtractMetadata(ts_processing_row), ts_previous_has_metadata=ts_payload.ts_has_metadata,
+            ),
         )
         ts_payload = TSCarryExistingRowValues(ts_payload, ts_existing_row, ts_reset_processing=False)
         return ts_payload, ts_existing_row

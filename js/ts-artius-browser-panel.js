@@ -1870,7 +1870,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsState.tsSortKey = "created_at";
         }
         this.tsRefs.tsSortSelect.innerHTML = tsOptions
-            .map(([tsValue, tsLabel]) => `<option value="${tsValue}">${tsLabel}</option>`)
+            .map(([tsValue, tsLabel]) => `<option value="${this.tsEscapeAttribute(tsValue)}">${this.tsEscapeHTML(tsLabel)}</option>`)
             .join("");
         this.tsRefs.tsSortSelect.value = this.tsState.tsSortKey;
         this.tsResizeSelectToCurrent(this.tsRefs.tsSortSelect);
@@ -2880,7 +2880,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             return this.tsT("status.countingFiles", "Counting supported files...");
         }
         if (tsStatus.phase === "walk") {
-            return `${this.tsT("status.scanningFiles", "Scanning files")}: ${tsStatus.scanned || 0} / ${tsStatus.total_files || 0}`;
+            const tsTotal = Number(tsStatus.total_files);
+            const tsCount = `${tsStatus.scanned || 0}${tsTotal > 0 ? ` / ${tsTotal}` : ""}`;
+            return `${this.tsT("status.scanningFiles", "Scanning files")}: ${tsCount}`;
         }
         if (tsStatus.phase === "hash") {
             return `${this.tsT("status.processingChanges", "Indexing changed assets")}: ${tsStatus.processed_candidates || 0} / ${tsStatus.total_candidates || 0}`;
