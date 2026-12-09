@@ -21,7 +21,7 @@ There is no separate frontend build: ComfyUI serves the JavaScript modules direc
 
 - **Assets and Workflows** have independent search, sorting, view and preview settings. Sort workflows by folder category, filter to open workflows, and click a card to open or activate its ComfyUI tab.
 - **Images:** prompt/workflow inspection, zoom, wipe comparison and a comparison grid.
-- **Videos:** shared playback and frame stepping; two-video comparison switches between side-by-side and wipe.
+- **Videos:** shared playback, frame stepping, wheel zoom and middle-button panning. Two-video comparison switches between side-by-side and wipe.
 - **Autoscan:** completed generations index their named output files while the queue continues. Full-directory fallback scans wait for an idle queue.
 - **Library actions:** favorites, drag-and-drop onto graph loaders or compatible inputs in App Mode, downloads and deletion to the system trash.
 - **Export and copy:** save positive prompts as text or a ZIP for multiple assets, and copy full file paths from the gallery or Lightbox.

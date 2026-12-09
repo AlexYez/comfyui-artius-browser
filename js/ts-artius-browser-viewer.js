@@ -155,7 +155,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsMoreRequestPromise = null;
         this.tsStageCleanup = null;
         this.tsVideoFrameStepper = null;
-        this.tsImageZoomHandler = null;
+        this.tsStageZoomHandler = null;
         this.tsCompareItems = [];
         this.tsDetailRequestToken = 0;
         // Decoded-image warm set + the guard that keeps a slow decode from
@@ -658,7 +658,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 .ts-compare-filename-end {
                     flex: none;
                 }
-                .ts-image-compare-shell:has(.ts-image-compare-wipe) > .ts-image-compare-zoom {
+                .ts-image-compare-shell:has(.ts-image-compare-wipe) > .ts-image-compare-zoom,
+                .ts-video-compare-grid > .ts-video-compare-zoom {
                     top: 10px;
                     bottom: auto;
                     right: auto;
@@ -689,7 +690,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 .ts-image-compare-grid[data-panning="true"] .ts-image-compare-card {
                     cursor: grabbing;
                 }
-                .ts-image-compare-zoom {
+                .ts-image-compare-zoom,
+                .ts-video-compare-zoom {
                     position: absolute;
                     right: 10px;
                     bottom: 10px;
@@ -706,7 +708,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     pointer-events: none;
                     white-space: nowrap;
                 }
-                .ts-image-compare-zoom[data-active="false"] {
+                .ts-image-compare-zoom[data-active="false"],
+                .ts-video-compare-zoom[data-active="false"] {
                     opacity: 0;
                 }
                 .ts-image-compare-divider {
@@ -815,6 +818,17 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     min-width: 0;
                     overflow: hidden;
                 }
+                .ts-video-compare-frame {
+                    position: absolute;
+                    inset: 0;
+                    overflow: hidden;
+                }
+                .ts-video-compare-grid[data-zoomed="true"] .ts-video-compare-frame {
+                    cursor: grab;
+                }
+                .ts-video-compare-grid[data-panning="true"] :is(.ts-video-compare-frame, .ts-video-compare-range) {
+                    cursor: grabbing;
+                }
                 .ts-video-compare-card[data-primary="true"] .ts-video-compare-label {
                     border-color: var(--ts-accent);
                 }
@@ -856,7 +870,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     position: absolute;
                     inset: 0;
                 }
-                .ts-video-compare-shell[data-layout="wipe"] .ts-video-compare-card:nth-child(2) video {
+                /* The stationary frame clips the moving video at the divider. */
+                .ts-video-compare-shell[data-layout="wipe"] .ts-video-compare-card:nth-child(2) .ts-video-compare-frame {
                     clip-path: inset(0 calc(100% - var(--ts-wipe)) 0 0);
                 }
                 .ts-video-compare-shell[data-layout="wipe"] .ts-video-compare-label {
@@ -1700,7 +1715,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsStageCleanup = null;
         this.tsVideoFrameStepper = null;
         this.tsMediaEdgeJumper = null;
-        this.tsImageZoomHandler = null;
+        this.tsStageZoomHandler = null;
         this.tsStageLocaleRefresh = null;
         // tsDetailRequestToken stays monotonic on purpose: a stale detail
         // fetch is rejected by the ++token guard, not by a reset here.
@@ -1872,8 +1887,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             // Zoomed in, the first Esc goes back to the whole picture; the
             // second one closes. Closing straight from 400% lost the place the
             // user was inspecting for a key they reach for to "back out".
-            if (this.tsImageZoomHandler?.tsIsZoomed?.()) {
-                this.tsImageZoomHandler.tsReset();
+            if (this.tsStageZoomHandler?.tsIsZoomed?.()) {
+                this.tsStageZoomHandler.tsReset();
                 return;
             }
             this.tsClose();
@@ -1912,7 +1927,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsCompareMode = this.tsIsCompareMode();
         const tsVideoCompareMode = this.tsIsVideoCompareMode();
         const tsImageCompareMode = this.tsIsImageCompareMode();
-        const tsZoom = this.tsImageZoomHandler;
+        const tsZoom = this.tsStageZoomHandler;
         // Ctrl/Cmd +/-/0 is the browser's own page zoom and Alt belongs to the
         // window manager: only the bare keys are ours.
         if (tsZoom && !tsEvent.ctrlKey && !tsEvent.metaKey && !tsEvent.altKey) {
@@ -2666,7 +2681,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }
         this.tsStageCleanup = null;
         this.tsVideoFrameStepper = null;
-        this.tsImageZoomHandler = null;
+        this.tsStageZoomHandler = null;
         this.tsCompareItems = [];
     }
 
@@ -2997,10 +3012,14 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         };
     }
 
-    tsSetupVideoCompareLayout(tsStage) {
+    tsSetupVideoCompareLayout(tsStage, tsVideos) {
         const tsShell = tsStage.querySelector(".ts-video-compare-shell");
-        const tsRange = tsShell?.querySelector(".ts-video-compare-range");
-        const tsModeButtons = Array.from(tsShell?.querySelectorAll(".ts-video-compare-mode") || []);
+        const tsRange = tsShell.querySelector(".ts-video-compare-range");
+        const tsModeButtons = Array.from(tsShell.querySelectorAll(".ts-video-compare-mode"));
+        const tsGrid = tsShell.querySelector(".ts-video-compare-grid");
+        const tsZoom = this.tsSetupCompareZoom(tsGrid, tsVideos, {
+            tsZoomLabel: tsGrid.querySelector(".ts-video-compare-zoom"),
+        });
         const tsApplyWipe = () => {
             const tsValue = Math.max(0, Math.min(100, Number(tsRange.value)));
             tsShell.style.setProperty("--ts-wipe", `${tsValue}%`);
@@ -3010,6 +3029,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // rebuilding the stage would reset playback, buffering and frame position.
         const tsHandleModeClick = (tsEvent) => {
             tsShell.dataset.layout = tsEvent.currentTarget.dataset.layout;
+            tsZoom.tsRefresh();
             tsModeButtons.forEach((tsButton) => {
                 tsButton.setAttribute("aria-pressed", String(tsButton.dataset.layout === tsShell.dataset.layout));
             });
@@ -3020,6 +3040,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsApplyWipe();
         }
         return () => {
+            tsZoom.tsCleanup();
             tsRange?.removeEventListener("input", tsApplyWipe);
             tsModeButtons.forEach((tsButton) => tsButton.removeEventListener("click", tsHandleModeClick));
         };
@@ -3048,7 +3069,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             return null;
         }
 
-        const tsCleanupLayout = this.tsSetupVideoCompareLayout(tsStage);
+        const tsCleanupLayout = this.tsSetupVideoCompareLayout(tsStage, tsVideos);
         const tsStatusLabel = tsStage?.querySelector(".ts-video-compare-status");
         const tsPrimaryVideo = tsVideos.find((tsVideo) => tsVideo.dataset.primary === "true") || tsVideos[0];
         // How far ahead a clip must be buffered before playback resumes. The
@@ -3578,46 +3599,52 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsShell = tsStage?.querySelector(".ts-image-compare-shell");
         const tsImages = Array.from(tsShell?.querySelectorAll(".ts-compare-image") || []);
         if (!tsShell || !tsImages.length) {
-            this.tsImageZoomHandler = null;
+            this.tsStageZoomHandler = null;
             return null;
         }
-        // Present only in the two-image wipe layout. Its absence is what marks
-        // the grid layout, where a left drag is free to pan because there is no
-        // divider to drag.
         const tsRange = tsShell.querySelector(".ts-image-compare-range");
-        const tsWipe = tsShell.querySelector(".ts-image-compare-wipe");
-        const tsZoomLabel = tsShell.querySelector(".ts-image-compare-zoom");
-
         const tsApplyWipe = () => {
-            if (!tsRange) {
-                return;
-            }
             const tsValue = Math.max(0, Math.min(100, Number(tsRange.value || 50)));
             tsShell.style.setProperty("--ts-wipe", `${tsValue}%`);
         };
+        const tsZoom = this.tsSetupCompareZoom(tsShell, tsImages, {
+            tsSharedFrame: tsShell.querySelector(".ts-image-compare-wipe"),
+            tsZoomLabel: tsShell.querySelector(".ts-image-compare-zoom"),
+            tsAllowLeftPan: !tsRange,
+        });
+        if (tsRange) {
+            tsRange.addEventListener("input", tsApplyWipe);
+            tsRange.addEventListener("change", tsApplyWipe);
+            tsApplyWipe();
+        }
+        return () => {
+            tsZoom.tsCleanup();
+            tsRange?.removeEventListener("input", tsApplyWipe);
+            tsRange?.removeEventListener("change", tsApplyWipe);
+        };
+    }
 
-        // One scale and one offset drive EVERY image: two renders compared at
-        // different zooms, or at different corners, are not a comparison.
+    tsSetupCompareZoom(tsSurface, tsMedia, { tsSharedFrame = null, tsZoomLabel, tsAllowLeftPan = false }) {
+        // All layers use the same transform in their respective frames.
         const tsZoomLimits = tsViewerSettings.imageZoom;
+        const tsReference = tsMedia[0];
+        const tsMediaReadyEvent = tsReference.localName === "video" ? "loadedmetadata" : "load";
         let tsScale = 1;
         let tsTranslateX = 0;
         let tsTranslateY = 0;
-        let tsPanning = false;
         let tsPointerId = null;
         let tsPanStartX = 0;
         let tsPanStartY = 0;
         let tsPanOriginX = 0;
         let tsPanOriginY = 0;
 
-        // The box one image is laid out in: the whole wipe area, or the card
-        // under the cursor in the grid layout.
         const tsResolveFrame = (tsClientX = null, tsClientY = null) => {
-            if (tsWipe) {
-                return tsWipe;
+            if (tsSharedFrame) {
+                return tsSharedFrame;
             }
             if (tsClientX !== null && tsClientY !== null) {
-                for (const tsImage of tsImages) {
-                    const tsCard = tsImage.parentElement;
+                for (const tsItem of tsMedia) {
+                    const tsCard = tsItem.parentElement;
                     const tsRect = tsCard?.getBoundingClientRect();
                     if (tsRect
                         && tsClientX >= tsRect.left && tsClientX <= tsRect.right
@@ -3626,20 +3653,16 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     }
                 }
             }
-            return tsImages[0].parentElement || tsShell;
+            return tsReference.parentElement || tsSurface;
         };
 
-        // object-fit: contain means the PICTURE is smaller than the box it sits
-        // in. Clamping against the box instead would let a pan wander off into
-        // the letterbox, and the zoom readout would lie.
-        // Measured from the FIRST image: one scale drives them all, so when the
-        // sources differ in size "100%" can only be exact for one of them, and
-        // the first is the one the user picked to compare against.
+        // Fit and pan bounds use the first item's rendered content, excluding
+        // letterboxing. The zoom readout is relative to that item's pixels.
         const tsGetRenderedSize = (tsFrame) => {
             const tsBoxWidth = tsFrame?.clientWidth || 0;
             const tsBoxHeight = tsFrame?.clientHeight || 0;
-            const tsNaturalWidth = Number(tsImages[0].naturalWidth) || 0;
-            const tsNaturalHeight = Number(tsImages[0].naturalHeight) || 0;
+            const tsNaturalWidth = tsReference.videoWidth || tsReference.naturalWidth || 0;
+            const tsNaturalHeight = tsReference.videoHeight || tsReference.naturalHeight || 0;
             if (!tsBoxWidth || !tsBoxHeight || !tsNaturalWidth || !tsNaturalHeight) {
                 return { tsWidth: tsBoxWidth, tsHeight: tsBoxHeight, tsFit: 0 };
             }
@@ -3647,8 +3670,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             return { tsWidth: tsNaturalWidth * tsFit, tsHeight: tsNaturalHeight * tsFit, tsFit };
         };
 
-        // "100%" means one image pixel per screen pixel, so it depends on how
-        // far the image was scaled down to fit in the first place.
+        // "100%" means one source pixel per screen pixel.
         const tsGetNativeScale = () => {
             const tsFit = tsGetRenderedSize(tsResolveFrame()).tsFit;
             return tsFit > 0 ? 1 / tsFit : 1;
@@ -3676,11 +3698,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             const tsTransform = tsScale === 1
                 ? ""
                 : `translate(${tsTranslateX}px, ${tsTranslateY}px) scale(${tsScale})`;
-            tsImages.forEach((tsImage) => {
-                tsImage.style.transform = tsTransform;
+            tsMedia.forEach((tsItem) => {
+                tsItem.style.transform = tsTransform;
             });
-            tsShell.dataset.zoomed = String(tsScale > 1);
-            tsShell.dataset.panning = String(tsPanning);
+            tsSurface.dataset.zoomed = String(tsScale > 1);
+            tsSurface.dataset.panning = String(tsPointerId !== null);
             if (tsZoomLabel) {
                 const tsFit = tsGetRenderedSize(tsResolveFrame()).tsFit;
                 const tsPercent = Math.round(tsScale * (tsFit > 0 ? tsFit : 1) * 100);
@@ -3720,9 +3742,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsScale = 1;
             tsTranslateX = 0;
             tsTranslateY = 0;
-            tsPanning = false;
-            tsPointerId = null;
-            tsApplyTransform();
+            if (tsPointerId === null) {
+                tsApplyTransform();
+            } else {
+                tsStopPanning();
+            }
         };
 
         const tsHandleWheel = (tsEvent) => {
@@ -3737,28 +3761,23 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             );
         };
 
-        // In the wipe layout a left drag belongs to the divider, so panning is
-        // the middle button (and the arrow keys). In the grid layout there is
-        // nothing to drag, so the left button pans too.
-        const tsCanPanWithButton = (tsButton) => (tsRange ? tsButton === 1 : (tsButton === 0 || tsButton === 1));
-
         const tsHandlePointerDown = (tsEvent) => {
-            if (tsScale <= 1 || !tsCanPanWithButton(tsEvent.button)) {
+            const tsPans = tsEvent.button === 1 || (tsAllowLeftPan && tsEvent.button === 0);
+            if (tsScale <= 1 || !tsPans || tsPointerId !== null) {
                 return;
             }
             tsEvent.preventDefault();
-            tsPanning = true;
             tsPointerId = tsEvent.pointerId;
             tsPanStartX = tsEvent.clientX;
             tsPanStartY = tsEvent.clientY;
             tsPanOriginX = tsTranslateX;
             tsPanOriginY = tsTranslateY;
-            tsShell.setPointerCapture?.(tsPointerId);
+            tsSurface.setPointerCapture?.(tsPointerId);
             tsApplyTransform();
         };
 
         const tsHandlePointerMove = (tsEvent) => {
-            if (!tsPanning || tsEvent.pointerId !== tsPointerId) {
+            if (tsEvent.pointerId !== tsPointerId) {
                 return;
             }
             tsEvent.preventDefault();
@@ -3768,21 +3787,14 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         };
 
         const tsStopPanning = (tsEvent) => {
-            if (!tsPanning) {
+            if (tsPointerId === null || (tsEvent && tsEvent.pointerId !== tsPointerId)) {
                 return;
             }
-            if (tsEvent && tsPointerId !== null && tsEvent.pointerId !== tsPointerId) {
-                return;
-            }
-            tsPanning = false;
-            if (tsEvent && tsPointerId !== null) {
-                try {
-                    tsShell.releasePointerCapture?.(tsPointerId);
-                } catch {
-                    // no-op
-                }
-            }
+            const tsReleasedId = tsPointerId;
             tsPointerId = null;
+            if (tsSurface.hasPointerCapture?.(tsReleasedId)) {
+                tsSurface.releasePointerCapture(tsReleasedId);
+            }
             tsApplyTransform();
         };
 
@@ -3795,9 +3807,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // A resize changes the fit scale under our feet, and every offset was
         // computed against the old box.
         const tsHandleResize = () => tsResetZoom();
-        const tsHandleImageLoad = () => tsApplyTransform();
-
-        this.tsImageZoomHandler = {
+        this.tsStageZoomHandler = {
             tsZoomBy: (tsFactor) => tsZoomTo(tsScale * tsFactor),
             tsZoomToNative: () => {
                 const tsNativeScale = tsGetNativeScale();
@@ -3822,45 +3832,41 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             },
         };
 
-        tsImages.forEach((tsImage) => {
-            tsImage.draggable = false;
-            tsImage.addEventListener("load", tsHandleImageLoad);
+        tsMedia.forEach((tsItem) => {
+            tsItem.draggable = false;
+            tsItem.addEventListener(tsMediaReadyEvent, tsApplyTransform);
         });
-        tsRange?.addEventListener("input", tsApplyWipe);
-        tsRange?.addEventListener("change", tsApplyWipe);
-        tsShell.addEventListener("wheel", tsHandleWheel, { passive: false });
-        tsShell.addEventListener("pointerdown", tsHandlePointerDown);
-        tsShell.addEventListener("pointermove", tsHandlePointerMove);
-        tsShell.addEventListener("pointerup", tsStopPanning);
-        tsShell.addEventListener("pointercancel", tsStopPanning);
-        tsShell.addEventListener("lostpointercapture", tsStopPanning);
-        tsShell.addEventListener("mousedown", tsPreventMiddleDefault);
-        tsShell.addEventListener("auxclick", tsPreventMiddleDefault);
+        tsSurface.addEventListener("wheel", tsHandleWheel, { passive: false });
+        tsSurface.addEventListener("pointerdown", tsHandlePointerDown);
+        tsSurface.addEventListener("pointermove", tsHandlePointerMove);
+        tsSurface.addEventListener("pointerup", tsStopPanning);
+        tsSurface.addEventListener("pointercancel", tsStopPanning);
+        tsSurface.addEventListener("lostpointercapture", tsStopPanning);
+        tsSurface.addEventListener("mousedown", tsPreventMiddleDefault);
+        tsSurface.addEventListener("auxclick", tsPreventMiddleDefault);
         window.addEventListener("resize", tsHandleResize);
-        tsApplyWipe();
         tsApplyTransform();
 
-        return () => {
+        const tsCleanup = () => {
             tsStopPanning();
-            this.tsImageZoomHandler = null;
-            tsImages.forEach((tsImage) => {
-                tsImage.removeEventListener("load", tsHandleImageLoad);
-                tsImage.style.transform = "";
+            this.tsStageZoomHandler = null;
+            tsMedia.forEach((tsItem) => {
+                tsItem.removeEventListener(tsMediaReadyEvent, tsApplyTransform);
+                tsItem.style.transform = "";
             });
-            tsRange?.removeEventListener("input", tsApplyWipe);
-            tsRange?.removeEventListener("change", tsApplyWipe);
-            tsShell.removeEventListener("wheel", tsHandleWheel);
-            tsShell.removeEventListener("pointerdown", tsHandlePointerDown);
-            tsShell.removeEventListener("pointermove", tsHandlePointerMove);
-            tsShell.removeEventListener("pointerup", tsStopPanning);
-            tsShell.removeEventListener("pointercancel", tsStopPanning);
-            tsShell.removeEventListener("lostpointercapture", tsStopPanning);
-            tsShell.removeEventListener("mousedown", tsPreventMiddleDefault);
-            tsShell.removeEventListener("auxclick", tsPreventMiddleDefault);
+            tsSurface.removeEventListener("wheel", tsHandleWheel);
+            tsSurface.removeEventListener("pointerdown", tsHandlePointerDown);
+            tsSurface.removeEventListener("pointermove", tsHandlePointerMove);
+            tsSurface.removeEventListener("pointerup", tsStopPanning);
+            tsSurface.removeEventListener("pointercancel", tsStopPanning);
+            tsSurface.removeEventListener("lostpointercapture", tsStopPanning);
+            tsSurface.removeEventListener("mousedown", tsPreventMiddleDefault);
+            tsSurface.removeEventListener("auxclick", tsPreventMiddleDefault);
             window.removeEventListener("resize", tsHandleResize);
-            delete tsShell.dataset.zoomed;
-            delete tsShell.dataset.panning;
+            delete tsSurface.dataset.zoomed;
+            delete tsSurface.dataset.panning;
         };
+        return { tsCleanup, tsRefresh: tsApplyTransform };
     }
 
     tsSetup3DStage(tsAsset) {
@@ -4439,7 +4445,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
 
         // The same contract the compare stage publishes, so the viewer's zoom
         // keys work on a single image without knowing which stage is up.
-        this.tsImageZoomHandler = {
+        this.tsStageZoomHandler = {
             tsZoomBy: (tsFactor) => {
                 const tsRect = tsStage.getBoundingClientRect();
                 const tsNextScale = Math.max(
@@ -4514,7 +4520,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
 
         return () => {
             tsStopPanning();
-            this.tsImageZoomHandler = null;
+            this.tsStageZoomHandler = null;
             window.removeEventListener("resize", tsHandleResize);
             tsStage.removeEventListener("wheel", tsHandleWheel);
             tsStage.removeEventListener("pointerdown", tsHandleTouchDown);

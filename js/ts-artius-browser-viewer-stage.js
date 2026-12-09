@@ -142,7 +142,9 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             return `
                                 <div class="ts-video-compare-card" data-primary="${String(tsPrimary)}">
                                     ${tsBuildCompareLabel(tsCompareItem, "video", tsVideoLabel, tsDeps)}
-                                    <video class="ts-video-compare-video ts-compare-video" data-primary="${String(tsPrimary)}" src="${tsCompareURL}" ${tsPrimary ? "" : "muted"} playsinline preload="auto"></video>
+                                    <div class="ts-video-compare-frame">
+                                        <video class="ts-video-compare-video ts-compare-video" data-primary="${String(tsPrimary)}" src="${tsCompareURL}" ${tsPrimary ? "" : "muted"} playsinline preload="auto"></video>
+                                    </div>
                                 </div>
                             `;
                         }).join("")}
@@ -150,6 +152,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             ${tsBuildCompareDivider(true)}
                             <input class="ts-image-compare-range ts-video-compare-range" type="range" min="0" max="100" value="50" aria-label="${tsDeps.escapeAttribute(tsDeps.t("label.videoCompareWipe", "Video comparison slider"))}" data-ts-i18n-aria-label="label.videoCompareWipe">
                         ` : ""}
+                        <div class="ts-video-compare-zoom" data-active="false"></div>
                     </div>
                     <div class="ts-video-compare-controls">
                         ${tsCompareItems.length === 2 ? `

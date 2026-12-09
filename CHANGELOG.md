@@ -4,6 +4,12 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.22] - 2026-12-09
+
+### Added
+
+- Video comparison zooms around the mouse pointer with the wheel and pans all clips together with a middle-button drag. Both side-by-side and wipe layouts support these gestures, and switching layouts preserves the zoom and playback position.
+
 ## [1.20.21] - 2026-12-09
 
 ### Fixed
