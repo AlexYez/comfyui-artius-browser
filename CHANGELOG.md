@@ -4,6 +4,12 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.21] - 2026-12-09
+
+### Fixed
+
+- Dragging an image from the gallery onto an existing `LoadImage` fills that node in Nodes 2.0. Video, audio, 3D models, and mixed selections also work on the Nodes 2.0 graph.
+
 ## [1.20.20] - 2026-12-09
 
 ### Added

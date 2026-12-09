@@ -27,10 +27,11 @@ import {
     tsComputeDropGridOffsets,
     tsCreateComfyGraphNode,
     tsGetComfyCanvasDropGraphPosition,
-    tsGetComfyCanvasElement,
     tsGetComfySelectedNodes,
     tsGetComfyVisibleNodes,
+    tsGetComfyVueDropNode,
     tsGetRelativeAssetPath,
+    tsIsComfyGraphDropTarget,
     tsIsComfyNodeTypeRegistered,
     tsIsGraphPointInsideNode,
     tsMarkComfyGraphDirty,
@@ -915,23 +916,22 @@ function tsResolveDropTargetNode(tsAsset, tsEvent) {
         return null;
     }
     const tsNativeTarget = tsNativeWorkflowTargets[tsAsset?.type] || null;
-    const tsGraphPosition = tsGetCanvasDropGraphPosition(tsEvent);
+    const tsAcceptsAsset = (tsNode) => !tsNativeTarget
+        || tsResolveNodeComfyClass(tsNode) === tsNativeTarget.tsNodeType
+        || Boolean(tsFindWidget(tsNode, tsNativeTarget.tsWidgetNames));
+    const tsDeps = tsComfyAdapterDeps();
+    const tsVueNode = tsGetComfyVueDropNode(tsEvent, tsDeps);
+    if (tsVueNode) {
+        return tsAcceptsAsset(tsVueNode) ? tsVueNode : null;
+    }
+    const tsGraphPosition = tsGetComfyCanvasDropGraphPosition(tsEvent, tsDeps);
     if (!tsGraphPosition) {
         return null;
     }
     const [tsGraphX, tsGraphY] = tsGraphPosition;
-    const tsCanvasNodes = tsGetComfyVisibleNodes(tsComfyAdapterDeps());
+    const tsCanvasNodes = tsGetComfyVisibleNodes(tsDeps);
     for (const tsNode of [...tsCanvasNodes].reverse()) {
-        if (!tsIsGraphPointInsideNode(tsNode, tsGraphX, tsGraphY)) {
-            continue;
-        }
-        if (!tsNativeTarget) {
-            return tsNode;
-        }
-        if (tsResolveNodeComfyClass(tsNode) === tsNativeTarget.tsNodeType) {
-            return tsNode;
-        }
-        if (tsFindWidget(tsNode, tsNativeTarget.tsWidgetNames)) {
+        if (tsIsGraphPointInsideNode(tsNode, tsGraphX, tsGraphY) && tsAcceptsAsset(tsNode)) {
             return tsNode;
         }
     }
@@ -1069,16 +1069,20 @@ export async function tsLoadAssetIntoWorkflow(tsAssetOrList, tsEvent = undefined
     return tsCreatedAny;
 }
 
+let tsCanvasDropBridgeBound = false;
+
 export function tsEnsureCanvasDropBridge() {
-    const tsCanvasElement = tsGetComfyCanvasElement(tsComfyAdapterDeps());
-    if (!tsCanvasElement || tsCanvasElement.__tsArtiusDropBridgeBound) {
+    if (tsCanvasDropBridgeBound) {
         return;
     }
-    tsCanvasElement.__tsArtiusDropBridgeBound = true;
+    tsCanvasDropBridgeBound = true;
 
+    // Nodes 2.0 renders a DOM layer beside the canvas. Capture drags from
+    // both surfaces and resolve the current graph on each event.
+    const tsIsAssetGraphDrop = (tsEvent) => [...(tsEvent.dataTransfer?.types || [])].includes(tsAssetDragMime)
+        && tsIsComfyGraphDropTarget(tsEvent, tsComfyAdapterDeps());
     const tsHandleDragOver = (tsEvent) => {
-        const tsTypes = [...(tsEvent.dataTransfer?.types || [])];
-        if (!tsTypes.includes(tsAssetDragMime)) {
+        if (!tsIsAssetGraphDrop(tsEvent)) {
             return;
         }
         tsEvent.preventDefault();
@@ -1088,6 +1092,9 @@ export function tsEnsureCanvasDropBridge() {
     };
 
     const tsHandleDrop = (tsEvent) => {
+        if (!tsIsAssetGraphDrop(tsEvent)) {
+            return;
+        }
         const tsRawPayload = tsEvent.dataTransfer?.getData(tsAssetDragMime) || window.__tsArtiusDraggedAsset || "";
         if (!tsRawPayload) {
             return;
@@ -1105,8 +1112,8 @@ export function tsEnsureCanvasDropBridge() {
         }
     };
 
-    tsCanvasElement.addEventListener("dragover", tsHandleDragOver, true);
-    tsCanvasElement.addEventListener("drop", tsHandleDrop, true);
+    window.addEventListener("dragover", tsHandleDragOver, true);
+    window.addEventListener("drop", tsHandleDrop, true);
 }
 
 

@@ -72,6 +72,26 @@ export function tsGetComfyCanvasElement(tsDeps) {
     return tsDeps?.app?.canvas?.canvas || null;
 }
 
+function tsGetComfyVueDropPane(tsEvent, tsCanvasElement) {
+    const tsPane = tsEvent?.target?.closest?.('[data-testid="transform-pane"]');
+    const tsGraphView = tsCanvasElement?.closest?.("#graph-canvas-container") || tsCanvasElement?.parentElement;
+    return tsPane && tsGraphView?.contains(tsPane) ? tsPane : null;
+}
+
+export function tsIsComfyGraphDropTarget(tsEvent, tsDeps) {
+    const tsCanvasElement = tsGetComfyCanvasElement(tsDeps);
+    return Boolean(tsCanvasElement && (tsEvent?.target === tsCanvasElement || tsGetComfyVueDropPane(tsEvent, tsCanvasElement)));
+}
+
+export function tsGetComfyVueDropNode(tsEvent, tsDeps) {
+    const tsPane = tsGetComfyVueDropPane(tsEvent, tsGetComfyCanvasElement(tsDeps));
+    const tsElement = tsPane && tsEvent.target.closest("[data-node-id]");
+    if (!tsElement || !tsPane.contains(tsElement)) {
+        return null;
+    }
+    return tsGetComfyGraph(tsDeps)?.getNodeById?.(tsElement.dataset.nodeId) || null;
+}
+
 export function tsGetComfyGraph(tsDeps) {
     const tsCanvasGraph = tsDeps?.app?.canvas?.graph;
     if (tsCanvasGraph) {
