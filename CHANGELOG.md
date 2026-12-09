@@ -4,6 +4,17 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.20] - 2026-12-09
+
+### Added
+
+- Export an asset's positive prompt as a UTF-8 text file, or export the prompts from a selection in one ZIP archive.
+- Copy file paths as spelled on the ComfyUI host from the gallery or Lightbox. A selection copies one path per line.
+
+### Fixed
+
+- Copying selected prompt text in Lightbox keeps ComfyUI's graph clipboard handler from replacing it.
+
 ## [1.20.19] - 2026-12-09
 
 ### Fixed

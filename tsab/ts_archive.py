@@ -58,9 +58,22 @@ def TSBuildArchiveMemberName(ts_filename: str, ts_used: set[str]) -> str:
     return ts_candidate
 
 
-def TSBuildArchiveDownloadName(ts_count: int, ts_now: float) -> str:
+def TSBuildPromptFileName(ts_filename: str) -> str:
+    """``render.png`` -> ``render.txt``: the prompt named after its picture.
+
+    Mirrored by ``tsBuildPromptFileName`` in the panel, which names the file
+    of a single exported prompt; keep the two in step.
+    """
+    ts_name = str(ts_filename or "").strip()
+    ts_stem, ts_dot, _ts_suffix = ts_name.rpartition(".")
+    if not ts_dot or not ts_stem:
+        ts_stem = ts_name
+    return f"{ts_stem or 'prompt'}.txt"
+
+
+def TSBuildArchiveDownloadName(ts_count: int, ts_now: float, ts_noun: str = "files") -> str:
     ts_stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(ts_now))
-    return f"artius-browser-{ts_count}-files-{ts_stamp}.zip"
+    return f"artius-browser-{ts_count}-{ts_noun}-{ts_stamp}.zip"
 
 
 class TSArchiveService:
@@ -124,16 +137,61 @@ class TSArchiveService:
             if ts_added == 0:
                 self._TSUnlink(ts_partial)
                 return None
-            os.replace(ts_partial, ts_target)
-            ts_now = self.ts_clock()
-            ts_entry = TSArchiveEntry(
-                ts_path=ts_target,
-                ts_filename=TSBuildArchiveDownloadName(ts_added, ts_now),
-                ts_size_bytes=ts_target.stat().st_size,
-                ts_created_at=ts_now,
-            )
-            with self.ts_registry_lock:
-                self.ts_registry[ts_token] = ts_entry
+            return self._TSRegister(ts_token, ts_partial, ts_target, ts_added, ts_skipped, "files")
+
+    def TSBuildTextArchive(self, ts_members: list[tuple[str, str]]) -> dict | None:
+        """Pack ``(filename, text)`` pairs as UTF-8 text files.
+
+        Same token, registry and download route as :meth:`TSBuild`. Text is
+        deflated, unlike media: prompts shrink several times over. Returns
+        None when there is nothing to pack.
+        """
+        ts_encoded = [(ts_name, str(ts_text).encode("utf-8")) for ts_name, ts_text in ts_members]
+        if not ts_encoded:
+            return None
+        with self.ts_build_lock:
+            self.ts_directory.mkdir(parents=True, exist_ok=True)
+            self._TSSweep()
+            ts_expected = sum(len(ts_data) + TS_ARCHIVE_ENTRY_OVERHEAD_BYTES for _ts_name, ts_data in ts_encoded)
+            if ts_expected + TS_ARCHIVE_DISK_MARGIN_BYTES > self.ts_free_bytes(self.ts_directory):
+                TSLogVerbose("archive.no_space", expected_bytes=ts_expected)
+                raise TSArchiveNoSpaceError()
+            ts_token = secrets.token_hex(16)
+            ts_partial = self.ts_directory / f"{ts_token}.part.zip"
+            ts_target = self.ts_directory / f"{ts_token}.zip"
+            ts_date_time = time.localtime(self.ts_clock())[:6]
+            ts_used_names: set[str] = set()
+            try:
+                with zipfile.ZipFile(ts_partial, "w", compression=zipfile.ZIP_DEFLATED) as ts_zip:
+                    for ts_name, ts_data in ts_encoded:
+                        ts_info = zipfile.ZipInfo(TSBuildArchiveMemberName(ts_name, ts_used_names), date_time=ts_date_time)
+                        ts_info.compress_type = zipfile.ZIP_DEFLATED
+                        ts_zip.writestr(ts_info, ts_data)
+            except BaseException:
+                self._TSUnlink(ts_partial)
+                raise
+            return self._TSRegister(ts_token, ts_partial, ts_target, len(ts_encoded), 0, "prompts")
+
+    def _TSRegister(
+        self,
+        ts_token: str,
+        ts_partial: Path,
+        ts_target: Path,
+        ts_added: int,
+        ts_skipped: int,
+        ts_noun: str,
+    ) -> dict:
+        # Runs under the build lock, right after the partial file was written.
+        os.replace(ts_partial, ts_target)
+        ts_now = self.ts_clock()
+        ts_entry = TSArchiveEntry(
+            ts_path=ts_target,
+            ts_filename=TSBuildArchiveDownloadName(ts_added, ts_now, ts_noun),
+            ts_size_bytes=ts_target.stat().st_size,
+            ts_created_at=ts_now,
+        )
+        with self.ts_registry_lock:
+            self.ts_registry[ts_token] = ts_entry
         TSLogVerbose("archive.built", count=ts_added, skipped=ts_skipped, size_bytes=ts_entry.ts_size_bytes)
         return {
             "token": ts_token,

@@ -8,7 +8,7 @@ from typing import Any
 from aiohttp import web as TSWeb
 
 from .ts_3d_thumbnail import TSSave3DThumbnail
-from .ts_archive import TSArchiveEntry, TSArchiveNoSpaceError, TSArchiveService
+from .ts_archive import TSArchiveEntry, TSArchiveNoSpaceError, TSArchiveService, TSBuildPromptFileName
 from .ts_asset_catalog import TSAssetCatalogService
 from .ts_asset_processing import TSAssetProcessingService
 from .ts_browser_settings import TSBrowserSettingsService
@@ -624,6 +624,47 @@ class TSAssetBrowserRuntime:
             "filename": ts_archive["filename"],
             "count": ts_archive["count"],
             "skipped": ts_skipped + ts_archive["skipped"],
+            "size_bytes": ts_archive["size_bytes"],
+        }
+
+    def TSBuildPromptArchive(self, ts_asset_ids: list[int]) -> dict[str, Any]:
+        """One ZIP with each selected asset's positive prompt as ``<name>.txt``.
+
+        The text is the one the lightbox shows and ``P`` copies (see
+        ``TSResolveExportPromptText``). The prompt comes out of the file, so
+        the row passes the same root re-check as /file first. Assets that are
+        gone, outside the configured roots, or have no prompt are counted in
+        ``skipped``.
+        """
+        ts_unique_ids = list(dict.fromkeys(ts_asset_ids))
+        ts_members: list[tuple[str, str]] = []
+        ts_skipped = 0
+        for ts_asset_id in ts_unique_ids:
+            ts_row = self.ts_database.TSGetAssetById(ts_asset_id)
+            if ts_row is None:
+                ts_skipped += 1
+                continue
+            try:
+                self._TSAuthorizeAssetPath(ts_row)
+            except TSWeb.HTTPNotFound:
+                ts_skipped += 1
+                continue
+            ts_prompt_text = self.ts_asset_catalog.TSResolveExportPromptText(ts_row)
+            if not ts_prompt_text.strip():
+                ts_skipped += 1
+                continue
+            ts_members.append((TSBuildPromptFileName(str(ts_row["filename"] or "")), ts_prompt_text))
+        try:
+            ts_archive = self.ts_archive_service.TSBuildTextArchive(ts_members)
+        except TSArchiveNoSpaceError:
+            raise TSWeb.HTTPInsufficientStorage(reason="Not enough disk space for the archive") from None
+        if ts_archive is None:
+            raise TSWeb.HTTPNotFound(reason="No prompts to export")
+        return {
+            "url": f"/asset_browser/archive/{ts_archive['token']}",
+            "filename": ts_archive["filename"],
+            "count": ts_archive["count"],
+            "skipped": ts_skipped,
             "size_bytes": ts_archive["size_bytes"],
         }
 

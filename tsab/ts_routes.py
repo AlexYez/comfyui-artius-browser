@@ -38,6 +38,7 @@ TS_ROUTE_DEFINITIONS = (
     ("POST", "/asset_browser/delete", "TSHandleDelete"),
     ("POST", "/asset_browser/archive", "TSHandleArchiveBuild"),
     ("GET", "/asset_browser/archive/{token}", "TSHandleArchiveDownload"),
+    ("POST", "/asset_browser/prompt_archive", "TSHandlePromptArchiveBuild"),
     ("POST", "/asset_browser/favorite/{id}", "TSHandleFavorite"),
     ("POST", "/asset_browser/reveal/{id}", "TSHandleReveal"),
     ("POST", "/asset_browser/workflow/reveal", "TSHandleWorkflowReveal"),
@@ -382,6 +383,17 @@ async def TSHandleArchiveBuild(ts_runtime, ts_request):
         raise TSWeb.HTTPBadRequest(reason="Too many files")
     TSLogVerbose("route.archive.build", count=len(ts_asset_ids), path=ts_request.path)
     return TSWeb.json_response(await asyncio.to_thread(ts_runtime.TSBuildAssetArchive, ts_asset_ids))
+
+
+async def TSHandlePromptArchiveBuild(ts_runtime, ts_request):
+    ts_payload = await TSReadJsonObject(ts_request, ts_required=True)
+    ts_asset_ids = TSParseAssetIdList(ts_payload.get("ids", []))
+    if not ts_asset_ids:
+        raise TSWeb.HTTPBadRequest(reason="Expected at least one asset id")
+    if len(ts_asset_ids) > TS_ARCHIVE_MAX_ASSETS:
+        raise TSWeb.HTTPBadRequest(reason="Too many files")
+    TSLogVerbose("route.prompt_archive.build", count=len(ts_asset_ids), path=ts_request.path)
+    return TSWeb.json_response(await asyncio.to_thread(ts_runtime.TSBuildPromptArchive, ts_asset_ids))
 
 
 async def TSHandleArchiveDownload(ts_runtime, ts_request):

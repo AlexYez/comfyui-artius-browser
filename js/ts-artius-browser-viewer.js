@@ -1335,6 +1335,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                         <div class="ts-secondary-actions" id="ts-viewer-actions">
                         <button class="ts-open-new-tab" type="button"></button>
                         <button class="ts-show-in-folder" type="button"></button>
+                        <button class="ts-copy-path" type="button"></button>
                         <button class="ts-help-button" type="button">?</button>
                         <button class="ts-delete" type="button"></button>
                         </div>
@@ -1370,6 +1371,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsDownloadButton: this.shadowRoot.querySelector(".ts-download"),
             tsOpenInNewTabButton: this.shadowRoot.querySelector(".ts-open-new-tab"),
             tsShowInFolderButton: this.shadowRoot.querySelector(".ts-show-in-folder"),
+            tsCopyPathButton: this.shadowRoot.querySelector(".ts-copy-path"),
             tsDeleteButton: this.shadowRoot.querySelector(".ts-delete"),
             tsCloseButton: this.shadowRoot.querySelector(".ts-close"),
             tsCompareCloseButton: this.shadowRoot.querySelector(".ts-compare-close"),
@@ -1410,6 +1412,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 void tsRevealAssetInFolder(tsAsset);
             }
         });
+        this.tsRefs.tsCopyPathButton.addEventListener("click", () => void this.tsCopyCurrentPath());
         this.tsRefs.tsDeleteButton.addEventListener("click", () => void this.tsDeleteCurrent());
         this.tsRefs.tsHelpButton.addEventListener("click", () => this.tsToggleHelp(true));
         this.tsRefs.tsHelpClose.addEventListener("click", () => this.tsToggleHelp(false));
@@ -1439,6 +1442,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 this.tsClose();
             }
         });
+        // Ctrl+C on text selected here (a part of the prompt) belongs to the
+        // browser. ComfyUI's document-level "copy" handler sees the event
+        // retargeted to this host, takes it for a graph copy and replaces the
+        // clipboard with the selected nodes - the selected text never landed.
+        this.tsRefs.tsRoot.addEventListener("copy", (tsEvent) => tsEvent.stopPropagation());
         // The mouse's Back/Forward buttons step through the assets instead of
         // navigating the whole ComfyUI tab away.
         this.tsRefs.tsRoot.addEventListener("mouseup", (tsEvent) => {
@@ -2314,6 +2322,31 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }
     }
 
+    // The file's path on the machine running ComfyUI, as the file system
+    // spells it (native_path). `path` is the lower-cased database key; it is
+    // only the fallback for a card from before native_path existed.
+    async tsCopyCurrentPath() {
+        const tsAsset = this.tsItems[this.tsIndex];
+        const tsPath = String(tsAsset?.native_path || tsAsset?.path || "");
+        if (!tsPath) {
+            return;
+        }
+        const tsButton = this.tsRefs.tsCopyPathButton;
+        const tsCopied = await tsCopyText(tsPath);
+        if (!tsCopied) {
+            tsShowToast("error", this.tsT("toast.copyFailed", "Copy failed"), tsExplainError({ code: "CLIPBOARD" }));
+        } else if (!tsButton.getClientRects().length) {
+            tsShowToast("success", this.tsT("toast.pathCopied", "Path copied"));
+        } else if (!tsButton.dataset.copied) {
+            tsButton.dataset.copied = "true";
+            tsButton.textContent = this.tsT("toast.copied", "Copied");
+            window.setTimeout(() => {
+                delete tsButton.dataset.copied;
+                this.tsRender();
+            }, 1200);
+        }
+    }
+
     tsDownloadCurrent() {
         const tsAsset = this.tsItems[this.tsIndex];
         if (tsAsset) {
@@ -2502,6 +2535,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         tsLabelButton(this.tsRefs.tsDownloadButton, tsDownloadLabel, this.tsT("tooltip.viewerDownload", "Download the original file"));
         tsLabelButton(this.tsRefs.tsOpenInNewTabButton, this.tsT("button.openInNewTab", "Open In New Tab"), this.tsT("tooltip.viewerOpenTab", "Open the original file in a new browser tab"));
         tsLabelButton(this.tsRefs.tsShowInFolderButton, this.tsT("button.showInFolder", "Show In Folder"), this.tsT("tooltip.viewerShowInFolder", "Open the folder that holds this file, with the file selected"));
+        // The label is swapped for "Copied" for a moment after a click; a
+        // re-render in that window must not cut the confirmation short.
+        if (!this.tsRefs.tsCopyPathButton.dataset.copied) {
+            tsLabelButton(this.tsRefs.tsCopyPathButton, this.tsT("button.copyPath", "Copy Path"), this.tsT("tooltip.viewerCopyPath", "Copy the full path of this file on the computer running ComfyUI"));
+        } else {
+            tsLabelButton(this.tsRefs.tsCopyPathButton, this.tsT("toast.copied", "Copied"), this.tsT("tooltip.viewerCopyPath", "Copy the full path of this file on the computer running ComfyUI"));
+        }
         tsLabelButton(
             this.tsRefs.tsDeleteButton,
             this.tsT("button.delete", "Delete"),
@@ -2563,6 +2603,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             this.tsRefs.tsRoot.setAttribute?.("aria-labelledby", "ts-viewer-title");
         }
         this.tsRefs.tsOpenInNewTabButton.hidden = tsAsset.type === "3d";
+        this.tsRefs.tsCopyPathButton.hidden = !(tsAsset.native_path || tsAsset.path);
         this.tsRefs.tsDeleteButton.disabled = !tsAsset.allow_delete;
         if (!tsKeepStage) {
             this.tsRefs.tsStage.innerHTML = tsStageMarkup;

@@ -115,6 +115,16 @@ function tsCardIcon(tsAction) {
     return `<svg class="ts-action-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${tsCardIconPaths[tsAction]}</svg>`;
 }
 
+// "render.png" -> "render.txt". Mirrors TSBuildPromptFileName in
+// tsab/ts_archive.py, which names the files inside a prompt archive.
+function tsBuildPromptFileName(tsFilename) {
+    // Match Python str.strip(), including the Unicode control separators.
+    const tsName = String(tsFilename || "").replace(/^[\p{White_Space}\x1c-\x1f]+|[\p{White_Space}\x1c-\x1f]+$/gu, "");
+    const tsDot = tsName.lastIndexOf(".");
+    const tsStem = tsDot > 0 ? tsName.slice(0, tsDot) : tsName;
+    return `${tsStem || "prompt"}.txt`;
+}
+
 export class TSArtiusBrowserPanel extends HTMLElement {
     constructor() {
         super();
@@ -1108,6 +1118,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         <button class="ts-compare-selected" type="button" aria-describedby="ts-selection-status"></button>
                         <button class="ts-download-selected" type="button"></button>
                         <button class="ts-delete-selected" type="button" aria-describedby="ts-selection-status"></button>
+                        <button class="ts-export-prompts" type="button"></button>
+                        <button class="ts-copy-paths" type="button"></button>
                         <div id="ts-selection-status" class="ts-selection-status" role="status" aria-live="polite" hidden></div>
                         </div>
                         </div>
@@ -1231,6 +1243,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsRebuildCache: this.shadowRoot.querySelector(".ts-rebuild-cache"),
             tsCompareSelected: this.shadowRoot.querySelector(".ts-compare-selected"),
             tsDownloadSelected: this.shadowRoot.querySelector(".ts-download-selected"),
+            tsExportPrompts: this.shadowRoot.querySelector(".ts-export-prompts"),
+            tsCopyPaths: this.shadowRoot.querySelector(".ts-copy-paths"),
             tsDeleteSelected: this.shadowRoot.querySelector(".ts-delete-selected"),
             tsProgress: this.shadowRoot.querySelector(".ts-progress"),
             tsProgressFill: this.shadowRoot.querySelector(".ts-progress-fill"),
@@ -1433,6 +1447,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         });
         this.tsRefs.tsCompareSelected.addEventListener("click", () => this.tsCompareSelected());
         this.tsRefs.tsDownloadSelected.addEventListener("click", () => this.tsDownloadSelected());
+        this.tsRefs.tsExportPrompts.addEventListener("click", () => void this.tsExportPrompts(this.tsGetSelectedItems()));
+        this.tsRefs.tsCopyPaths.addEventListener("click", () => void this.tsCopyAssetPaths(this.tsGetSelectedItems(), this.tsRefs.tsCopyPaths));
         this.tsRefs.tsDeleteSelected.addEventListener("click", () => this.tsDeleteSelected());
         this.tsBindToolbarResizer();
         this.tsRefs.tsGalleryScroll.addEventListener("scroll", () => this.tsHandleGalleryScroll(), { passive: true });
@@ -1721,6 +1737,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsDeleteSelected.textContent = this.tsT("button.deleteSelected", "Delete Selected");
         this.tsRefs.tsDeleteSelected.title = this.tsT("tooltip.deleteSelected", "Delete selected assets from allowed roots.");
         this.tsRefs.tsDownloadSelected.title = this.tsT("tooltip.downloadSelected", "Download the selected files. Several files are packed into one ZIP archive.");
+        this.tsRefs.tsCopyPaths.title = this.tsT("tooltip.copyPaths", "Copy the full paths of the selected files, one per line, on the computer running ComfyUI.");
+        this.tsRefs.tsExportPrompts.title = this.tsT("tooltip.exportPrompts", "Save the prompts of the selected images as text files named after them. Several prompts are packed into one ZIP archive.");
         this.tsRenderSelectionButtons();
         this.tsRefs.tsToolbarResizer.title = this.tsT("tooltip.toolbarResize", "Drag to resize the toolbar.");
         this.tsRefs.tsGalleryContent.setAttribute("aria-label", this.tsT("aria.gallery", "Asset grid"));
@@ -1803,6 +1821,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsRebuildCache.hidden = tsWorkflowSection;
         this.tsRefs.tsCompareSelected.hidden = tsWorkflowSection;
         this.tsRefs.tsDownloadSelected.hidden = tsWorkflowSection;
+        this.tsRefs.tsExportPrompts.hidden = tsWorkflowSection;
+        this.tsRefs.tsCopyPaths.hidden = tsWorkflowSection;
         this.tsRefs.tsDeleteSelected.hidden = tsWorkflowSection;
         this.tsRefs.tsSearchScope.hidden = tsWorkflowSection;
         this.tsRefs.tsSearchScope.style.display = tsWorkflowHiddenDisplay;
@@ -1818,6 +1838,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsRebuildCache.style.display = tsWorkflowHiddenDisplay;
         this.tsRefs.tsCompareSelected.style.display = tsWorkflowHiddenDisplay;
         this.tsRefs.tsDownloadSelected.style.display = tsWorkflowHiddenDisplay;
+        this.tsRefs.tsExportPrompts.style.display = tsWorkflowHiddenDisplay;
+        this.tsRefs.tsCopyPaths.style.display = tsWorkflowHiddenDisplay;
         this.tsRefs.tsDeleteSelected.style.display = tsWorkflowHiddenDisplay;
         // Section changes keep the same density and let layout size itself.
         if (this.tsLastRenderedToolbarSection !== tsWorkflowSection) {
@@ -3697,6 +3719,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsRefs.tsDeleteSelected.textContent = tsDeleteText;
         }
         this.tsRenderDownloadButton(tsSelectedItems, tsWorkflowSection);
+        this.tsRenderExportPromptsButton(tsSelectedItems, tsWorkflowSection);
+        this.tsRenderCopyPathsButton(tsSelectedItems, tsWorkflowSection);
         this.tsRenderCompareButton(tsSelectedItems, tsWorkflowSection);
         const tsDeleteHint = tsSelectedItems.length > tsDeletableCount && !tsWorkflowSection
             ? this.tsT("selection.deleteSubset", "Can move {count} of {total} selected files to trash; deletion is disabled in the other folders.")
@@ -3799,6 +3823,134 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             window.clearTimeout(tsPreparingTimer);
             this.tsArchiveBusy = false;
             this.tsRenderSelectionButtons();
+        }
+    }
+
+    // Pictures always may carry a prompt (the detail fetch finds out); video
+    // and audio only when the card already says so - the same rule as "P".
+    tsResolvePromptExportItems(tsItems) {
+        return (Array.isArray(tsItems) ? tsItems : [])
+            .filter((tsItem) => tsItem && (tsItem.type === "image" || Boolean(tsItem.has_prompt)));
+    }
+
+    tsRenderExportPromptsButton(tsSelectedItems, tsWorkflowSection) {
+        const tsButton = this.tsRefs.tsExportPrompts;
+        if (!tsButton) {
+            return;
+        }
+        const tsCount = tsWorkflowSection ? 0 : this.tsResolvePromptExportItems(tsSelectedItems).length;
+        const tsLabel = this.tsT("button.exportPrompts", "Export Prompts");
+        let tsText = tsCount > 1 ? `${tsLabel} (${tsCount})` : tsLabel;
+        if (this.tsPromptExportBusy) {
+            tsText = this.tsT("status.archivePacking", "Packing...");
+        }
+        tsButton.disabled = tsCount === 0 || Boolean(this.tsPromptExportBusy);
+        if (tsButton.textContent !== tsText) {
+            tsButton.textContent = tsText;
+        }
+    }
+
+    // One asset -> "<name>.txt"; several -> one ZIP with a .txt per asset,
+    // built by the backend (POST /prompt_archive) and fetched like the
+    // "Download selected" archive.
+    async tsExportPrompts(tsAssets) {
+        this.tsClearActionFeedback();
+        const tsItems = this.tsResolvePromptExportItems(tsAssets);
+        if (tsItems.length === 0 || this.tsPromptExportBusy) {
+            return;
+        }
+        if (tsItems.length === 1) {
+            await this.tsExportSinglePrompt(tsItems[0]);
+            return;
+        }
+        this.tsPromptExportBusy = true;
+        this.tsRenderSelectionButtons();
+        try {
+            const tsResult = await tsPostJSON(`${tsRouteBase}/prompt_archive`, { ids: tsItems.map((tsItem) => tsItem.id) });
+            tsOpenDownload({ file_url: tsResult?.url, filename: tsResult?.filename || "artius-browser-prompts.zip" });
+            const tsSkipped = Number(tsResult?.skipped) || 0;
+            if (tsSkipped > 0) {
+                tsShowToast(
+                    "warn",
+                    this.tsT("toast.promptExportSkipped", "{count} selected files have no prompt and were left out").replace("{count}", String(tsSkipped)),
+                );
+            }
+        } catch (tsError) {
+            tsConsoleWarn("Timesaver Artius Browser failed to export prompts", tsError);
+            const tsStatus = String(tsError?.message || "").split(" ", 1)[0];
+            if (tsStatus === "404") {
+                tsShowToast("info", this.tsT("toast.noPromptsToExport", "None of the selected files has a prompt"));
+            } else if (tsStatus === "507") {
+                this.tsReportActionFailure(this.tsT("toast.archiveNoSpace", "Not enough disk space for the archive"), tsError);
+            } else {
+                this.tsReportActionFailure(this.tsT("toast.promptExportFailed", "Could not export the prompts"), tsError);
+            }
+        } finally {
+            this.tsPromptExportBusy = false;
+            this.tsRenderSelectionButtons();
+        }
+    }
+
+    async tsExportSinglePrompt(tsItem) {
+        const tsAsset = await this.tsEnsureAssetDetail(tsItem.id);
+        const tsPromptText = String(tsAsset?.prompt_text || "");
+        if (!tsPromptText.trim()) {
+            tsShowToast("info", this.tsT("toast.noPromptToExport", "This file has no prompt"));
+            return;
+        }
+        const tsURL = URL.createObjectURL(new Blob([tsPromptText], { type: "text/plain;charset=utf-8" }));
+        tsOpenDownload({ file_url: tsURL, filename: tsBuildPromptFileName(tsAsset.filename) });
+        // The click has handed the blob to the download manager; the URL
+        // itself is not needed after that.
+        window.setTimeout(() => URL.revokeObjectURL(tsURL), 60_000);
+    }
+
+    tsRenderCopyPathsButton(tsSelectedItems, tsWorkflowSection) {
+        const tsButton = this.tsRefs.tsCopyPaths;
+        if (!tsButton) {
+            return;
+        }
+        if (tsButton.dataset.copied) {
+            tsButton.textContent = this.tsT("toast.copied", "Copied");
+            return;
+        }
+        const tsCount = tsWorkflowSection ? 0 : tsSelectedItems.filter((tsItem) => tsItem?.native_path || tsItem?.path).length;
+        const tsLabel = this.tsT("button.copyPaths", "Copy Paths");
+        const tsText = tsCount > 1 ? `${tsLabel} (${tsCount})` : tsLabel;
+        tsButton.disabled = tsCount === 0;
+        if (tsButton.textContent !== tsText) {
+            tsButton.textContent = tsText;
+        }
+    }
+
+    // Paths on the machine running ComfyUI as the file system spells them
+    // (native_path; the lower-cased `path` key only as a fallback for cards
+    // from before it existed), in selection order, one per line.
+    async tsCopyAssetPaths(tsAssets, tsButton = null) {
+        const tsPaths = (Array.isArray(tsAssets) ? tsAssets : [])
+            .map((tsAsset) => String(tsAsset?.native_path || tsAsset?.path || ""))
+            .filter(Boolean);
+        if (tsPaths.length === 0) {
+            return;
+        }
+        const tsCopied = await tsCopyText(tsPaths.join("\n"));
+        if (!tsCopied || !tsButton?.isConnected) tsShowToast(
+            tsCopied ? "success" : "error",
+            tsCopied
+                ? (tsPaths.length > 1
+                    ? this.tsT("toast.pathsCopied", "{count} paths copied").replace("{count}", String(tsPaths.length))
+                    : this.tsT("toast.pathCopied", "Path copied"))
+                : this.tsT("toast.copyFailed", "Copy failed"),
+        );
+        if (tsCopied && tsButton?.isConnected && !tsButton.dataset.copied) {
+            // The button confirms where the eye already is; it re-renders
+            // with the current count once the moment is over.
+            tsButton.dataset.copied = "true";
+            tsButton.textContent = this.tsT("toast.copied", "Copied");
+            window.setTimeout(() => {
+                delete tsButton.dataset.copied;
+                this.tsRenderSelectionButtons();
+            }, 1200);
         }
     }
 
@@ -4142,6 +4294,27 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 tsDisabled: Boolean(this.tsArchiveBusy),
             });
         }
+        // Same scope rule as the ZIP above: the whole selection when the click
+        // landed inside it, otherwise just this card.
+        const tsPromptExportCount = this.tsResolvePromptExportItems(tsSelection).length;
+        if (tsPromptExportCount > 0) {
+            tsItems.push({
+                tsAction: "export-prompts",
+                tsSelection: tsSelectionCount > 1,
+                tsLabel: tsPromptExportCount > 1
+                    ? this.tsT("menu.exportPrompts", "Export prompts ({count})").replace("{count}", String(tsPromptExportCount))
+                    : this.tsT("menu.exportPrompt", "Export prompt"),
+                tsDisabled: Boolean(this.tsPromptExportBusy),
+            });
+        }
+        tsItems.push({
+            tsAction: "copy-paths",
+            tsSelection: tsSelectionCount > 1,
+            tsLabel: tsSelectionCount > 1
+                ? this.tsT("menu.copyPaths", "Copy paths ({count})").replace("{count}", String(tsSelectionCount))
+                : this.tsT("menu.copyPath", "Copy path"),
+            tsDisabled: !tsSelection.some((tsItem) => tsItem.native_path || tsItem.path),
+        });
         if (tsAsset.type !== "3d") {
             tsItems.push({ tsAction: "open-tab", tsLabel: this.tsT("menu.openInNewTab", "Open in new tab") });
         }
@@ -4357,6 +4530,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             void this.tsDownloadAssetsAsArchive(tsTargets);
         } else if (tsAction === "first-frame" || tsAction === "last-frame") {
             void tsSaveVideoFrame(tsAsset, tsAction === "first-frame" ? "first" : "last");
+        } else if (tsAction === "export-prompts") {
+            void this.tsExportPrompts(tsTargets);
+        } else if (tsAction === "copy-paths") {
+            void this.tsCopyAssetPaths(tsTargets);
         } else if (tsAction === "open-tab") {
             tsOpenAssetInNewTab(tsAsset);
         } else if (tsAction === "reveal") {

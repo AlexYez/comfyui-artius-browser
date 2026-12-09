@@ -123,3 +123,13 @@ class TSAssetCatalogService:
         ts_payload["models"] = TSResolveAssetModels(ts_row)
         ts_payload["technical_info"] = ts_technical_info
         return ts_payload
+
+    def TSResolveExportPromptText(self, ts_row) -> str:
+        """The positive prompt as the detail route reports it, for export."""
+        try:
+            ts_row = self.ts_ensure_metadata(ts_row) or ts_row
+        except Exception:
+            # Same degradation as the detail route: a file that vanished or
+            # will not decode falls back to what the row already holds.
+            TSLogger.warning("TS prompt export enrichment failed for asset %s", ts_row["id"], exc_info=True)
+        return TSResolveAssetPromptText(ts_row)

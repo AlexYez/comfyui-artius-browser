@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import Any
 from urllib.parse import quote
 
@@ -70,6 +71,22 @@ def _TSRowHasText(ts_row, ts_flag_column: str, ts_text_column: str) -> bool:
     return bool(str(TSRowValue(ts_row, ts_text_column, "") or ""))
 
 
+def TSBuildNativeAssetPath(ts_row, ts_root: dict[str, Any]) -> str:
+    """The asset's path as the file system spells it, for the user to copy.
+
+    ``path`` is the database key: resolved, ``os.path.normcase``'d and joined
+    with "/", so on Windows it reads "d:/aiapps/...". The configured root keeps
+    its spelling, and folder and filename come straight from the directory
+    walk, so joining those gives the real path with native separators. A row
+    whose root is no longer configured falls back to ``path``.
+    """
+    ts_root_path = str(ts_root.get("path") or "")
+    if not ts_root_path:
+        return str(ts_row["path"] or "")
+    ts_parts = [ts_part for ts_part in (str(ts_row["folder_path"] or ""), str(ts_row["filename"] or "")) if ts_part]
+    return os.path.normpath(os.path.join(ts_root_path, *ts_parts))
+
+
 def TSBuildAssetCard(ts_row, ts_roots: dict[str, dict[str, Any]], ts_preview_cache) -> dict[str, Any]:
     ts_root = ts_roots.get(str(ts_row["root_id"]), {})
     ts_has_prompt = _TSRowHasText(ts_row, "has_prompt", "prompt_text")
@@ -113,6 +130,7 @@ def TSBuildAssetCard(ts_row, ts_roots: dict[str, dict[str, Any]], ts_preview_cac
     return {
         "id": ts_row["id"],
         "path": ts_row["path"],
+        "native_path": TSBuildNativeAssetPath(ts_row, ts_root),
         "type": ts_row["type"],
         "filename": ts_row["filename"],
         "extension": ts_row["extension"],
