@@ -4,6 +4,12 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.19] - 2026-12-09
+
+### Fixed
+
+- Artius Browser stays available in the ComfyUI sidebar in App Mode. Dropping images, video, audio or 3D models fills the app's exposed compatible inputs. Mixed selections fill matching inputs, and incompatible drops leave the input unchanged.
+
 ## [1.20.18] - 2026-12-09
 
 ### Fixed

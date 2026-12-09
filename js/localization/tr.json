@@ -132,6 +132,7 @@
     "toast.copyFailed": "Kopyalama başarısız oldu.",
     "toast.deleteFailed": "Silme başarısız oldu.",
     "toast.workflowLoadFailed": "İş akışının yüklenmesi başarısız oldu.",
+    "toast.appDropIncompatible": "Bu uygulamada bu dosyayla uyumlu bir giriş yok.",
     "toast.assetLoadFailed": "Varlık ComfyUI'ye yüklenemedi.",
     "toast.revealFailed": "Dizin açılamadı.",
     "toast.workflowDeleteFailed": "İş akışını silme başarısız oldu.",

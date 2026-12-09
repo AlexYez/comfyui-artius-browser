@@ -132,6 +132,7 @@
     "toast.copyFailed": "کپی کردن شکست خورد.",
     "toast.deleteFailed": "حذف ناموفق شد.",
     "toast.workflowLoadFailed": "بارگذاری جریان کار شکست خورد.",
+    "toast.appDropIncompatible": "این برنامه ورودی سازگاری برای این فایل ندارد.",
     "toast.assetLoadFailed": "نمی‌توان دارایی را در ComfyUI بارگذاری کرد.",
     "toast.revealFailed": "نتوانست پوشه را باز کند.",
     "toast.workflowDeleteFailed": "حذف جریان کار با شکست مواجه شد.",

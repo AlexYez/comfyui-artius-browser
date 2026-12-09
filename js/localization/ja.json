@@ -236,6 +236,7 @@
     "button.lastFrame": "最後のフレーム（End）",
     "shortcuts.firstLastFrame": "最初 / 最後のフレーム",
     "shortcuts.wheelKey": "ホイール / + −",
+    "toast.appDropIncompatible": "このアプリには、このファイルに対応する入力がありません。",
     "toast.assetLoadFailed": "アセットを ComfyUI に読み込めませんでした",
     "toast.revealFailed": "ファイルの保存先フォルダーを開けませんでした",
     "aria.collapseFolder": "{name} を折りたたむ",

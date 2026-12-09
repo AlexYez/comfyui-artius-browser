@@ -132,6 +132,7 @@
     "toast.copyFailed": "A cópia falhou.",
     "toast.deleteFailed": "Excluir falhou na exclusão.",
     "toast.workflowLoadFailed": "Falha ao carregar o fluxo de trabalho.",
+    "toast.appDropIncompatible": "Este aplicativo não tem uma entrada compatível com o arquivo.",
     "toast.assetLoadFailed": "Não foi possível carregar o ativo no ComfyUI.",
     "toast.revealFailed": "Não foi possível abrir a pasta.",
     "toast.workflowDeleteFailed": "Falha ao excluir o fluxo de trabalho.",

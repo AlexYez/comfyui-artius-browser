@@ -634,6 +634,10 @@ export function tsEnsureSidebarIconStyle() {
             mask-position: center;
             vertical-align: middle;
         }
+        [data-ts-artius-app-drop] {
+            outline: 2px solid var(--primary, Highlight);
+            outline-offset: -2px;
+        }
     `;
     document.head.append(tsStyle);
 }
@@ -771,7 +775,7 @@ async function tsWaitForTargetWidget(tsNode, tsTarget, tsAttempts = 40) {
     return null;
 }
 
-async function tsApplyPathTargetToNode(tsNode, tsAsset, tsTarget) {
+async function tsApplyPathTargetToNode(tsNode, tsAsset, tsTarget, tsStillCurrent) {
     // The node reads the file straight off the ComfyUI machine, so there is no
     // copy into input/ and no combo list to keep in step - just the absolute
     // path the index already holds.
@@ -780,7 +784,7 @@ async function tsApplyPathTargetToNode(tsNode, tsAsset, tsTarget) {
         return false;
     }
     const tsWidget = await tsWaitForTargetWidget(tsNode, tsTarget);
-    if (!tsWidget) {
+    if (!tsWidget || tsStillCurrent?.() === false) {
         return false;
     }
     tsSetWidgetValue(tsNode, tsWidget, tsPathValue);
@@ -854,6 +858,28 @@ async function tsSyncNative3DNode(tsNode, tsAsset) {
         tsConsoleWarn("Timesaver Artius Browser failed to sync native Load3D node", tsError);
         return false;
     }
+}
+
+export async function tsLoadAppModeAsset(tsAsset, tsField, tsStillCurrent) {
+    const { tsNode, tsWidget, tsTarget } = tsField;
+    if (tsTarget.tsValueKind === "path") {
+        return tsApplyPathTargetToNode(tsNode, tsAsset, tsTarget, tsStillCurrent);
+    }
+    let tsValue;
+    if (tsAsset.type === "3d") {
+        tsValue = (await tsStage3DAssetForLoad3D(tsAsset.id))?.model_file;
+        if (tsValue && tsStillCurrent()) {
+            const { tsSubfolder } = tsSplitRelativePath(tsValue);
+            const tsResourceFolder = tsSubfolder.replace(/^3d\/?/i, "");
+            tsNode.properties ??= {};
+            tsNode.properties["Resource Folder"] = tsResourceFolder;
+        }
+    } else {
+        tsValue = await tsResolveNativeWidgetValue(tsAsset, tsNode);
+    }
+    if (!tsValue || !tsStillCurrent()) return false;
+    tsEnsureWidgetOptionValue(tsWidget, tsValue);
+    return tsSetWidgetValue(tsNode, tsWidget, tsValue);
 }
 
 async function tsResolveNativeWidgetValue(tsAsset, tsNode) {

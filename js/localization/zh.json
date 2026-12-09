@@ -236,6 +236,7 @@
     "button.lastFrame": "最后一帧（End）",
     "shortcuts.firstLastFrame": "第一帧 / 最后一帧",
     "shortcuts.wheelKey": "滚轮 / + −",
+    "toast.appDropIncompatible": "此应用没有与该文件兼容的输入项。",
     "toast.assetLoadFailed": "无法将资产加载到 ComfyUI",
     "toast.revealFailed": "无法打开文件所在的文件夹",
     "aria.collapseFolder": "折叠 {name}",

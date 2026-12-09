@@ -132,6 +132,7 @@
     "toast.copyFailed": "복사에 실패했습니다.",
     "toast.deleteFailed": "삭제 실패 삭제에 실패했습니다.",
     "toast.workflowLoadFailed": "워크플로를 로드하는 데 실패했습니다.",
+    "toast.appDropIncompatible": "이 앱에는 이 파일을 받는 입력 항목이 없습니다.",
     "toast.assetLoadFailed": "ComfyUI에 자산을 로드할 수 없습니다.",
     "toast.revealFailed": "폴더를 열 수 없습니다.",
     "toast.workflowDeleteFailed": "워크플로를 삭제하는 데 실패했습니다.",

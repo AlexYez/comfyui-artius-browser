@@ -132,6 +132,7 @@
     "toast.copyFailed": "La copia non è riuscita.",
     "toast.deleteFailed": "Cancellazione non riuscita.",
     "toast.workflowLoadFailed": "Impossibile caricare il flusso di lavoro.",
+    "toast.appDropIncompatible": "L’app non ha un campo compatibile con questo file.",
     "toast.assetLoadFailed": "Impossibile caricare la risorsa in ComfyUI.",
     "toast.revealFailed": "Impossibile aprire la cartella.",
     "toast.workflowDeleteFailed": "Eliminazione del flusso di lavoro non riuscita.",

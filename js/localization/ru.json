@@ -132,6 +132,7 @@
     "toast.copyFailed": "Не удалось скопировать",
     "toast.deleteFailed": "Не удалось удалить",
     "toast.workflowLoadFailed": "Не удалось загрузить воркфлоу",
+    "toast.appDropIncompatible": "В этом приложении нет поля для файла такого типа.",
     "toast.assetLoadFailed": "Не удалось загрузить ассет в ComfyUI",
     "toast.revealFailed": "Не удалось открыть папку",
     "toast.workflowDeleteFailed": "Не удалось удалить воркфлоу",

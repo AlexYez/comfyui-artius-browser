@@ -132,6 +132,7 @@
     "toast.copyFailed": "La copie a échoué.",
     "toast.deleteFailed": "La suppression a échoué.",
     "toast.workflowLoadFailed": "Échec du chargement du workflow.",
+    "toast.appDropIncompatible": "Cette application ne dispose d’aucune entrée compatible avec ce fichier.",
     "toast.assetLoadFailed": "Impossible de charger la ressource dans ComfyUI.",
     "toast.revealFailed": "Impossible d'ouvrir le dossier.",
     "toast.workflowDeleteFailed": "Échec de la suppression du workflow.",

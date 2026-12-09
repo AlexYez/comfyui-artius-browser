@@ -23,7 +23,7 @@ There is no separate frontend build: ComfyUI serves the JavaScript modules direc
 - **Images:** prompt/workflow inspection, zoom, wipe comparison and a comparison grid.
 - **Videos:** shared playback and frame stepping; two-video comparison switches between side-by-side and wipe.
 - **Autoscan:** completed generations index their named output files while the queue continues. Full-directory fallback scans wait for an idle queue.
-- **Library actions:** favorites, native drag-and-drop, downloads and deletion to the system trash.
+- **Library actions:** favorites, drag-and-drop onto graph loaders or compatible inputs in App Mode, downloads and deletion to the system trash.
 - **Appearance and language:** follow ComfyUI by default. Artius settings let you override the theme and language, choose an accent color and customize the toolbar. All 14 interface languages are included.
 
 Search starts in **Filename** mode. Switch to **Name and text** to include prompts and model names. The [guides](guides/README.md) cover formats, shortcuts, filters and troubleshooting. See the [changelog](CHANGELOG.md) for release history.

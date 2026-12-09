@@ -132,6 +132,7 @@
     "toast.copyFailed": "כתיבת ההעתקה נכשלה.",
     "toast.deleteFailed": "ההסרה נכשלה.",
     "toast.workflowLoadFailed": "לא ניתן היה לטעון את זרם העבודה.",
+    "toast.appDropIncompatible": "אין ביישום הזה קלט מתאים לקובץ.",
     "toast.assetLoadFailed": "לא ניתן היה לטעון את הנכס אל ComfyUI.",
     "toast.revealFailed": "לא ניתן היה לפתוח את התיקיה.",
     "toast.workflowDeleteFailed": "לא ניתן היה למחוק את זרימת העבודה.",

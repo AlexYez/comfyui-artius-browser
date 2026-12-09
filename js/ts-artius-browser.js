@@ -9,7 +9,9 @@ import {
     tsFetchJSON,
     tsGetRecentErrors,
     tsLoadLocale,
+    tsLoadAppModeAsset,
     tsPostJSON,
+    tsShowToast,
 } from "./ts-artius-browser-api.js";
 import {
     tsApiSettings,
@@ -20,6 +22,7 @@ import { tsApplyBrowserAppearance, tsBuildBrowserSettings, tsResolveBrowserLocal
 import { tsEnsurePanelElement, tsGetPanelSingleton } from "./ts-artius-browser-panel.js";
 import { tsStartGlobal3DThumbnailWorker } from "./ts-artius-browser-3d-worker.js";
 import { tsClaimExecutionRescan } from "./ts-artius-browser-rescan-claim.js";
+import { tsInstallAppModeBrowser } from "./ts-artius-browser-app-mode.js";
 import {
     TS_MAX_TRACKED_EXECUTION_FILES,
     tsExtractExecutedOutputPaths,
@@ -389,6 +392,16 @@ app.registerExtension({
         } else {
             tsConsoleWarn("Timesaver Artius Browser sidebar tab registration is unavailable in this ComfyUI build");
         }
+        tsInstallAppModeBrowser(app, {
+            tsGetStrings: () => tsBuildSidebarStrings(tsSidebarLocale),
+            tsLoad: tsLoadAppModeAsset,
+            tsReport: (tsReason, tsName) => {
+                const tsMessage = tsReason === "incompatible"
+                    ? tsT("toast.appDropIncompatible", "This app has no compatible input for the asset.")
+                    : tsT("toast.assetLoadFailed", "Could not load the asset into ComfyUI");
+                tsShowToast(tsReason === "incompatible" ? "warn" : "error", tsMessage, tsName);
+            },
+        });
 
         if (tsAutoscanEnabled) {
             window.setTimeout(async () => {

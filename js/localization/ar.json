@@ -132,6 +132,7 @@
     "toast.copyFailed": "فشل النسخ.",
     "toast.deleteFailed": "فشل الحذف.",
     "toast.workflowLoadFailed": "فشل في تحميل تدفق العمل.",
+    "toast.appDropIncompatible": "لا يوجد في هذا التطبيق حقل يقبل هذا الملف.",
     "toast.assetLoadFailed": "لم يتسن تحميل الأصول في ComfyUI.",
     "toast.revealFailed": "لم يتسن فتح المجلد.",
     "toast.workflowDeleteFailed": "فشل في حذف تدفق العمل.",

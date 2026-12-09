@@ -132,6 +132,7 @@
     "toast.copyFailed": "複製失敗",
     "toast.deleteFailed": "刪除失敗",
     "toast.workflowLoadFailed": "載入工作流失敗",
+    "toast.appDropIncompatible": "這個應用程式沒有與此檔案相容的輸入欄位。",
     "toast.assetLoadFailed": "無法將資產載入到 ComfyUI",
     "toast.revealFailed": "無法開啟檔案所在的資料夾",
     "toast.workflowDeleteFailed": "刪除工作流失敗",
