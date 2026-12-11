@@ -1,50 +1,45 @@
 # Artius Browser for ComfyUI
 
-Browse images, videos, audio, 3D assets and workflows from the ComfyUI sidebar. Preview and compare assets, inspect their metadata, and drag them into native loader nodes.
+Browse images, videos, audio, 3D assets, and saved workflows in the ComfyUI sidebar. Compare generations, recover the settings behind a result, and drag files straight into your graph or app.
 
-**Start here:** [User guides](guides/README.md) · [Русское руководство](guides/ru.md) · [Guía en español](guides/es.md) · [Integration API](INTEGRATION.md) · [Release history](CHANGELOG.md)
+**Guides** · [English](guides/en.md) · [简体中文](guides/zh.md) · [繁體中文](guides/zh-TW.md) · [Русский](guides/ru.md) · [日本語](guides/ja.md) · [한국어](guides/ko.md) · [Français](guides/fr.md) · [Español](guides/es.md) · [العربية](guides/ar.md) · [Türkçe](guides/tr.md) · [Português (Brasil)](guides/pt.md) · [فارسی](guides/fa.md) · [עברית](guides/he.md) · [Italiano](guides/it.md) · [Deutsch](guides/de.md)
 
-## Install and run
+## What you can do
 
-Find **Timesaver Artius Browser** in ComfyUI Manager, or install manually:
+- **Find and organize files.** Browse Input, Output, or additional folders. Use flat or tree view, include or exclude subfolders, sort by modification date, and show filenames under thumbnails. Switch from **Filename** to **Name and text** to also search prompts and model names. Autoscan picks up known output files as each generation finishes, even while the queue is running.
+- **Compare images and videos.** Inspect images at actual size, compare two with a wipe, or use a grid for three or four. Compare two videos side by side or with a wipe, and three or four in a grid. Video comparison shares playback and frame controls. Use the wheel to zoom and the middle button to pan together.
+- **Preview media and save video frames.** Hover over a compatible video to preview it without sound. Save the first or last frame from its thumbnail menu or pick any frame in Lightbox. The PNG goes in `Images/Extracted-Frames` inside ComfyUI's output directory. Audio has waveform previews, and 3D models open in ComfyUI's native viewer.
+- **Read generation metadata.** Lightbox puts the positive and negative prompts first. It reads ComfyUI metadata and compatible alternatives, including AUTOMATIC1111. When the saved output can be traced through the executed graph, it shows the primary sampler seed and the active models, starting with the base model, LoRAs in application order with recorded strengths, and any separate VAE. Copy the available prompts, parameters, or embedded workflow.
+- **Work with files directly.** Favorite files from the gallery or Lightbox, download selections, export prompts as text or ZIP, and copy full paths on the ComfyUI host. Deletion asks for confirmation and moves eligible files to the system trash. Drag media to the graph, existing loaders in Nodes 2.0, or compatible inputs in App Mode.
+- **Manage saved workflows.** Browse the current ComfyUI profile's workflows, sort them by folder category, or filter to **Opened** to find workflows already open in ComfyUI. Click one to open or activate its tab. Workflows without a preview get a cached procedural cover.
+- **Make it fit your workspace.** The theme and language follow ComfyUI by default. Artius Browser settings let you override either, choose an accent color, and select which toolbar controls appear. Assign **Open Artius Browser** a shortcut in ComfyUI's keybinding settings.
+
+## Screenshots
+
+| Dark theme | Light theme |
+| --- | --- |
+| [![Asset gallery beside the ComfyUI graph in dark mode](img/screenshots/assets-dark.png)](img/screenshots/assets-dark.png) | [![Asset gallery beside the ComfyUI graph in light mode](img/screenshots/assets-light.png)](img/screenshots/assets-light.png) |
+
+| Image comparison with a wipe | Side-by-side video comparison |
+| --- | --- |
+| [![Two images separated by a draggable divider in full-screen comparison](img/screenshots/image-wipe.png)](img/screenshots/image-wipe.png) | [![Two video previews with shared playback and frame controls](img/screenshots/video-side-by-side.png)](img/screenshots/video-side-by-side.png) |
+
+## Install
+
+Search for **Timesaver Artius Browser** in ComfyUI Manager. To install manually from the directory that contains ComfyUI, run the following commands.
 
 ```bash
 git clone https://github.com/AlexYez/comfyui-artius-browser ComfyUI/custom_nodes/comfyui-artius-browser
-pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
+python -m pip install -r ComfyUI/custom_nodes/comfyui-artius-browser/requirements.txt
 ```
 
-The command above uses an example ComfyUI installation directory. Restart ComfyUI, hard-refresh the page with `Ctrl+F5`, then open **Browser** in the sidebar. FFmpeg and ffprobe are optional but needed for video/audio probing and previews; see the [English guide](guides/en.md).
+Use the Python environment that runs ComfyUI. Restart ComfyUI, reload the page, then open **Browser** in the sidebar. For richer video and audio metadata, waveform previews, and media conversion, install FFmpeg and ffprobe on the ComfyUI host. See [formats and troubleshooting](guides/reference.md).
 
-There is no separate frontend build: ComfyUI serves the JavaScript modules directly. Package requirements and Registry identity live in [pyproject.toml](pyproject.toml).
+## Project links
 
-## What it does
+- [Guides by language](guides/README.md) and [formats, controls, and troubleshooting](guides/reference.md)
+- [Release history](CHANGELOG.md) and [integration API](INTEGRATION.md)
+- [Python backend](tsab/), [frontend modules](js/), and [GitHub Actions](.github/workflows/). ComfyUI serves the JavaScript directly. CI checks the backend and browser on Linux and macOS.
+- Maintainer checkout: start with local `AGENTS.md` for the development setup, tests, and release process. The full local check is `python scripts/check_release.py`.
 
-- **Assets and Workflows** have independent search, sorting, view and preview settings. Sort workflows by folder category, filter to open workflows, and click a card to open or activate its ComfyUI tab.
-- **Images:** prompt/workflow inspection, zoom, wipe comparison and a comparison grid.
-- **Videos:** shared playback, frame stepping, wheel zoom and middle-button panning. Two-video comparison switches between side-by-side and wipe.
-- **Autoscan:** completed generations index their named output files while the queue continues. Full-directory fallback scans wait for an idle queue.
-- **Library actions:** favorites, drag-and-drop onto graph loaders or compatible inputs in App Mode, downloads and deletion to the system trash.
-- **Export and copy:** save positive prompts as text or a ZIP for multiple assets, and copy full file paths from the gallery or Lightbox.
-- **Appearance and language:** follow ComfyUI by default. Artius settings let you override the theme and language, choose an accent color and customize the toolbar. All 14 interface languages are included.
-
-Search starts in **Filename** mode. Switch to **Name and text** to include prompts and model names. The [guides](guides/README.md) cover formats, shortcuts, filters and troubleshooting. See the [changelog](CHANGELOG.md) for release history.
-
-## Repository map and development
-
-| Entry | Purpose |
-|---|---|
-| [__init__.py](__init__.py) | ComfyUI extension entry point; no custom loader nodes |
-| [tsab/](tsab/) | Python routes, indexing, metadata, storage and previews |
-| [js/](js/) | Sidebar, media viewers, native integration and localization |
-| [INTEGRATION.md](INTEGRATION.md) | Stable contracts for other node packs |
-| [.github/workflows/](.github/workflows/) | Public CI and Registry publishing |
-
-Public CI checks Python syntax/lint, JavaScript syntax and release metadata/localization. A version change on `main` triggers the gated Registry publish workflow; publishing requires maintainer credentials.
-
-The owner's full development checkout also contains private `AGENTS.md`, `CLAUDE.md`, `doc/README.md`, `project_memory/MEMORY.md`, `scripts/` and `tests/`. These are intentionally excluded from the public repository. Start with `AGENTS.md` there: it links architecture, build/test/run/release instructions, configuration/log locations and failure diagnosis. The full local gate is `python scripts/check_release.py`; its scripts and test suites are not included in a public clone.
-
-Keep filesystem containment, trash-only deletion, stable native integration and separate Assets/Workflows state intact. For a typical missing-output problem, check Autoscan, the selected root and active filters, then use **Rescan**; collect [diagnostics](guides/README.md#diagnostics) if the failure persists.
-
-## License
-
-[MIT](LICENSE.txt). [Repository and issue tracker](https://github.com/AlexYez/comfyui-artius-browser).
+[MIT license](LICENSE.txt)

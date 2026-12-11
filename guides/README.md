@@ -1,58 +1,43 @@
-# Руководства Artius Browser
+# Artius Browser guides
 
-Выберите язык руководства. [Вход в проект](../README.md) · [История релизов](../CHANGELOG.md) · [Контракт интеграции](../INTEGRATION.md)
+[Project overview](../README.md) · [Release history](../CHANGELOG.md) · [Integration API](../INTEGRATION.md)
 
-| Язык | Содержание |
-|---|---|
-| [English](en.md) | Установка, возможности, управление и типовые проблемы |
-| [Русский](ru.md) | Установка, возможности, управление и типовые проблемы |
-| [Español](es.md) | Instalación, funciones, controles y resolución de problemas |
-| [中文](zh.md) | 安装、功能、操作和故障排查 |
-| [日本語](ja.md) | インストール、機能、操作、トラブルシューティング |
-| [한국어](ko.md) | 설치, 기능, 조작 및 문제 해결 |
-| [Deutsch](de.md) | Installation, Funktionen, Bedienung und Fehlerbehebung |
-| [Italiano](it.md) | Installazione, funzionalità, comandi e problemi comuni |
-| [Français](fr.md) | Installation, fonctions, commandes et dépannage |
-| [Português](pt.md) | Instalação, funções, controlos e resolução de problemas |
+Choose a language for the feature overview, installation, and first steps.
+
+| Language | Guide |
+| --- | --- |
+| [English](en.md) | Install, browse, compare, and reuse assets |
+| [简体中文](zh.md) | 安装、浏览、对比和复用素材 |
+| [繁體中文](zh-TW.md) | 安裝、瀏覽、比較及重複使用素材 |
+| [Русский](ru.md) | Установка, просмотр, сравнение и повторное использование файлов |
+| [日本語](ja.md) | インストール、素材の閲覧・比較・再利用 |
+| [한국어](ko.md) | 설치, 에셋 탐색·비교·재사용 |
+| [Français](fr.md) | Installer, parcourir, comparer et réutiliser les fichiers |
+| [Español](es.md) | Instalar, explorar, comparar y reutilizar archivos |
+| [العربية](ar.md) | التثبيت وتصفح الملفات ومقارنتها وإعادة استخدامها |
+| [Türkçe](tr.md) | Kurulum, dosyalara göz atma, karşılaştırma ve yeniden kullanım |
+| [Português (Brasil)](pt.md) | Instalação, navegação, comparação e reutilização de arquivos |
+| [فارسی](fa.md) | نصب، مرور، مقایسه و استفادۀ دوباره از فایل‌ها |
+| [עברית](he.md) | התקנה, עיון, השוואה ושימוש חוזר בקבצים |
+| [Italiano](it.md) | Installare, sfogliare, confrontare e riutilizzare i file |
+
+[Deutsch](de.md) is available as an additional guide translation.
 
 <a id="released-and-local-changes"></a>
+<a id="current-features"></a>
+<a id="настройка-библиотеки"></a>
+<a id="установка-и-сведения-о-среде"></a>
 
 ## Current features
 
-Возможности ниже описаны для версии 1.20.17. Номер текущего выпуска указан в [pyproject.toml](../pyproject.toml), история изменений — в [CHANGELOG.md](../CHANGELOG.md).
+See the [feature overview](../README.md#what-you-can-do) and [screenshots](../README.md#screenshots).
 
-- **Workflows.** Библиотека берётся из профиля ComfyUI. Один клик открывает workflow или переключается на его вкладку, сохраняя правки. Фильтр **Открытые** оставляет файлы, уже открытые во вкладках. Сортировка **Категория** учитывает папки и подпапки, а файлы из корня оставляет в конце. Для workflow без собственного превью браузер рисует SVG-обложку и хранит её по имени файла между перезагрузками.
-- **Видео.** Наведение запускает миниатюру без звука, если браузер воспроизводит исходный файл. После выбора двух видео в сравнении доступны режимы **Рядом** и **Шторка** с общим воспроизведением. Для трёх и четырёх клипов используется сетка. Кадры из одиночного видео сохраняются в `output/Images/Extracted-Frames`.
-- **Метаданные.** Позитивный и негативный промпты находятся вверху лайтбокса. Для ComfyUI браузер использует данные выполненного графа, когда они доступны. В списке моделей сначала идёт базовая модель, затем LoRA в порядке применения с известными силами, затем отдельный VAE. Если браузер определил основной сэмплер, показывается его сид.
-- **Настройки Artius Browser в ComfyUI.** Тема и язык по умолчанию следуют за ComfyUI. В настройках можно выбрать собственный язык, светлую или тёмную тему, предустановленный или произвольный цвет акцента и видимые пункты верхней панели. В узкой панели сортировка, размер миниатюр и вид списка собраны в меню **Вид**.
-- **Обновления.** Браузер сверяет установленную версию с GitHub и обращается к Comfy Registry, если GitHub недоступен. Бейдж обновления открывает GitHub-репозиторий.
-- Autoscan индексирует названные output-файлы после каждого завершённого prompt, даже если очередь ещё работает. Запросы сериализованы; быстрые результаты могут объединяться. Полный обход папки остаётся fallback после завершения очереди, когда пути неизвестны, tracker переполнен или точечная индексация не удалась.
-- По умолчанию действует поиск «По имени». Режим «По имени и тексту» включает поиск по именам файлов, промптам и названиям моделей через `search_scope=all`.
-- Указанная в переводах формула автоматического числа workers относится к FFmpeg/ffprobe. Hash-пул задаётся отдельно. Проверяемые значения находятся в [ts_settings.py](../tsab/ts_settings.py), а не в результатах старого замера скорости.
+<a id="сброс-индекса-и-полный-сброс"></a>
 
-### Настройка библиотеки
+## Reference
 
-- В параметрах вида можно показать имена под миниатюрами и выбрать сортировку **Дата изменения**. На узкой панели эти параметры находятся в меню **Вид**. В режиме дерева пункт **Включая подпапки** появляется при выборе папки и определяет, показывать ли её вложенные файлы.
-- Звезда в Lightbox меняет то же избранное, что и звезда в галерее. Перемещение в системную корзину требует подтверждения и при работе с клавиатуры.
-- Назначьте сочетание команде **Открыть Artius Browser** в настройках горячих клавиш ComfyUI. Для оформления в `user.css` можно задать `--ts-control-radius` и `--ts-card-radius` на `ts-artius-browser-panel`.
-
-
-## Сброс индекса и полный сброс
-
-Для обычного пересоздания индекса/превью используйте **Rebuild Cache**. Этот путь вызывает `TSResetIndex` и очищает генерируемый кэш; таблица `asset_favorites` не входит в reset SQL, а `config.json` не удаляется. Источники: [TSScanService](../tsab/ts_scan_service.py), [reset SQL](../tsab/ts_db_schema.py).
-
-Удаление всего каталога хранения — отдельный полный сброс с потерей находящихся в нём настроек и избранного. Сначала остановите ComfyUI и сохраните резервную копию каталога, если эти данные нужны. Типовой путь в переводах предполагает стандартный output; реальный root вычисляет [TSStoragePaths](../tsab/ts_storage.py) из output-каталога ComfyUI. Не удаляйте папку исходных ассетов вместо служебного каталога.
-
-## Установка и сведения о среде
-
-Используйте ComfyUI Manager по имени **Timesaver Artius Browser** или Git-инструкции выбранного языка. Минимальные версии и runtime-зависимости определены в [pyproject.toml](../pyproject.toml) и [requirements.txt](../requirements.txt). После установки/изменения Python перезапустите ComfyUI и обновите страницу; после обновления только JS нужен reload браузера.
-
-Тексты о скоростях и результатах прежних аудитов не являются гарантией производительности на любой машине. Например, проверка автоскана от 2026-10-31 использовала короткий image workflow и небольшой WebM; её результаты нельзя автоматически переносить на полную H3 video generation.
+[Formats, controls, and troubleshooting](reference.md) · [Rebuild the index and preview cache](reference.md#reset)
 
 ## Diagnostics
 
-Для повторяющегося сбоя сохраните вывод терминала, из которого запущен ComfyUI. Расширение использует его logging; собственного обязательного файла журнала не задаёт, а перенаправление в файл зависит от запуска ComfyUI.
-
-В той же установке откройте `GET /asset_browser/version`: ошибки frontend находятся во вложенном массиве `diagnostics.client_errors`, сведения об инструментах — в `diagnostics.tools`, память процесса — в `diagnostics.memory`. Кольцо ошибок текущей вкладки также доступно через `window.tsArtiusBrowser.getRecentErrors()` в консоли браузера. Эти данные помогают отличить проблему события/индексации от отсутствующего FFmpeg или ошибки превью.
-
-Структура ответа задана в [TSHandleVersion](../tsab/ts_routes.py), а диагностические поля собирает [TSCollectDiagnostics](../tsab/ts_runtime.py). Подробная инженерная диагностика входит в приватный development checkout; для пользовательского bug report достаточно перечисленных общедоступных данных и шагов воспроизведения.
+[Collect the ComfyUI logs and version diagnostics](reference.md#diagnostics) before reporting a repeatable problem.
