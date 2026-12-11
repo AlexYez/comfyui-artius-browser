@@ -312,6 +312,7 @@
     "error.invalidRequest": "בדוק את ערכי הבחירה והמסנן, ולאחר מכן נסה שוב.",
     "error.retry": "נסה את הפעולה שוב. אם היא ממשיכה להכשל, בדוק את יומן ComfyUI לפרטים נוספים. נסה את הפעולה שוב.",
     "error.clipboard": "השאר את הלשונית הזו פעילה ותאפשר גישה למקלדת בדפדפן, ואז נסה שוב.",
+    "error.clipboardHttp": "הדפדפן חסם העתקה דרך HTTP. יש לפתוח את ComfyUI דרך HTTPS ולנסות שוב.",
     "selection.deleteSubset": "אפשר להעביר לאשפה {count} מתוך {total} קבצים. המחיקה מושבתת בתיקיות האחרות.",
     "selection.deleteCount": "העברה לאשפה ({count})",
     "selection.count": "נבחרו: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "אין תהליכי עבודה פתוחים התואמים למסננים הנוכחיים.",
     "empty.openedAllFolders": "הצגת תהליכי עבודה פתוחים מכל התיקיות",
     "button.workflowShowAll": "הצגת כל תהליכי העבודה",
-    "badge.workflowOpened": "פתוח"
+    "badge.workflowOpened": "פתוח",
+    "sort.mtime": "תאריך שינוי",
+    "toggle.showFilenames": "הצגת שמות קבצים",
+    "toggle.includeSubfolders": "כולל תיקיות משנה",
+    "button.cancel": "ביטול",
+    "confirm.deleteFile": "להעביר את הקובץ הזה לסל המיחזור?",
+    "health.incompleteScan": "תיקיות לא זמינות: {count}. ייתכן שחלק מהתמונות הממוזערות אינן מעודכנות.",
+    "command.openBrowser": "פתיחת Artius Browser"
 }

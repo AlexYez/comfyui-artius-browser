@@ -2,7 +2,7 @@
 
 Browse images, videos, audio, 3D assets and workflows from the ComfyUI sidebar. Preview and compare assets, inspect their metadata, and drag them into native loader nodes.
 
-**Start here:** [User guides](guides/README.md) · [Русское руководство](guides/ru.md) · [Integration API](INTEGRATION.md) · [Release history](CHANGELOG.md)
+**Start here:** [User guides](guides/README.md) · [Русское руководство](guides/ru.md) · [Guía en español](guides/es.md) · [Integration API](INTEGRATION.md) · [Release history](CHANGELOG.md)
 
 ## Install and run
 

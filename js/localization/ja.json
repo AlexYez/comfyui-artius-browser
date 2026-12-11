@@ -312,6 +312,7 @@
     "error.invalidRequest": "選択したファイルとフィルターの値を確認してから再試行してください。",
     "error.retry": "もう一度お試しください。失敗が続く場合は ComfyUI のログを確認してください。",
     "error.clipboard": "このタブをアクティブにし、ブラウザーのクリップボードへのアクセスを許可してから再試行してください。",
+    "error.clipboardHttp": "ブラウザーが HTTP でのコピーをブロックしました。ComfyUI を HTTPS で開き直して、再試行してください。",
     "selection.deleteSubset": "選択した {total} 個のうち {count} 個をゴミ箱に移動できます。他のフォルダーでは削除が無効です。",
     "selection.deleteCount": "ごみ箱に移動（{count} 件）",
     "selection.count": "選択中：{count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "現在のフィルターに一致する開いているワークフローがありません。",
     "empty.openedAllFolders": "すべてのフォルダーの開いているワークフローを表示",
     "button.workflowShowAll": "すべてのワークフローを表示",
-    "badge.workflowOpened": "開いている"
+    "badge.workflowOpened": "開いている",
+    "sort.mtime": "更新日時",
+    "toggle.showFilenames": "ファイル名を表示",
+    "toggle.includeSubfolders": "サブフォルダーを含める",
+    "button.cancel": "キャンセル",
+    "confirm.deleteFile": "このファイルをごみ箱に移動しますか？",
+    "health.incompleteScan": "アクセスできないフォルダー: {count} 件。一部のサムネイルが更新されていない可能性があります。",
+    "command.openBrowser": "Artius Browser を開く"
 }

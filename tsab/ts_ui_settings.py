@@ -10,7 +10,7 @@ from .ts_settings import TS_DEFAULT_PREVIEW_SIZE, TS_PREVIEW_SIZE_MAX, TS_PREVIE
 
 TS_BROWSER_SECTIONS = {"assets", "workflows"}
 TS_VIEW_MODES = {"flat", "tree"}
-TS_ASSET_SORT_KEYS = {"created_at", "filename", "size_bytes"}
+TS_ASSET_SORT_KEYS = {"created_at", "mtime", "filename", "size_bytes"}
 TS_WORKFLOW_SORT_KEYS = {"created_at", "filename", "folder_path"}
 TS_SORT_DIRECTIONS = {"asc", "desc"}
 TS_ASSET_TYPES = {"image", "video", "audio", "3d"}
@@ -131,6 +131,8 @@ _TS_UI_SETTINGS = {
     "asset_search": _TSUISetting(TSBoundedString),
     "asset_search_scope": _TSUISetting(partial(TSNormalizeChoice, ts_allowed_values=TS_SEARCH_SCOPES, ts_default="filename")),
     "asset_favorites_only": _TSUISetting(partial(TSCoerceConfigBoolean, ts_default=False)),
+    "asset_include_subfolders": _TSUISetting(partial(TSCoerceConfigBoolean, ts_default=True)),
+    "asset_show_filenames": _TSUISetting(partial(TSCoerceConfigBoolean, ts_default=False)),
     "workflow_sort_key": _TSUISetting(partial(TSNormalizeChoice, ts_allowed_values=TS_WORKFLOW_SORT_KEYS, ts_default="created_at")),
     "workflow_sort_direction": _TS_SORT_DIRECTION,
     "workflow_preview_size": _TS_PREVIEW_SIZE,

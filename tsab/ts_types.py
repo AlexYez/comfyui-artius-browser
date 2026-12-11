@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -87,6 +87,8 @@ class TSScanStatus:
     ts_started_at: float | None
     ts_completed_at: float | None
     ts_error: str | None
+    ts_unreadable_folders: list[str] = field(default_factory=list)
+    ts_unreadable_folder_count: int = 0
 
     def TSAsDict(self) -> dict[str, Any]:
         return {
@@ -103,4 +105,6 @@ class TSScanStatus:
             "started_at": self.ts_started_at,
             "completed_at": self.ts_completed_at,
             "error": self.ts_error,
+            "unreadable_folders": list(self.ts_unreadable_folders),
+            "unreadable_folder_count": self.ts_unreadable_folder_count,
         }

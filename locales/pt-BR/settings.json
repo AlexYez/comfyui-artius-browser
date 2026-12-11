@@ -128,5 +128,11 @@
   },
   "ArtiusBrowser_Toolbar_OpenedWorkflows": {
     "name": "Abertos"
+  },
+  "ArtiusBrowser_Toolbar_ShowFilenames": {
+    "name": "Mostrar nomes de arquivos"
+  },
+  "ArtiusBrowser_Toolbar_IncludeSubfolders": {
+    "name": "Incluir subpastas"
   }
 }

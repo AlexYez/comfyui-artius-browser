@@ -310,6 +310,21 @@ function tsHandleComfyLocaleChange() {
 
 app.registerExtension({
     name: tsProjectSettings.extensionId,
+    commands: [{
+        id: "ArtiusBrowser.Open",
+        label: () => tsT("command.openBrowser", "Open Artius Browser"),
+        function: () => {
+            const tsTabId = tsProjectSettings.sidebarId;
+            const tsSidebar = app?.extensionManager?.sidebarTab;
+            if (tsSidebar?.activeSidebarTabId === tsTabId) return;
+            if (typeof tsSidebar?.toggleSidebarTab === "function") {
+                tsSidebar.toggleSidebarTab(tsTabId);
+            } else {
+                const tsButton = document.querySelector(`[data-testid="${tsTabId}-tab-button"]`);
+                if (tsButton && tsButton.getAttribute("aria-pressed") !== "true" && !tsButton.classList.contains("side-bar-button-selected")) tsButton.click();
+            }
+        },
+    }],
     settings: tsBuildBrowserSettings(tsHandleComfyLocaleChange, () => tsGetPanelSingleton(false)?.tsSyncToolbarPreferences()),
     async setup() {
         tsApplyBrowserAppearance();

@@ -312,6 +312,7 @@
     "error.invalidRequest": "انتخاب و مقادیر فیلتر را بررسی کنید، سپس دوباره سعی کنید.",
     "error.retry": "دوباره اقدام را امتحان کنید. اگر همچنان شکست بخورد، Log ComfyUI را برای جزئیات بررسی کنید.",
     "error.clipboard": "این تب را فعال نگه دارید و اجازه دسترسی به تخته یادداشت در مرورگر را بدهید، سپس دوباره سعی کنید.",
+    "error.clipboardHttp": "مرورگر کپی‌کردن از طریق HTTP را مسدود کرد. ComfyUI را از طریق HTTPS باز کنید و دوباره تلاش کنید.",
     "selection.deleteSubset": "می‌توان {count} مورد از {total} را به سطل زباله منتقل کرد. حذف در پوشه‌های دیگر غیرفعال است.",
     "selection.deleteCount": "انتقال به سطل زباله ({count})",
     "selection.count": "انتخاب‌شده: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "هیچ گردش‌کار بازی با فیلترهای فعلی مطابقت ندارد.",
     "empty.openedAllFolders": "نمایش گردش‌کارهای باز همهٔ پوشه‌ها",
     "button.workflowShowAll": "نمایش همهٔ گردش‌کارها",
-    "badge.workflowOpened": "باز"
+    "badge.workflowOpened": "باز",
+    "sort.mtime": "تاریخ ویرایش",
+    "toggle.showFilenames": "نمایش نام فایل‌ها",
+    "toggle.includeSubfolders": "شامل زیرپوشه‌ها",
+    "button.cancel": "لغو",
+    "confirm.deleteFile": "این فایل به سطل زباله منتقل شود؟",
+    "health.incompleteScan": "پوشه‌های غیرقابل‌دسترسی: {count}. ممکن است بعضی بندانگشتی‌ها به‌روز نباشند.",
+    "command.openBrowser": "باز کردن Artius Browser"
 }

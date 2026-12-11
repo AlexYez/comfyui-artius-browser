@@ -128,5 +128,11 @@
   },
   "ArtiusBrowser_Toolbar_OpenedWorkflows": {
     "name": "Açık"
+  },
+  "ArtiusBrowser_Toolbar_ShowFilenames": {
+    "name": "Dosya adlarını göster"
+  },
+  "ArtiusBrowser_Toolbar_IncludeSubfolders": {
+    "name": "Alt klasörleri dahil et"
   }
 }

@@ -128,5 +128,11 @@
   },
   "ArtiusBrowser_Toolbar_OpenedWorkflows": {
     "name": "بازشده‌ها"
+  },
+  "ArtiusBrowser_Toolbar_ShowFilenames": {
+    "name": "نمایش نام فایل‌ها"
+  },
+  "ArtiusBrowser_Toolbar_IncludeSubfolders": {
+    "name": "شامل زیرپوشه‌ها"
   }
 }

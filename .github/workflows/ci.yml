@@ -1,21 +1,25 @@
 name: CI
 
-# Lightweight checks for the public runtime set (tsab/ + js/). The private test
-# and characterization suites live only in the maintainer's working copy, so CI
-# verifies what the public repository actually ships: the backend byte-compiles
-# and lints clean, and every frontend module parses.
+# Verify the public runtime using synthetic data on runners. The maintainer's
+# test suites and fixtures are kept in the local working copy.
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/ci-*']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   backend:
-    name: Backend (compile + lint)
-    runs-on: ubuntu-latest
+    name: Backend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,6 +35,79 @@ jobs:
           python -m pip install "ruff==0.15.12" "pyflakes==3.4.0"
           python -m ruff check tsab __init__.py
           python -m pyflakes tsab __init__.py
+      - name: Install runtime dependencies and media tools
+        run: |
+          python -m pip install -r requirements.txt aiohttp pillow
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            if [ "$RUNNER_OS" = macOS ]; then
+              brew install ffmpeg
+            else
+              sudo apt-get update
+              sudo apt-get install -y ffmpeg
+            fi
+          fi
+          ffmpeg -version | sed -n '1p'
+          ffprobe -version | sed -n '1p'
+      - name: Index, preview, export and trash synthetic files
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from types import SimpleNamespace
+
+          from PIL import Image, PngImagePlugin
+
+          with TemporaryDirectory(prefix="artius-ci-") as directory:
+              base = Path(directory).resolve()
+              output = base / "output"
+              image = output / "Samples" / "Lighthouse.png"
+              image.parent.mkdir(parents=True)
+              (base / "input").mkdir()
+              sys.modules["folder_paths"] = SimpleNamespace(
+                  base_path=str(base),
+                  get_output_directory=lambda: str(output),
+                  get_input_directory=lambda: str(base / "input"),
+              )
+              from tsab.ts_runtime import TSAssetBrowserRuntime
+
+              metadata = PngImagePlugin.PngInfo()
+              metadata.add_text("parameters", "A lighthouse\nNegative prompt: blur\nSteps: 20, Sampler: Euler, Seed: 42, Size: 80x48")
+              Image.new("RGB", (80, 48), "navy").save(image, pnginfo=metadata)
+              clip = output / "Clip.mp4"
+              prompt = {"1": {"class_type": "CLIPTextEncode", "inputs": {"text": "A painted sky"}}}
+              comment = json.dumps({"prompt": prompt, "workflow": {"nodes": []}})
+              subprocess.run([
+                  "ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "color=s=80x48:r=4:d=1",
+                  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart+use_metadata_tags",
+                  "-metadata", f"comment={comment}", str(clip),
+              ], check=True)
+              runtime = TSAssetBrowserRuntime()
+              runtime.ts_indexer.TSRunScanSync()
+              assets = {asset["filename"]: asset for asset in runtime.TSQueryAssets("", {}, None, 25)["items"]}
+              assert set(assets) == {"Lighthouse.png", "Clip.mp4"}, assets.keys()
+              picture = assets["Lighthouse.png"]
+              video = assets["Clip.mp4"]
+              assert picture["has_preview"] and video["has_preview"]
+              assert runtime.TSGetAssetDetail(picture["id"])["prompt_text"] == "A lighthouse"
+              detail = runtime.TSGetAssetDetail(video["id"])
+              assert detail["prompt_text"] == "A painted sky" and detail["workflow_text"]
+              folder = runtime.TSQueryAssets("", {
+                  "root_ids": ["output"], "folder": "Samples", "include_subfolders": False, "sort_key": "mtime",
+              }, None, 25)
+              assert [item["id"] for item in folder["items"]] == [picture["id"]]
+              frame = runtime.TSSaveVideoFrame(video["id"], "first", None, 0)
+              assert frame["indexed"] and frame["path"] == "Images/Extracted-Frames/Clip_frame_000000.png", frame
+              with Image.open(output / frame["path"]) as saved:
+                  assert saved.size == (80, 48)
+              deleted = runtime.TSDeleteAssets([picture["id"]])
+              assert deleted["deleted"] == [picture["id"]] and not image.exists(), deleted
+              assert runtime.TSGetAssetDetail(picture["id"]) is None
+              runtime.ts_database.TSGetConnection().close()
+          print("Index, previews, embedded prompts, folder filter, frame save and system trash passed")
+          PY
 
   frontend:
     name: Frontend (syntax)
@@ -44,3 +121,150 @@ jobs:
         run: |
           set -eo pipefail
           find js -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+
+  browser:
+    name: Browser (${{ matrix.os }}, ${{ matrix.engine }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, engine: chromium }
+          - { os: ubuntu-24.04, engine: firefox }
+          - { os: macos-15, engine: chromium }
+          - { os: macos-15, engine: webkit }
+    env:
+      BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/artius-ci" --no-save playwright@1.59.1
+          playwright="$RUNNER_TEMP/artius-ci/node_modules/.bin/playwright"
+          if [ "$RUNNER_OS" = Linux ]; then
+            "$playwright" install --with-deps "$BROWSER_ENGINE"
+          else
+            "$playwright" install "$BROWSER_ENGINE"
+          fi
+      - name: Check the real frontend with a small ComfyUI fixture
+        run: |
+          node <<'JS'
+          const assert = require("node:assert/strict");
+          const fs = require("node:fs/promises");
+          const path = require("node:path");
+          const { [process.env.BROWSER_ENGINE]: engine } = require(
+            path.join(process.env.RUNNER_TEMP, "artius-ci/node_modules/playwright")
+          );
+          const image = {
+            id: 1, type: "image", filename: "Lighthouse.png", root_id: "output", folder_path: "",
+            width: 80, height: 48, preview_url: "/preview.svg", file_url: "/preview.svg",
+            has_preview: true, has_prompt: true, has_metadata: true, detail_loaded: true,
+            is_indexed: true, allow_delete: true, prompt_text: "A lighthouse",
+          };
+
+          async function run() {
+            const browser = await engine.launch();
+            try {
+              const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
+              const errors = [];
+              let deleted = 0;
+              page.on("pageerror", error => errors.push(error.message));
+              await page.route("http://artius.test/**", async route => {
+                const { pathname } = new URL(route.request().url());
+                if (pathname === "/") {
+                  return route.fulfill({ contentType: "text/html", body: `
+                    <style>body{margin:0}#mount{width:660px;height:100dvh;display:flex}</style>
+                    <div id="mount"></div><script type="module">
+                      import '/js/ts-artius-browser.js';
+                      await window.extension.setup();
+                      window.tab.render(document.querySelector('#mount'));
+                    </script>` });
+                }
+                if (pathname === "/scripts/app.js") {
+                  return route.fulfill({ contentType: "text/javascript", body: `
+                    export const app = {
+                      registerExtension(extension) { window.extension = extension; },
+                      extensionManager: {
+                        setting: { get: key => key === 'Comfy.Locale' ? 'ru' : undefined },
+                        registerSidebarTab(tab) { window.tab = tab; },
+                        getSidebarTabs() { return [window.tab]; },
+                        toast: { add() {} },
+                      },
+                    };` });
+                }
+                if (pathname === "/scripts/api.js") {
+                  return route.fulfill({ contentType: "text/javascript", body: `
+                    export const api = new EventTarget();
+                    api.apiURL = value => value;
+                    api.fetchApi = (url, options) => fetch(url, options);
+                  ` });
+                }
+                if (pathname.startsWith("/js/")) {
+                  return route.fulfill({ body: await fs.readFile("." + pathname),
+                    contentType: pathname.endsWith(".json") ? "application/json" : "text/javascript" });
+                }
+                if (pathname === "/preview.svg") {
+                  return route.fulfill({ contentType: "image/svg+xml",
+                    body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="48"><rect width="80" height="48" fill="navy"/></svg>' });
+                }
+                if (pathname.endsWith("/settings")) return route.fulfill({ json: { ui: { autoscan: false } } });
+                if (pathname.endsWith("/delete")) {
+                  assert.deepEqual(route.request().postDataJSON().ids, [1]);
+                  deleted += 1;
+                  return route.fulfill({ json: { deleted: [1] } });
+                }
+                if (pathname.endsWith("/search") || pathname.endsWith("/assets")) {
+                  return route.fulfill({ json: { items: deleted ? [] : [image], roots: [], folders: [],
+                    health: [], has_more: false, scan_status: { running: false, completed_at: 1 } } });
+                }
+                return route.fulfill({ json: {} });
+              });
+              await page.goto("http://artius.test/");
+              const card = page.getByRole("option", { name: image.filename });
+              await card.waitFor();
+              await page.getByRole("button", { name: "Обновить список файлов" }).waitFor();
+              for (const width of [660, 320, 280]) {
+                await page.locator("#mount").evaluate((mount, value) => { mount.style.width = value + "px"; }, width);
+                await page.waitForFunction(() => {
+                  const root = document.querySelector("ts-artius-browser-panel").shadowRoot;
+                  const element = selector => root.querySelector(selector);
+                  const search = element(".ts-search");
+                  const scope = element(".ts-search-scope");
+                  const main = element(".ts-toolbar-main");
+                  const gutter = parseFloat(getComputedStyle(search).paddingInlineEnd);
+                  return main.scrollWidth <= main.clientWidth + 1
+                    && getComputedStyle(search).borderTopLeftRadius === getComputedStyle(scope).borderTopLeftRadius
+                    && gutter >= scope.offsetWidth + 4
+                    && element(".ts-rescan").getBoundingClientRect().bottom <= element(".ts-toolbar-view").getBoundingClientRect().top + 1;
+                }, undefined, { timeout: 5000 });
+              }
+              const view = page.getByRole("button", { name: "Вид", exact: true });
+              await view.click();
+              await page.locator(".ts-sort-select").waitFor();
+              await page.keyboard.press("Escape");
+              await page.locator(".ts-sort-select").waitFor({ state: "hidden" });
+              await card.dblclick({ position: { x: 25, y: 45 } });
+              await page.locator(".ts-viewer[data-open=true]").waitFor();
+              await page.keyboard.press("Delete");
+              const dialog = page.locator(".ts-artius-trash-confirm");
+              await dialog.waitFor();
+              assert.match(await dialog.innerText(), /Lighthouse\.png/);
+              await page.keyboard.press("Escape");
+              await dialog.waitFor({ state: "detached" });
+              assert.equal(deleted, 0);
+              await page.keyboard.press("Delete");
+              await dialog.getByRole("button", { name: "Переместить в корзину", exact: true }).click();
+              await card.waitFor({ state: "detached" });
+              assert.equal(deleted, 1);
+              assert.deepEqual(errors, []);
+              console.log(process.env.BROWSER_ENGINE, "localized layout, narrow controls, lightbox and trash confirmation passed");
+            } finally {
+              await browser.close();
+            }
+          }
+          run().catch(error => { console.error(error); process.exitCode = 1; });
+          JS

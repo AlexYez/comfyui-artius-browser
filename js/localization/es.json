@@ -312,6 +312,7 @@
     "error.invalidRequest": "Compruebe la selección y los valores del filtro, luego inténtelo de nuevo.",
     "error.retry": "Vuelva a intentar la acción. Si sigue fallando, compruebe el registro de ComfyUI para obtener más detalles.",
     "error.clipboard": "Mantenga esta pestaña activa y permita el acceso al portapapeles en el navegador, luego inténtelo de nuevo.",
+    "error.clipboardHttp": "El navegador bloqueó la copia por HTTP. Abre ComfyUI por HTTPS e inténtalo de nuevo.",
     "selection.deleteSubset": "Se pueden mover a la papelera {count} de los {total} archivos seleccionados. En las demás carpetas la eliminación está desactivada.",
     "selection.deleteCount": "Mover a la papelera ({count})",
     "selection.count": "Seleccionados: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "Ningún flujo de trabajo abierto coincide con los filtros actuales.",
     "empty.openedAllFolders": "Mostrar los flujos abiertos de todas las carpetas",
     "button.workflowShowAll": "Mostrar todos los flujos de trabajo",
-    "badge.workflowOpened": "Abierto"
+    "badge.workflowOpened": "Abierto",
+    "sort.mtime": "Fecha de modificación",
+    "toggle.showFilenames": "Mostrar nombres de archivo",
+    "toggle.includeSubfolders": "Incluir subcarpetas",
+    "button.cancel": "Cancelar",
+    "confirm.deleteFile": "¿Mover este archivo a la papelera?",
+    "health.incompleteScan": "Carpetas inaccesibles: {count}. Algunas miniaturas podrían estar desactualizadas.",
+    "command.openBrowser": "Abrir Artius Browser"
 }

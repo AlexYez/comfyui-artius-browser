@@ -59,6 +59,7 @@ import {
 } from "./ts-artius-browser-panel-state.js";
 import {
     tsBuildItemIndexById,
+    tsConfirmTrash,
     tsFindItemById,
     tsGetSelectedItems,
     tsResolveDeleteOutcome,
@@ -153,6 +154,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsFilterMaxHeight: 0,
             tsFiltersOpen: false,
             tsFavoritesOnly: false,
+            tsAssetIncludeSubfolders: true,
+            tsAssetShowFilenames: false,
             tsSortKey: tsPanelSettings.defaultSort.key,
             tsSortDirection: tsPanelSettings.defaultSort.direction,
             tsPreviewSize: tsPreviewSizeRange.default,
@@ -242,6 +245,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsCurrentFetchPromise = null;
         this.tsLastAssetRootId = tsPanelSettings.defaultRootId || "all";
         this.tsLastAssetFolder = "";
+        this.tsFavoritesPending = new Set();
         this.tsWorkflowSelectedFolder = "";
         this.ts3DQueue = new TS3DThumbnailQueue(ts3DThumbnailSettings, {
             patchThumbnail: (tsAssetId, tsPreviewURL, tsAlt) => this.tsPatchVisibleThumbnail(tsAssetId, tsPreviewURL, tsAlt),
@@ -716,6 +720,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 this.tsState.tsSearchScope = tsUI.asset_search_scope;
             }
             this.tsState.tsFavoritesOnly = Boolean(tsUI.asset_favorites_only);
+            this.tsState.tsAssetIncludeSubfolders = tsUI.asset_include_subfolders !== false;
+            this.tsState.tsAssetShowFilenames = tsUI.asset_show_filenames === true;
             const tsAssetTypes = tsNormalizeAssetTypeSet(tsUI.asset_types, tsTypeOrder);
             if (tsAssetTypes) {
                 this.tsState.tsTypes = tsAssetTypes;
@@ -830,6 +836,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 asset_search: this.tsState.tsAssetSearch,
                 asset_search_scope: this.tsState.tsSearchScope,
                 asset_favorites_only: Boolean(this.tsState.tsFavoritesOnly),
+                asset_include_subfolders: this.tsState.tsAssetIncludeSubfolders,
+                asset_show_filenames: this.tsState.tsAssetShowFilenames,
                 workflow_sort_key: this.tsState.tsWorkflowSortKey,
                 workflow_sort_direction: this.tsState.tsWorkflowSortDirection,
                 workflow_preview_size: this.tsState.tsWorkflowPreviewSize,
@@ -1093,6 +1101,12 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                             <input class="ts-search" type="search">
                             <button class="ts-toggle-button ts-search-scope" type="button" data-active="false"><span></span></button>
                         </div>
+                        <div class="ts-toolbar-actions">
+                            <button class="ts-toggle-button ts-autoscan" type="button" data-active="true">
+                                <span class="ts-autoscan-label"></span>
+                            </button>
+                            <button class="ts-rescan" type="button"></button>
+                        </div>
                         </div>
                         <div class="ts-toolbar-slot">
                         <div class="ts-toolbar-view">
@@ -1113,6 +1127,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                             <button class="ts-mode-button ts-mode-tree" type="button"></button>
                         </div>
                         <input class="ts-preview-size" type="range" min="${tsPreviewSizeRange.min}" max="${tsPreviewSizeRange.max}" step="${tsPreviewSizeRange.step}" value="${tsPreviewSizeRange.default}">
+                        <button class="ts-toggle-button ts-show-filenames" type="button" hidden></button>
+                        <button class="ts-toggle-button ts-include-subfolders" type="button" hidden></button>
                         </div>
                         <button class="ts-toggle-button ts-favorites-toggle" type="button" data-active="false"></button>
                         <button class="ts-toggle-button ts-filters-toggle" type="button" data-active="false"></button>
@@ -1130,12 +1146,6 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         </div>
                         <div id="ts-selection-status" class="ts-selection-status" role="status" aria-live="polite" hidden></div>
                         </div>
-                        </div>
-                        <div class="ts-toolbar-actions">
-                        <button class="ts-toggle-button ts-autoscan" type="button" data-active="true">
-                            <span class="ts-autoscan-label"></span>
-                        </button>
-                        <button class="ts-rescan" type="button"></button>
                         </div>
                     </div>
                     </div>
@@ -1170,7 +1180,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         <div class="ts-progress-track"><div class="ts-progress-fill"></div></div>
                         <div class="ts-progress-caption"></div>
                     </div>
-                    <div class="ts-health"></div>
+                    <div class="ts-health" role="status" hidden></div>
                 </div>
                 <div class="ts-body" data-mode="flat">
                     <div class="ts-tree-panel"></div>
@@ -1234,6 +1244,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsSortDirection: this.shadowRoot.querySelector(".ts-sort-direction"),
             tsModeFlat: this.shadowRoot.querySelector(".ts-mode-flat"),
             tsModeTree: this.shadowRoot.querySelector(".ts-mode-tree"),
+            tsShowFilenames: this.shadowRoot.querySelector(".ts-show-filenames"),
+            tsIncludeSubfolders: this.shadowRoot.querySelector(".ts-include-subfolders"),
             tsPreviewSize: this.shadowRoot.querySelector(".ts-preview-size"),
             tsViewOptions: this.shadowRoot.querySelector(".ts-view-options"),
             tsViewToggle: this.shadowRoot.querySelector(".ts-view-toggle"),
@@ -1307,7 +1319,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsResizeObserver.observe(this.tsRefs.tsGalleryScroll);
 
         this.tsLastObservedToolbarHeight = 0;
-        this.tsToolbarResizeObserver = new ResizeObserver(() => {
+        this.tsToolbarResizeObserver = new ResizeObserver((tsEntries) => {
+            if (tsEntries.some(({ target }) => target === this.tsRefs.tsSearchScope)) this.tsApplySearchScopeInset();
             // Don't fire before the persisted scale has been hydrated from
             // settings — otherwise the first observer tick applies the
             // constructor-default scale (1) and the user sees the toolbar
@@ -1315,12 +1328,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             if (!this.tsState.tsSettingsHydrated) {
                 return;
             }
-            // Dedup against same-height re-fires. Inner .ts-toolbar-main
-            // has width: calc(100% / scale), so changing scale also
-            // changes its layout width and re-triggers this observer; the
-            // natural unscaled height is the only signal we actually care
-            // about, and skipping when it hasn't moved breaks the
-            // would-be feedback cycle.
+            // Width and label changes can fire without changing the toolbar height.
             const tsNaturalHeight = this.tsRefs.tsToolbarMain.scrollHeight || 0;
             if (tsNaturalHeight === this.tsLastObservedToolbarHeight) {
                 return;
@@ -1329,6 +1337,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsApplyToolbarScale();
         });
         this.tsToolbarResizeObserver.observe(this.tsRefs.tsToolbarMain);
+        this.tsToolbarResizeObserver.observe(this.tsRefs.tsSearchScope);
     }
 
     tsInvalidateGridMetrics() {
@@ -1374,6 +1383,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsRootSelect.addEventListener("change", (tsEvent) => {
             this.tsState.tsRootId = tsEvent.target.value || "all";
             this.tsState.tsFolder = "";
+            this.tsRenderAssetViewOptions();
             this.tsRememberAssetLocation();
             this.tsQueueSaveUISettings();
             this.tsFetchAssets(true);
@@ -1397,6 +1407,21 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         });
         this.tsRefs.tsModeFlat.addEventListener("click", () => this.tsSetMode("flat"));
         this.tsRefs.tsModeTree.addEventListener("click", () => this.tsSetMode("tree"));
+        this.tsRefs.tsIncludeSubfolders.addEventListener("click", () => {
+            this.tsState.tsAssetIncludeSubfolders = !this.tsState.tsAssetIncludeSubfolders;
+            this.tsRenderAssetViewOptions();
+            this.tsQueueSaveUISettings();
+            this.tsFetchAssets(true);
+        });
+        this.tsRefs.tsShowFilenames.addEventListener("click", () => {
+            const tsAnchor = this.tsCaptureScrollAnchor();
+            this.tsState.tsAssetShowFilenames = !this.tsState.tsAssetShowFilenames;
+            this.tsRenderAssetViewOptions();
+            this.tsInvalidateGridMetrics();
+            this.tsRestoreScrollAnchor(tsAnchor);
+            this.tsScheduleGridRender(true, true);
+            this.tsQueueSaveUISettings();
+        });
         this.tsRefs.tsPreviewSize.addEventListener("input", (tsEvent) => {
             const tsScrollAnchor = this.tsCaptureScrollAnchor();
             this.tsState.tsPreviewSize = Number(tsEvent.target.value || tsPreviewSizeRange.default);
@@ -1569,6 +1594,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRenderProgress();
         this.tsRenderSelectionButtons();
         if (tsShouldRefresh) {
+            this.tsRenderHealth();
             this.tsShowScanSummaryToast(tsDetail.status);
             this.tsInvalidateResponseCache();
             this.tsPendingFullRefresh = true;
@@ -1602,6 +1628,12 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         }
         if (tsImage && tsAssetPatch.filename) {
             tsImage.setAttribute("alt", String(tsAssetPatch.filename));
+        }
+        if (tsAssetPatch.filename) {
+            tsCard.title = tsAssetPatch.filename;
+            tsCard.setAttribute("aria-label", tsAssetPatch.filename);
+            const tsCaption = tsCard.querySelector(".ts-card-filename");
+            if (tsCaption) tsCaption.textContent = tsAssetPatch.filename;
         }
         if (tsAssetPatch.type === "image" && Boolean(tsCard.querySelector('[data-action="copy"]')) !== tsCanCopyPrompt(tsAssetPatch)) {
             this.tsScheduleGridRender();
@@ -1857,6 +1889,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsSearchScope.style.display = tsWorkflowHiddenDisplay;
         this.tsApplySearchScopeInset();
         this.tsRenderFavoritesToggle();
+        this.tsRenderAssetViewOptions();
         this.tsRenderFilterPanel();
         this.tsRenderWorkflowOpenedToggle();
         this.tsRefs.tsTypeCluster.style.display = tsWorkflowHiddenDisplay;
@@ -1914,6 +1947,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             ]
             : [
                 ["created_at", this.tsT("sort.created_at", "Date")],
+                ["mtime", this.tsT("sort.mtime", "Date modified")],
                 ["filename", tsFilenameLabel],
                 ["size_bytes", this.tsT("sort.size_bytes", "Size")],
             ];
@@ -2140,10 +2174,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsFetchAssets(true);
     }
 
-    async tsToggleAssetFavorite(tsAssetId) {
+    async tsToggleAssetFavorite(tsAssetId, tsViewerAsset = null) {
         this.tsClearActionFeedback();
-        const tsAsset = this.tsFindItemById(Number(tsAssetId));
-        if (!tsAsset) {
+        const tsAsset = this.tsFindItemById(Number(tsAssetId)) || tsViewerAsset;
+        if (!tsAsset || this.tsFavoritesPending.has(tsAsset.id)) {
             return;
         }
         const tsNextFavorite = !tsAsset.is_favorite;
@@ -2151,12 +2185,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // from the response (or the asset-upsert event) replaces it. On failure
         // the local flag is rolled back so the UI never lies.
         tsAsset.is_favorite = tsNextFavorite;
+        this.tsFavoritesPending.add(tsAsset.id);
         this.tsRefreshCardFavorite(tsAsset.id, tsNextFavorite);
         try {
             const tsPayload = await tsSetAssetFavorite(tsAsset.id, tsNextFavorite);
             const tsUpdatedAsset = tsPayload?.asset;
             if (tsUpdatedAsset?.id) {
                 this.tsApplyPersistedAsset(tsUpdatedAsset);
+                this.tsRefreshCardFavorite(tsAsset.id, tsUpdatedAsset.is_favorite ?? tsNextFavorite);
             }
             this.tsInvalidateResponseCache();
             if (this.tsState.tsFavoritesOnly && !tsNextFavorite) {
@@ -2164,13 +2200,17 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 this.tsRemoveItemsByIds([tsAsset.id]);
             }
         } catch (tsError) {
-            tsAsset.is_favorite = !tsNextFavorite;
+            const tsCurrent = this.tsFindItemById(tsAsset.id) || tsAsset;
+            tsCurrent.is_favorite = !tsNextFavorite;
             this.tsRefreshCardFavorite(tsAsset.id, !tsNextFavorite);
             this.tsReportActionFailure(this.tsT("toast.favoriteFailed", "Could not update favorite"), tsError);
+        } finally {
+            this.tsFavoritesPending.delete(tsAsset.id);
         }
     }
 
     tsRefreshCardFavorite(tsAssetId, tsIsFavorite) {
+        this.tsViewer?.tsSyncFavorite?.(tsAssetId, tsIsFavorite);
         const tsCard = this.tsRefs.tsGalleryContent.querySelector(`[data-card-id="${tsAssetId}"]`);
         const tsButton = tsCard?.querySelector('[data-action="favorite"]');
         if (!tsButton) {
@@ -2400,6 +2440,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             rootId: this.tsState.tsRootId,
             types: [...this.tsState.tsTypes],
             folder: this.tsState.tsFolder,
+            includeSubfolders: this.tsState.tsAssetIncludeSubfolders,
             filters: this.tsBuildActiveFilters(),
             searchScope: this.tsIsWorkflowSection() ? "filename" : this.tsState.tsSearchScope,
             favoritesOnly: !this.tsIsWorkflowSection() && Boolean(this.tsState.tsFavoritesOnly),
@@ -2876,6 +2917,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsAscending = this.tsState.tsSortDirection === "asc";
         const tsOrders = {
             created_at: [this.tsT("sort.oldest", "Oldest first"), this.tsT("sort.newest", "Newest first")],
+            mtime: [this.tsT("sort.oldest", "Oldest first"), this.tsT("sort.newest", "Newest first")],
             filename: [this.tsT("sort.nameAsc", "A–Z"), this.tsT("sort.nameDesc", "Z–A")],
             folder_path: [this.tsT("sort.nameAsc", "A–Z"), this.tsT("sort.nameDesc", "Z–A")],
             size_bytes: [this.tsT("sort.smallest", "Smallest first"), this.tsT("sort.largest", "Largest first")],
@@ -2921,6 +2963,21 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsRefs.tsBody.dataset.mode = this.tsState.tsMode;
         this.tsSetToggleState(this.tsRefs.tsModeFlat, this.tsState.tsMode === "flat");
         this.tsSetToggleState(this.tsRefs.tsModeTree, this.tsState.tsMode === "tree");
+        this.tsRenderAssetViewOptions();
+    }
+
+    tsRenderAssetViewOptions() {
+        const tsAssets = !this.tsIsWorkflowSection();
+        const { tsShowFilenames, tsIncludeSubfolders } = this.tsRefs;
+        const tsHideSubfolders = !tsAssets || this.tsState.tsMode !== "tree" || this.tsState.tsRootId === "all";
+        const tsVisibilityChanged = tsShowFilenames.hidden === tsAssets || tsIncludeSubfolders.hidden !== tsHideSubfolders;
+        tsShowFilenames.hidden = !tsAssets;
+        tsShowFilenames.textContent = this.tsT("toggle.showFilenames", "Show filenames");
+        this.tsSetToggleState(tsShowFilenames, this.tsState.tsAssetShowFilenames);
+        tsIncludeSubfolders.hidden = tsHideSubfolders;
+        tsIncludeSubfolders.textContent = this.tsT("toggle.includeSubfolders", "Include subfolders");
+        this.tsSetToggleState(tsIncludeSubfolders, this.tsState.tsAssetIncludeSubfolders);
+        if (tsVisibilityChanged) this.tsSyncToolbarPreferences();
     }
 
     tsBuildProgressLabel(tsStatus) {
@@ -2961,7 +3018,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     tsGetGridMetrics() {
         const tsViewportWidth = Math.max(0, Math.round(Number(this.tsRefs.tsGalleryScroll.clientWidth || 0)));
         const tsCardWidth = tsClamp(this.tsState.tsPreviewSize, tsPreviewSizeRange.min, tsPreviewSizeRange.max);
-        const tsMetricsKey = [tsViewportWidth, tsCardWidth, tsGridLayout.spacing].join("::");
+        const tsShowFilenames = !this.tsIsWorkflowSection() && this.tsState.tsAssetShowFilenames;
+        const tsMetricsKey = [tsViewportWidth, tsCardWidth, tsGridLayout.spacing, tsShowFilenames].join("::");
         if (this.tsGridMetrics && this.tsGridMetricsKey === tsMetricsKey) {
             return this.tsGridMetrics;
         }
@@ -2971,6 +3029,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             previewSizeRange: tsPreviewSizeRange,
             gridLayout: tsGridLayout,
             cardChromeScale: tsCardChromeScale,
+            showFilenames: tsShowFilenames,
         });
         this.tsState.tsGridColumns = tsMetrics.tsColumns;
         this.tsState.tsGridRowHeight = tsMetrics.tsRowHeight;
@@ -3089,8 +3148,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
 
     tsRenderHealth() {
         const tsMissing = (this.tsState.tsHealth || []).filter((tsIssue) => !tsIssue.ts_available);
+        const tsIncomplete = !this.tsIsWorkflowSection() && this.tsIncompleteScanWarning(this.tsState.tsScanStatus);
         const tsHealthElement = this.tsRefs.tsHealth;
-        if (tsMissing.length === 0) {
+        if (tsMissing.length === 0 && !tsIncomplete) {
             tsHealthElement.textContent = "";
             tsHealthElement.hidden = true;
             tsHealthElement.removeAttribute("title");
@@ -3101,11 +3161,19 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // user staring at video cards that never got a poster frame.
         tsHealthElement.hidden = false;
         tsHealthElement.dataset.state = "warning";
-        tsHealthElement.textContent = `${this.tsT("health.previewsDisabled", "Video and audio previews are disabled")} — ${this.tsT("health.missingTools", "Missing tools")}: ${tsMissing.map((tsIssue) => tsIssue.ts_name).join(", ")}`;
-        tsHealthElement.title = this.tsT(
-            "health.missingToolsHint",
-            "Install ffmpeg and ffprobe and make them reachable on PATH (or set their full paths in config.json), then run Rebuild Cache.",
-        );
+        const tsToolSummary = tsMissing.length ? `${this.tsT("health.previewsDisabled", "Video and audio previews are disabled")} — ${this.tsT("health.missingTools", "Missing tools")}: ${tsMissing.map((tsIssue) => tsIssue.ts_name).join(", ")}` : "";
+        const tsToolHint = tsMissing.length ? this.tsT("health.missingToolsHint", "Install ffmpeg and ffprobe and make them reachable on PATH (or set their full paths in config.json), then run Rebuild Cache.") : "";
+        tsHealthElement.textContent = [tsIncomplete?.summary, tsToolSummary].filter(Boolean).join(" · ");
+        tsHealthElement.title = [tsIncomplete?.summary, tsIncomplete?.detail, tsToolHint].filter(Boolean).join("\n");
+    }
+
+    tsIncompleteScanWarning(tsStatus) {
+        const tsCount = Number(tsStatus?.unreadable_folder_count || 0);
+        if (!tsCount || tsStatus.running) return null;
+        return {
+            summary: this.tsT("health.incompleteScan", "Folders unavailable: {count}. Some file cards may be out of date.").replace("{count}", String(tsCount)),
+            detail: (Array.isArray(tsStatus.unreadable_folders) ? tsStatus.unreadable_folders : []).join("\n"),
+        };
     }
 
     tsShowScanSummaryToast(tsStatus) {
@@ -3118,6 +3186,11 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsPendingScanSummary = false;
         if (tsStatus?.error) {
             this.tsReportActionFailure(this.tsT("toast.scanFailed", "Scan failed"), { message: String(tsStatus.error) });
+            return;
+        }
+        const tsIncomplete = this.tsIncompleteScanWarning(tsStatus);
+        if (tsIncomplete) {
+            tsShowToast("warn", tsIncomplete.summary, tsIncomplete.detail);
             return;
         }
         const tsChanged = Number(tsStatus?.changed || 0);
@@ -3684,6 +3757,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 class="ts-card"
                 role="option"
                 aria-label="${this.tsEscapeAttribute(tsItem.filename || (tsWorkflowSection ? this.tsT("type.workflow", "Workflow") : ""))}"
+                ${tsItem.filename ? `title="${this.tsEscapeAttribute(tsItem.filename)}"` : ""}
                 tabindex="-1"
                 data-card-id="${tsItem.id}"
                 draggable="${tsWorkflowSection ? "false" : "true"}"
@@ -3726,6 +3800,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         `).join("")}
                     </div>
                 </div>
+                ${!tsWorkflowSection && this.tsState.tsAssetShowFilenames && tsItem.filename ? `<div class="ts-card-filename" dir="auto" aria-hidden="true">${this.tsEscapeHTML(tsItem.filename)}</div>` : ""}
             </div>
         `.trim();
     }
@@ -4098,8 +4173,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     async tsCopyAssetField(tsAssetId, tsField, tsSuccess, tsEmpty, tsButton) {
+        if (tsButton?.hasAttribute("aria-busy")) return;
         this.tsClearActionFeedback();
-        if (tsButton) tsButton.disabled = true;
+        tsButton?.setAttribute("aria-busy", "true");
         try {
             const tsAsset = await this.tsEnsureAssetDetail(tsAssetId, { tsThrowOnError: true });
             if (!tsAsset?.[tsField]) {
@@ -4130,7 +4206,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             tsConsoleWarn("Timesaver Artius Browser copy failed", tsError);
             this.tsReportActionFailure(this.tsT("toast.copyFailed", "Copy failed"), tsError);
         } finally {
-            if (tsButton) tsButton.disabled = false;
+            tsButton?.removeAttribute("aria-busy");
         }
     }
     tsRefreshCardSelection(tsOnlyIds = null) {
@@ -4856,6 +4932,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     tsSelectTreeFolder(tsRootId, tsFolder) {
         this.tsState.tsRootId = tsRootId;
         this.tsState.tsFolder = tsFolder;
+        this.tsRenderAssetViewOptions();
         if (this.tsIsWorkflowSection()) {
             this.tsWorkflowSelectedFolder = this.tsState.tsFolder;
         }
@@ -5104,6 +5181,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 }
             },
             tsOnDeleted: (tsIds) => this.tsRemoveItemsByIds(tsIds),
+            tsOnToggleFavorite: (tsItem) => this.tsToggleAssetFavorite(tsItem.id, tsItem),
             tsGetItems: tsCompareItems.length ? null : () => this.tsState.tsItems,
             tsCanLoadMore: tsCompareItems.length ? null : () => Boolean(this.tsState.tsHasMore || this.tsState.tsLoading || this.tsState.tsQueuedFetchAppend),
             tsRequestMore: tsCompareItems.length ? null : async () => {
@@ -5150,15 +5228,19 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     async tsDeleteWorkflowById(tsWorkflowId) {
         this.tsClearActionFeedback();
         const tsWorkflow = this.tsFindItemById(tsWorkflowId);
-        if (!tsWorkflow?.relative_path) {
+        if (!tsWorkflow?.relative_path || this.tsDeleteInFlight) {
             return;
         }
+        this.tsDeleteInFlight = true;
         try {
+            if (!await tsConfirmTrash([tsWorkflow], this.tsT.bind(this), this.dir)) return;
             await tsDeleteWorkflowFile(tsWorkflow.relative_path);
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser failed to delete workflow", tsError);
             this.tsReportActionFailure(this.tsT("toast.workflowDeleteFailed", "Failed to delete workflow"), tsError);
             return;
+        } finally {
+            this.tsDeleteInFlight = false;
         }
         // Surgically remove from the workflow library cache so re-entering the
         // section / folder does not re-show the deleted entry.
@@ -5176,6 +5258,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     async tsDeleteAssets(tsAssets) {
+        if (this.tsDeleteInFlight) return;
         this.tsClearActionFeedback();
         const tsDeletableAssets = tsAssets.filter((tsAsset) => tsAsset.allow_delete);
         const tsProtectedCount = tsAssets.length - tsDeletableAssets.length;
@@ -5185,26 +5268,18 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             }
             return;
         }
-        // One file goes to the trash on a click, as before. A batch is one
-        // stray Shift-click away from a whole day's renders, so it asks first
-        // and says how many.
-        if (tsDeletableAssets.length > 1) {
-            const tsConfirmed = window.confirm(
-                this.tsT("confirm.deleteAssets", "Move {count} files to the trash?")
-                    .replace("{count}", String(tsDeletableAssets.length)),
-            );
-            if (!tsConfirmed) {
-                return;
-            }
-        }
         const tsRequestedIds = tsDeletableAssets.map((tsAsset) => tsAsset.id);
         let tsResult;
+        this.tsDeleteInFlight = true;
         try {
+            if (!await tsConfirmTrash(tsDeletableAssets, this.tsT.bind(this), this.dir)) return;
             tsResult = await tsPostJSON(`${tsRouteBase}/delete`, { ids: tsRequestedIds });
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser failed to delete assets", tsError);
             this.tsReportActionFailure(this.tsT("toast.deleteFailed", "Delete failed"), tsError);
             return;
+        } finally {
+            this.tsDeleteInFlight = false;
         }
         const tsOutcome = tsResolveDeleteOutcome(tsRequestedIds, tsResult);
         // Only what the backend really removed leaves the grid. A file that is

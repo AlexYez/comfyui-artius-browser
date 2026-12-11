@@ -312,6 +312,7 @@
     "error.invalidRequest": "Seçim ve filtre değerlerini kontrol edin, sonra tekrar deneyin.",
     "error.retry": "Etkinliği tekrar deneyin. Başarısız olmaya devam ederse, detaylar için ComfyUI log'unu kontrol edin.",
     "error.clipboard": "Bu sekmeyi aktif tutun ve tarayıcıda klipboard erişimine izin verin, sonra tekrar deneyin.",
+    "error.clipboardHttp": "Tarayıcı HTTP üzerinden kopyalamayı engelledi. ComfyUI’yi HTTPS üzerinden açıp tekrar deneyin.",
     "selection.deleteSubset": "{total} dosyadan {count} tanesi çöp kutusuna taşınabilir. Diğer klasörlerde silme kapalı.",
     "selection.deleteCount": "Çöpe taşı ({count})",
     "selection.count": "Seçili: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "Açık iş akışlarından hiçbiri geçerli filtrelerle eşleşmiyor.",
     "empty.openedAllFolders": "Tüm klasörlerdeki açık iş akışlarını göster",
     "button.workflowShowAll": "Tüm iş akışlarını göster",
-    "badge.workflowOpened": "Açık"
+    "badge.workflowOpened": "Açık",
+    "sort.mtime": "Değiştirilme tarihi",
+    "toggle.showFilenames": "Dosya adlarını göster",
+    "toggle.includeSubfolders": "Alt klasörleri dahil et",
+    "button.cancel": "İptal",
+    "confirm.deleteFile": "Bu dosya çöp kutusuna taşınsın mı?",
+    "health.incompleteScan": "Erişilemeyen klasörler: {count}. Bazı küçük resimler güncel olmayabilir.",
+    "command.openBrowser": "Artius Browser’ı aç"
 }

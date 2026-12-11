@@ -188,6 +188,7 @@ async def TSHandleAssets(ts_runtime, ts_request):
         "scopes": TSParseQueryList(ts_request.query.get("scope")),
         "root_ids": TSParseQueryList(ts_request.query.get("root_id")),
         "folder": ts_request.query.get("folder"),
+        "include_subfolders": ts_request.query.get("include_subfolders") != "0",
         "date_from": TSParseDateToEpoch(ts_request.query.get("date_from")),
         "date_to": TSParseDateToEpoch(ts_request.query.get("date_to"), ts_end_of_day=True),
         "min_width": TSParseMaybeInt(ts_request.query.get("min_width")),

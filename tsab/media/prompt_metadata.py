@@ -4,7 +4,7 @@ import json
 from graphlib import CycleError, TopologicalSorter
 
 
-def TSExtractPromptPartsFromPromptField(ts_prompt_value) -> tuple[str, str]:
+def TSExtractPromptPartsFromPromptField(ts_prompt_value, *, ts_only_generation: bool = False) -> tuple[str, str]:
     if not isinstance(ts_prompt_value, str):
         return "", ""
     ts_prompt_text = ts_prompt_value.strip()
@@ -12,7 +12,7 @@ def TSExtractPromptPartsFromPromptField(ts_prompt_value) -> tuple[str, str]:
         return "", ""
     try:
         ts_prompt_payload = json.loads(ts_prompt_text)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):
         return ts_prompt_text[:16_000], ""
 
     if not isinstance(ts_prompt_payload, dict):
@@ -52,9 +52,11 @@ def TSExtractPromptPartsFromPromptField(ts_prompt_value) -> tuple[str, str]:
 
     def TSResolveNodeReference(ts_reference_value) -> str:
         if isinstance(ts_reference_value, (list, tuple)) and ts_reference_value:
+            if ts_only_generation and (len(ts_reference_value) != 2 or type(ts_reference_value[1]) is not int):
+                return ""
             ts_node_reference = str(ts_reference_value[0])
             return ts_node_reference if ts_node_reference in ts_prompt_payload else ""
-        if isinstance(ts_reference_value, (str, int)):
+        if not ts_only_generation and isinstance(ts_reference_value, (str, int)):
             ts_node_reference = str(ts_reference_value)
             return ts_node_reference if ts_node_reference in ts_prompt_payload else ""
         return ""
@@ -75,6 +77,8 @@ def TSExtractPromptPartsFromPromptField(ts_prompt_value) -> tuple[str, str]:
         ts_meta = ts_node.get("_meta") if isinstance(ts_node.get("_meta"), dict) else {}
         ts_title = str(ts_meta.get("title") or ts_node.get("title") or "").lower()
         ts_name_blob = f"{ts_class_type} {ts_title}"
+        if ts_only_generation and "textencode" not in ts_class_type and "prompt" not in ts_class_type:
+            continue
         if "negative" in ts_name_blob:
             TSAddCandidate(ts_negative_candidates, ts_text_clean)
             continue
@@ -108,12 +112,16 @@ def TSExtractPromptPartsFromPromptField(ts_prompt_value) -> tuple[str, str]:
         if not isinstance(ts_node, dict):
             continue
         ts_inputs = ts_node.get("inputs", {}) if isinstance(ts_node.get("inputs"), dict) else {}
-        ts_positive_reference = TSResolveNodeReference(ts_inputs.get("positive"))
-        ts_negative_reference = TSResolveNodeReference(ts_inputs.get("negative"))
-        for ts_positive_text in TSCollectPromptTextsFromReference(ts_positive_reference):
-            TSAddCandidate(ts_positive_candidates, ts_positive_text)
-        for ts_negative_text in TSCollectPromptTextsFromReference(ts_negative_reference):
-            TSAddCandidate(ts_negative_candidates, ts_negative_text)
+        for ts_sign, ts_bucket in (("positive", ts_positive_candidates), ("negative", ts_negative_candidates)):
+            ts_keys = (ts_sign, f"{ts_sign}_prompt") if ts_only_generation else (ts_sign,)
+            if ts_only_generation and ts_sign == "positive":
+                ts_keys += ("prompt",)
+            for ts_key in ts_keys:
+                ts_value = ts_inputs.get(ts_key)
+                if ts_only_generation:
+                    TSAddCandidate(ts_bucket, ts_value)
+                for ts_text_value in TSCollectPromptTextsFromReference(ts_value):
+                    TSAddCandidate(ts_bucket, ts_text_value)
 
     def TSIsNodeLinkTuple(ts_value) -> bool:
         if not isinstance(ts_value, list) or len(ts_value) != 2:
@@ -123,7 +131,7 @@ def TSExtractPromptPartsFromPromptField(ts_prompt_value) -> tuple[str, str]:
             return False
         return str(ts_link_target) in ts_prompt_payload
 
-    if not ts_positive_candidates and not ts_negative_candidates and not ts_fallback_candidates:
+    if not ts_only_generation and not ts_positive_candidates and not ts_negative_candidates and not ts_fallback_candidates:
         def TSWalkPromptPayload(ts_node, ts_key_hint: str = "") -> None:
             if isinstance(ts_node, dict):
                 for ts_key, ts_child in ts_node.items():

@@ -44,7 +44,7 @@ import {
     tsSyncViewerItemsFromSource,
 } from "./ts-artius-browser-viewer-state.js";
 import { tsBuildStageMarkup, tsResolveDisplayURL } from "./ts-artius-browser-viewer-stage.js";
-import { tsResolveDeleteOutcome } from "./ts-artius-browser-panel-selection.js";
+import { tsConfirmTrash, tsResolveDeleteOutcome } from "./ts-artius-browser-panel-selection.js";
 import { tsViewerSettings } from "./ts-artius-browser-settings.js";
 
 // Detaching a <video>/<audio> element from the DOM does not, by itself,
@@ -158,6 +158,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsStageZoomHandler = null;
         this.tsCompareItems = [];
         this.tsDetailRequestToken = 0;
+        this.tsFavoriteRevision = 0;
         // Decoded-image warm set + the guard that keeps a slow decode from
         // painting over a newer navigation (see tsWarmImage / tsNavigate).
         this.tsImageWarmCache = new Map();
@@ -282,7 +283,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     border: 1px solid var(--ts-border);
                     background: var(--ts-bg-2);
                     color: inherit;
-                    border-radius: 8px;
+                    border-radius: var(--ts-control-shape);
                     padding: 8px 12px;
                     min-height: 34px;
                     cursor: pointer;
@@ -1213,6 +1214,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 .ts-secondary-actions:popover-open .ts-help-button { padding-inline: 10px; }
                 .ts-secondary-actions:popover-open .ts-help-button::after { content: " " attr(aria-label); }
                 .ts-more-actions { min-width: 34px; }
+                .ts-actions .ts-favorite { min-width: 34px; padding-inline: 8px; line-height: 1; }
+                .ts-favorite[aria-pressed="true"] { color: var(--ts-accent); border-color: var(--ts-accent); }
+                .ts-favorite[hidden] { display: none; }
                 .ts-more-actions[hidden] { display: none; }
                 /* The title block yields first (its text ellipsizes), so the
                    buttons wrap only when they cannot fit beside an empty
@@ -1355,6 +1359,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     </div>
                     <div class="ts-actions">
                         <button class="ts-download" type="button"></button>
+                        <button class="ts-favorite" type="button" aria-pressed="false" hidden><span aria-hidden="true">☆</span></button>
                         <button class="ts-more-actions" type="button" popovertarget="ts-viewer-actions" hidden>⋯</button>
                         <div class="ts-secondary-actions" id="ts-viewer-actions">
                         <button class="ts-open-new-tab" type="button"></button>
@@ -1393,6 +1398,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsStage: this.shadowRoot.querySelector(".ts-stage"),
             tsMeta: this.shadowRoot.querySelector(".ts-meta"),
             tsDownloadButton: this.shadowRoot.querySelector(".ts-download"),
+            tsFavoriteButton: this.shadowRoot.querySelector(".ts-favorite"),
             tsOpenInNewTabButton: this.shadowRoot.querySelector(".ts-open-new-tab"),
             tsShowInFolderButton: this.shadowRoot.querySelector(".ts-show-in-folder"),
             tsCopyPathButton: this.shadowRoot.querySelector(".ts-copy-path"),
@@ -1429,6 +1435,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }, true);
         this.tsRefs.tsMeta.addEventListener("click", (tsEvent) => this.tsHandleMetaClick(tsEvent));
         this.tsRefs.tsDownloadButton.addEventListener("click", () => this.tsDownloadCurrent());
+        this.tsRefs.tsFavoriteButton.addEventListener("click", () => {
+            const tsItem = this.tsItems[this.tsIndex];
+            if (tsItem && !this.tsIsCompareMode()) void this.tsOnToggleFavorite?.(tsItem);
+        });
         this.tsRefs.tsOpenInNewTabButton.addEventListener("click", () => this.tsOpenInNewTabCurrent());
         this.tsRefs.tsShowInFolderButton.addEventListener("click", () => {
             const tsAsset = this.tsItems[this.tsIndex];
@@ -1548,6 +1558,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }
         const tsRequestToken = ++this.tsDetailRequestToken;
         const tsSession = this.tsViewerSession;
+        const tsFavoriteRevision = this.tsFavoriteRevision;
         try {
             const tsDetail = await tsFetchAssetDetail(tsAsset.id);
             const tsCurrentAsset = this.tsItems?.[tsItemIndex];
@@ -1557,6 +1568,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 return tsDetail || tsAsset;
             }
             this.tsItems[tsItemIndex] = { ...tsCurrentAsset, ...(tsDetail || {}) };
+            if (tsFavoriteRevision !== this.tsFavoriteRevision) {
+                this.tsItems[tsItemIndex].is_favorite = tsCurrentAsset.is_favorite;
+            }
             if (tsDetail?.detail_loaded) this.tsOnDetail?.(tsDetail);
             // During a swap the detail only merges: the swap's own render
             // (which is coming) builds the stage and the panel from it, once.
@@ -1592,6 +1606,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsCanLoadMore = typeof tsOptions?.tsCanLoadMore === "function" ? tsOptions.tsCanLoadMore : null;
         this.tsCompareItems = Array.isArray(tsOptions?.tsCompareItems) ? [...tsOptions.tsCompareItems] : [];
         this.tsOnDeleted = typeof tsOptions?.tsOnDeleted === "function" ? tsOptions.tsOnDeleted : null;
+        this.tsOnToggleFavorite = tsOptions?.tsOnToggleFavorite || null;
         this.tsViewerSession = Symbol();
         this.tsMoreRequestPromise = null;
         this.tsStageRenderToken += 1;
@@ -1701,6 +1716,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsStageRenderToken += 1;
         this.tsSwapPending = false;
         this.tsOnDeleted = null;
+        this.tsOnToggleFavorite = null;
         this.tsOnDetail = null;
         this.tsOnReturnFocus = null;
         this.tsDetailFailure = null;
@@ -1751,7 +1767,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     // ComfyUI's own shortcuts (Delete removes the selected graph nodes!) must
     // not fire underneath an overlay the user is looking at.
     tsHandleWindowKeydown(tsEvent) {
-        if (this.tsIndex < 0) {
+        if (this.tsIndex < 0 || tsEvent.target?.closest?.(".ts-artius-trash-confirm")) {
             return;
         }
         this.tsHandleKeydown(tsEvent);
@@ -2386,15 +2402,39 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }
         tsOpenAssetInNewTab(tsAsset);
     }
+
+    tsSyncFavorite(tsAssetId, tsIsFavorite) {
+        const tsItem = this.tsItems.find((tsAsset) => tsAsset.id === tsAssetId);
+        if (!tsItem) return;
+        this.tsFavoriteRevision += 1;
+        tsItem.is_favorite = tsIsFavorite;
+        if (this.tsItems[this.tsIndex]?.id === tsAssetId) this.tsRenderFavorite(tsItem, this.tsIsCompareMode());
+    }
+
+    tsRenderFavorite(tsAsset, tsCompareMode) {
+        const tsButton = this.tsRefs.tsFavoriteButton;
+        tsButton.hidden = !this.tsOnToggleFavorite || tsCompareMode;
+        if (tsButton.hidden) return;
+        const tsActive = Boolean(tsAsset.is_favorite);
+        const tsLabel = tsActive ? this.tsT("button.unfavorite", "Remove from favorites") : this.tsT("button.favorite", "Add to favorites");
+        tsButton.setAttribute("aria-pressed", String(tsActive));
+        tsButton.setAttribute("aria-label", tsLabel);
+        tsButton.title = tsLabel;
+        tsButton.firstElementChild.textContent = tsActive ? "★" : "☆";
+    }
+
     async tsDeleteCurrent() {
         const tsAsset = this.tsItems[this.tsIndex];
         if (!tsAsset?.id || !tsAsset.allow_delete || this.tsDeleteInFlight) {
             return;
         }
         const tsDeletedAssetId = tsAsset.id;
+        const tsSession = this.tsViewerSession;
+        const tsOnDeleted = this.tsOnDeleted;
         let tsResult;
         this.tsDeleteInFlight = true;
         try {
+            if (!await tsConfirmTrash([tsAsset], this.tsT.bind(this), this.dir) || this.tsViewerSession !== tsSession) return;
             tsResult = await tsDeleteAssetIds([tsDeletedAssetId]);
         } catch (tsError) {
             // Previously uncaught: a failed delete rejected tsDeleteCurrent and
@@ -2421,7 +2461,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // The panel drops the card NOW. Its list is what the lightbox re-syncs
         // from, and waiting for the backend's remove event (which the panel
         // ignores while a scan runs) let the deleted picture come back.
-        this.tsOnDeleted?.([tsDeletedAssetId]);
+        tsOnDeleted?.([tsDeletedAssetId]);
+        if (this.tsViewerSession !== tsSession || this.tsClosingTimer) return;
         const tsNextIndexHint = Math.max(0, Math.min(this.tsIndex, this.tsItems.length - 2));
         this.tsItems = this.tsItems.filter((tsItem) => tsItem.id !== tsDeletedAssetId);
         this.tsCompareItems = this.tsCompareItems.filter((tsItem) => tsItem.id !== tsDeletedAssetId);
@@ -2629,6 +2670,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsRefs.tsOpenInNewTabButton.hidden = tsAsset.type === "3d";
         this.tsRefs.tsCopyPathButton.hidden = !(tsAsset.native_path || tsAsset.path);
         this.tsRefs.tsDeleteButton.disabled = !tsAsset.allow_delete;
+        this.tsRenderFavorite(tsAsset, tsCompareMode);
         if (!tsKeepStage) {
             this.tsRefs.tsStage.innerHTML = tsStageMarkup;
             this.tsStageMarkup = tsStageMarkup;

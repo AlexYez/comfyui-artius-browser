@@ -312,6 +312,7 @@
     "error.invalidRequest": "Controllare la selezione e i valori del filtro, quindi riprovare.",
     "error.retry": "Riprova l'azione. Se continua a non riuscire, controlla il log ComfyUI per i dettagli.",
     "error.clipboard": "Mantenere attiva questa scheda e consentire l'accesso agli appunti nel browser, quindi riprovare.",
+    "error.clipboardHttp": "Il browser ha bloccato la copia tramite HTTP. Apri ComfyUI tramite HTTPS e riprova.",
     "selection.deleteSubset": "Puoi spostare nel cestino {count} file su {total}. Nelle altre cartelle l’eliminazione è disattivata.",
     "selection.deleteCount": "Sposta nel cestino ({count})",
     "selection.count": "Selezionati: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "Nessun workflow aperto corrisponde ai filtri correnti.",
     "empty.openedAllFolders": "Mostra i workflow aperti di tutte le cartelle",
     "button.workflowShowAll": "Mostra tutti i workflow",
-    "badge.workflowOpened": "Aperto"
+    "badge.workflowOpened": "Aperto",
+    "sort.mtime": "Data di modifica",
+    "toggle.showFilenames": "Mostra i nomi dei file",
+    "toggle.includeSubfolders": "Includi le sottocartelle",
+    "button.cancel": "Annulla",
+    "confirm.deleteFile": "Spostare questo file nel cestino?",
+    "health.incompleteScan": "Cartelle non accessibili: {count}. Alcune miniature potrebbero non essere aggiornate.",
+    "command.openBrowser": "Apri Artius Browser"
 }

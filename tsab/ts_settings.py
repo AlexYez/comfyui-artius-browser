@@ -117,7 +117,7 @@ TS_WORKFLOW_PATH_FORBIDDEN_CHARACTERS = frozenset('<>|"?*') | (frozenset(":") if
 # 5 added seed + split positive/negative, 6 added the model/LoRA list.
 # Keep the existing stamp when dropping optional producer metadata: ordinary
 # prompts do not need a library-wide refresh for that removal.
-TS_PROMPT_PARTS_VERSION = 7
+TS_PROMPT_PARTS_VERSION = 8
 # Image-only adapter revision. Backfill existing rows on access without a full scan.
 TS_IMAGE_METADATA_VERSION = 3
 
@@ -267,6 +267,8 @@ TS_DEFAULT_CONFIG = {
         "asset_search": "",
         "asset_search_scope": "filename",
         "asset_favorites_only": False,
+        "asset_include_subfolders": True,
+        "asset_show_filenames": False,
         "workflow_sort_key": "created_at",
         "workflow_sort_direction": "desc",
         "workflow_preview_size": TS_DEFAULT_PREVIEW_SIZE,

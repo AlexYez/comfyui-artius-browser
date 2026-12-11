@@ -312,6 +312,7 @@
     "error.invalidRequest": "선택 및 필터 값을 확인한 다음 다시 시도하십시오.",
     "error.retry": "동작을 다시 시도해 보십시오. 계속 실패하면 ComfyUI 로그에서 자세한 내용을 확인하십시오.",
     "error.clipboard": "이 탭을 활성 상태로 유지하고 브라우저에서 클립보드 액세스를 허용한 후 다시 시도하십시오.",
+    "error.clipboardHttp": "브라우저가 HTTP에서 복사를 차단했습니다. HTTPS로 ComfyUI를 열고 다시 시도하세요.",
     "selection.deleteSubset": "{total}개 중 {count}개를 휴지통으로 이동할 수 있습니다. 다른 폴더에서는 삭제가 꺼져 있습니다.",
     "selection.deleteCount": "휴지통으로 이동({count}개)",
     "selection.count": "선택: {count}개",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "현재 필터와 일치하는 열린 워크플로가 없습니다.",
     "empty.openedAllFolders": "모든 폴더에서 열린 워크플로 표시",
     "button.workflowShowAll": "모든 워크플로 표시",
-    "badge.workflowOpened": "열림"
+    "badge.workflowOpened": "열림",
+    "sort.mtime": "수정한 날짜",
+    "toggle.showFilenames": "파일 이름 표시",
+    "toggle.includeSubfolders": "하위 폴더 포함",
+    "button.cancel": "취소",
+    "confirm.deleteFile": "이 파일을 휴지통으로 옮길까요?",
+    "health.incompleteScan": "접근할 수 없는 폴더: {count}개. 일부 미리 보기가 최신 상태가 아닐 수 있습니다.",
+    "command.openBrowser": "Artius Browser 열기"
 }

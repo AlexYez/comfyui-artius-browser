@@ -312,6 +312,7 @@
     "error.invalidRequest": "请检查所选文件和筛选条件后重试。",
     "error.retry": "请重试。如果问题仍然存在，请检查 ComfyUI 日志。",
     "error.clipboard": "请保持此标签页处于活动状态，并允许浏览器访问剪贴板，然后重试。",
+    "error.clipboardHttp": "浏览器阻止了通过 HTTP 复制。请通过 HTTPS 打开 ComfyUI 后重试。",
     "selection.deleteSubset": "可将所选 {total} 个文件中的 {count} 个移到回收站，其余文件夹不允许删除。",
     "selection.deleteCount": "移到回收站（{count} 个）",
     "selection.count": "已选择：{count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "没有符合当前筛选条件的已打开工作流。",
     "empty.openedAllFolders": "显示所有文件夹中已打开的工作流",
     "button.workflowShowAll": "显示全部工作流",
-    "badge.workflowOpened": "已打开"
+    "badge.workflowOpened": "已打开",
+    "sort.mtime": "修改日期",
+    "toggle.showFilenames": "显示文件名",
+    "toggle.includeSubfolders": "包含子文件夹",
+    "button.cancel": "取消",
+    "confirm.deleteFile": "要将此文件移到回收站吗？",
+    "health.incompleteScan": "无法访问的文件夹：{count} 个。部分缩略图可能未更新。",
+    "command.openBrowser": "打开 Artius Browser"
 }
