@@ -4,6 +4,12 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.26] - 2026-12-11
+
+### Changed
+
+- Starting with 1.20.26, Artius Browser uses the [PolyForm Noncommercial License 1.0.0](LICENSE.txt). Earlier releases retain their MIT license terms.
+
 ## [1.20.25] - 2026-12-11
 
 ### Fixed

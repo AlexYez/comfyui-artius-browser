@@ -42,4 +42,6 @@ Use the Python environment that runs ComfyUI. Restart ComfyUI, reload the page, 
 - [Python backend](tsab/), [frontend modules](js/), and [GitHub Actions](.github/workflows/). ComfyUI serves the JavaScript directly. CI checks the backend and browser on Linux and macOS.
 - Maintainer checkout: start with local `AGENTS.md` for the development setup, tests, and release process. The full local check is `python scripts/check_release.py`.
 
-[MIT license](LICENSE.txt)
+## License
+
+Artius Browser is available under the [PolyForm Noncommercial License 1.0.0](LICENSE.txt). It can be used, modified, and distributed for noncommercial projects under the license terms. Commercial use outside those terms requires a separate license from Timesaver.
