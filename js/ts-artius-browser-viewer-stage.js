@@ -37,6 +37,12 @@ function tsBuildCompareDivider(tsVideo = false) {
     </div>`;
 }
 
+function tsBuildCompareZoomButton(tsKind, tsDeps) {
+    const tsLabel = tsDeps.escapeAttribute(tsDeps.t("button.fitCompare", "Fit to window"));
+    const tsHint = tsDeps.escapeAttribute(tsDeps.t("tooltip.fitCompare", "Fit to window. Drag with the middle mouse button to pan when zoomed in."));
+    return `<button class="ts-${tsKind}-compare-zoom" type="button" data-active="false" aria-label="${tsLabel}" title="${tsHint}" data-ts-i18n-aria-label="button.fitCompare" data-ts-i18n-title="tooltip.fitCompare" hidden></button>`;
+}
+
 // Jump-to-first/last-frame buttons, shared by the single and compare video
 // stages. The arrows are plain text glyphs, not emoji: Windows draws
 // U+23EE/U+23ED as coloured pictures.
@@ -102,7 +108,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             ${tsBuildCompareLabel(tsAfterItem, "image", tsImageLabel, tsDeps, "left")}
                             ${tsBuildCompareLabel(tsBeforeItem, "image", tsImageLabel, tsDeps, "right")}
                         </div>
-                        <div class="ts-image-compare-zoom" data-active="false"></div>
+                        ${tsBuildCompareZoomButton("image", tsDeps)}
                     </div>
                 `;
             }
@@ -114,7 +120,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             ${tsBuildCompareLabel(tsCompareItem, "image", tsImageLabel, tsDeps)}
                         </div>
                     `).join("")}
-                    <div class="ts-image-compare-zoom" data-active="false"></div>
+                    ${tsBuildCompareZoomButton("image", tsDeps)}
                 </div>
             `;
         }
@@ -152,7 +158,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             ${tsBuildCompareDivider(true)}
                             <input class="ts-image-compare-range ts-video-compare-range" type="range" min="0" max="100" value="50" aria-label="${tsDeps.escapeAttribute(tsDeps.t("label.videoCompareWipe", "Video comparison slider"))}" data-ts-i18n-aria-label="label.videoCompareWipe">
                         ` : ""}
-                        <div class="ts-video-compare-zoom" data-active="false"></div>
+                        ${tsBuildCompareZoomButton("video", tsDeps)}
                     </div>
                     <div class="ts-video-compare-controls">
                         ${tsCompareItems.length === 2 ? `
@@ -186,7 +192,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                 ${tsBuildMediaStatusMarkup(tsAsset, tsDeps)}
                 <div class="ts-video-controls">
                     ${tsBuildFrameStepper(tsDeps)}
-                    <button class="ts-video-step ts-save-frame" type="button" disabled data-ts-i18n="button.framePNG" data-ts-i18n-title="tooltip.saveFrame" title="${tsDeps.escapeAttribute(tsDeps.t("tooltip.saveFrame", "Save frame to library"))}">${tsDeps.escapeHTML(tsDeps.t("button.framePNG", "Save"))}</button>
+                    <button class="ts-video-step ts-save-frame" type="button" disabled data-ts-i18n="button.framePNG" data-ts-i18n-title="tooltip.saveFrame" title="${tsDeps.escapeAttribute(tsDeps.t("tooltip.saveFrame", "Save frame to library"))}">${tsDeps.escapeHTML(tsDeps.t("button.framePNG", "Save frame"))}</button>
                     ${tsBuildLoopButtonMarkup("ts-video-loop", tsDeps)}
                     <span class="ts-frame-save-status" role="status" hidden></span>
                 </div>

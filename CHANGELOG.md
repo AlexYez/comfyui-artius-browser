@@ -4,6 +4,19 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.23] - 2026-12-11
+
+### Changed
+
+- The empty library explains where files come from and offers a clearly labeled refresh action. The Workflows tab explains what a saved workflow is.
+- When a filename search finds nothing, it can also look in prompts and model names while keeping the current folder and filters. The Opened view can show matches from all folders while keeping the search and Opened filter.
+- On narrow sidebars, Compare and Download stay within reach, with the remaining selection actions under a single menu. A hint beside Compare explains which files to select, and the trash action shows how many files can be moved to the trash.
+- Lightbox shows the destination folder after saving a video frame. Prompt download shows a retry action when the file details cannot be read.
+
+### Fixed
+
+- Video comparison keeps the same area in view when switching between side-by-side and wipe at higher zoom. Click the zoom percentage to fit the media to the window.
+
 ## [1.20.22] - 2026-12-09
 
 ### Added

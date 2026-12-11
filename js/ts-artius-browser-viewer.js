@@ -712,6 +712,15 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 .ts-video-compare-zoom[data-active="false"] {
                     opacity: 0;
                 }
+                button:is(.ts-image-compare-zoom, .ts-video-compare-zoom) {
+                    min-height: 32px;
+                    min-width: 44px;
+                    cursor: pointer;
+                    pointer-events: auto;
+                }
+                button:is(.ts-image-compare-zoom, .ts-video-compare-zoom)[hidden] {
+                    display: none;
+                }
                 .ts-image-compare-divider {
                     position: absolute;
                     top: 0;
@@ -2792,10 +2801,15 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsSaveStatus.dataset.kind = tsSaveResult?.error ? "error" : "";
             const tsApproximate = tsSaveResult?.approximate ? this.tsT("label.frameApproximate", "Estimated frame number") : "";
             tsSaveStatus.title = [tsSaveResult?.path, tsApproximate].filter(Boolean).join(" · ");
+            const tsPath = String(tsSaveResult?.path || "").replaceAll("\\", "/");
+            const tsFolder = tsPath.slice(0, Math.max(0, tsPath.lastIndexOf("/")));
+            const tsResultText = tsFolder
+                ? this.tsT("status.frameSaved", "Saved in {folder}").replace("{folder}", () => tsFolder)
+                : this.tsT("toast.frameSaved", "Frame saved to library");
             const tsText = tsSavingFrame ? this.tsT("status.savingFrame", "Saving frame…")
                 : tsSaveResult?.error ? `${this.tsT("toast.frameFailed", "Could not save the frame")}. ${tsSaveResult.error}`
-                    : tsSaveResult?.indexed ? this.tsT("status.frameSaved", "Saved")
-                        : tsSaveResult ? this.tsT("toast.frameNotIndexed", "Frame saved. Rescan to show it in the library.") : "";
+                    : tsSaveResult?.indexed ? tsResultText
+                        : tsSaveResult ? [this.tsT("toast.frameNotIndexed", "Frame saved. Refresh the file list to see it."), tsFolder].filter(Boolean).join(" · ") : "";
             if (tsSaveStatus.textContent !== tsText) tsSaveStatus.textContent = tsText;
         };
         const tsSaveFrame = async () => {
@@ -3028,8 +3042,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // Keep the same media elements and transport when the layout changes:
         // rebuilding the stage would reset playback, buffering and frame position.
         const tsHandleModeClick = (tsEvent) => {
-            tsShell.dataset.layout = tsEvent.currentTarget.dataset.layout;
-            tsZoom.tsRefresh();
+            tsZoom.tsChangeLayout(() => { tsShell.dataset.layout = tsEvent.currentTarget.dataset.layout; });
             tsModeButtons.forEach((tsButton) => {
                 tsButton.setAttribute("aria-pressed", String(tsButton.dataset.layout === tsShell.dataset.layout));
             });
@@ -3708,7 +3721,22 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 const tsPercent = Math.round(tsScale * (tsFit > 0 ? tsFit : 1) * 100);
                 tsZoomLabel.textContent = `${tsPercent}%`;
                 tsZoomLabel.dataset.active = String(tsScale > 1.001);
+                if (tsScale === 1 && this.shadowRoot.activeElement === tsZoomLabel) {
+                    this.tsRefs.tsRoot.focus({ preventScroll: true });
+                }
+                tsZoomLabel.hidden = tsScale === 1;
             }
+        };
+
+        const tsChangeLayout = (tsUpdateLayout) => {
+            // Offset is in view pixels. Convert through the fitted content
+            // size so switching layouts keeps the same point in the source.
+            const tsBefore = tsGetRenderedSize(tsResolveFrame());
+            tsUpdateLayout();
+            const tsAfter = tsGetRenderedSize(tsResolveFrame());
+            if (tsBefore.tsWidth > 0) tsTranslateX *= tsAfter.tsWidth / tsBefore.tsWidth;
+            if (tsBefore.tsHeight > 0) tsTranslateY *= tsAfter.tsHeight / tsBefore.tsHeight;
+            tsApplyTransform();
         };
 
         const tsZoomAround = (tsNextScale, tsClientX, tsClientY) => {
@@ -3844,6 +3872,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         tsSurface.addEventListener("lostpointercapture", tsStopPanning);
         tsSurface.addEventListener("mousedown", tsPreventMiddleDefault);
         tsSurface.addEventListener("auxclick", tsPreventMiddleDefault);
+        tsZoomLabel?.addEventListener("click", tsResetZoom);
         window.addEventListener("resize", tsHandleResize);
         tsApplyTransform();
 
@@ -3862,11 +3891,12 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsSurface.removeEventListener("lostpointercapture", tsStopPanning);
             tsSurface.removeEventListener("mousedown", tsPreventMiddleDefault);
             tsSurface.removeEventListener("auxclick", tsPreventMiddleDefault);
+            tsZoomLabel?.removeEventListener("click", tsResetZoom);
             window.removeEventListener("resize", tsHandleResize);
             delete tsSurface.dataset.zoomed;
             delete tsSurface.dataset.panning;
         };
-        return { tsCleanup, tsRefresh: tsApplyTransform };
+        return { tsCleanup, tsChangeLayout };
     }
 
     tsSetup3DStage(tsAsset) {

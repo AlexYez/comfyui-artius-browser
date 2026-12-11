@@ -421,9 +421,11 @@ export const tsPanelStyles = `<style>
                     display: none;
                 }
                 .ts-toolbar-slot {
-                    position: relative;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr);
                     min-width: 0;
                 }
+                .ts-toolbar-slot > :is(.ts-toolbar-view, .ts-toolbar-selection) { grid-area: 1 / 1; }
                 .ts-toolbar-slot:has(.ts-toolbar-selection:not([hidden]) button:not([hidden], [data-ts-toolbar-hidden])) .ts-toolbar-view {
                     visibility: hidden;
                 }
@@ -435,19 +437,14 @@ export const tsPanelStyles = `<style>
                 :is(.ts-toolbar-cluster, .ts-toolbar-navigation, .ts-toolbar-actions, .ts-toolbar-view):has([data-ts-toolbar-item]):not(:has([data-ts-toolbar-item]:not([hidden], [data-ts-toolbar-hidden], [data-ts-toolbar-unavailable]))) {
                     display: none;
                 }
-                .ts-toolbar-slot:not(:has(.ts-toolbar-view [data-ts-toolbar-item]:not([hidden], [data-ts-toolbar-hidden], [data-ts-toolbar-unavailable]))) .ts-toolbar-selection {
-                    position: static;
-                }
                 .ts-toolbar-slot:not(:has(.ts-toolbar-view [data-ts-toolbar-item]:not([hidden], [data-ts-toolbar-hidden], [data-ts-toolbar-unavailable]), .ts-toolbar-selection:not([hidden]) button:not([hidden], [data-ts-toolbar-hidden]))) {
                     display: none;
                 }
                 .ts-toolbar-selection {
-                    position: absolute;
-                    inset: 0;
-                    overflow: auto;
-                    align-content: safe center;
-                    scrollbar-width: thin;
+                    align-content: center;
                 }
+                .ts-toolbar-selection:has(.ts-selection-options[popover]) .ts-selection-status { flex-basis: 100%; }
+                .ts-selection-toggle { min-width: 32px; }
                 .ts-selection-count::after {
                     content: " ×";
                     font-weight: 700;
@@ -470,6 +467,7 @@ export const tsPanelStyles = `<style>
                     padding: 6px 8px;
                     color: var(--ts-text);
                 }
+                .ts-operation-retry:not([hidden]) { margin-inline-start: 8px; }
 
                 .ts-toolbar-cluster {
                     display: inline-flex;
@@ -505,8 +503,8 @@ export const tsPanelStyles = `<style>
                     flex: 1 1 180px;
                 }
 
-                .ts-view-options:not([popover]) { display: contents; }
-                .ts-view-options[popover] {
+                .ts-toolbar-options:not([popover]) { display: contents; }
+                .ts-toolbar-options[popover] {
                     position: fixed;
                     inset: auto;
                     box-sizing: border-box;
@@ -520,12 +518,18 @@ export const tsPanelStyles = `<style>
                     color: var(--ts-text);
                     box-shadow: var(--ts-shadow);
                 }
-                .ts-view-options:popover-open {
+                .ts-toolbar-options:popover-open {
                     display: flex;
                     flex-direction: column;
                     gap: 8px;
                 }
                 .ts-view-options[popover] .ts-preview-size { width: 100%; margin-inline: 0; }
+                .ts-selection-options[popover] button {
+                    width: 100%;
+                    text-align: start;
+                    white-space: normal;
+                    overflow-wrap: anywhere;
+                }
 
                 .ts-toolbar-main button,
                 .ts-toolbar-main .ts-toolbar-cluster button,
