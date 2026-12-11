@@ -312,6 +312,7 @@
     "error.invalidRequest": "Vérifiez les valeurs de la sélection et du filtre, puis réessayez.",
     "error.retry": "Réessayez l'action. Si elle continue à échouer, vérifiez le journal ComfyUI pour plus de détails.",
     "error.clipboard": "Gardez cet onglet ressource et autorisez l'accès au presse-papiers dans le navigateur, puis réessayez.",
+    "error.clipboardHttp": "Le navigateur a bloqué la copie via HTTP. Ouvrez ComfyUI en HTTPS, puis réessayez.",
     "selection.deleteSubset": "{count} fichiers sur {total} peuvent être mis à la corbeille. La suppression est désactivée dans les autres dossiers.",
     "selection.deleteCount": "Mettre à la corbeille ({count})",
     "selection.count": "Sélection : {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "Aucun workflow ouvert ne correspond aux filtres actuels.",
     "empty.openedAllFolders": "Afficher les workflows ouverts de tous les dossiers",
     "button.workflowShowAll": "Afficher tous les workflows",
-    "badge.workflowOpened": "Ouvert"
+    "badge.workflowOpened": "Ouvert",
+    "sort.mtime": "Date de modification",
+    "toggle.showFilenames": "Afficher les noms de fichier",
+    "toggle.includeSubfolders": "Inclure les sous-dossiers",
+    "button.cancel": "Annuler",
+    "confirm.deleteFile": "Déplacer ce fichier vers la corbeille ?",
+    "health.incompleteScan": "Dossiers inaccessibles : {count}. Certaines miniatures peuvent être obsolètes.",
+    "command.openBrowser": "Ouvrir Artius Browser"
 }

@@ -128,5 +128,11 @@
   },
   "ArtiusBrowser_Toolbar_OpenedWorkflows": {
     "name": "열린 항목"
+  },
+  "ArtiusBrowser_Toolbar_ShowFilenames": {
+    "name": "파일 이름 표시"
+  },
+  "ArtiusBrowser_Toolbar_IncludeSubfolders": {
+    "name": "하위 폴더 포함"
   }
 }

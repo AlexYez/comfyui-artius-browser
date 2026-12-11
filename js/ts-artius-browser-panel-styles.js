@@ -271,8 +271,8 @@ export const tsPanelStyles = `<style>
 
                 .ts-toolbar {
                     display: grid;
-                    gap: 6px;
-                    padding: 10px;
+                    gap: 3px;
+                    padding: 6px 8px;
                     border-bottom: 1px solid var(--ts-border);
                     background: var(--ts-bg-1);
                 }
@@ -280,7 +280,7 @@ export const tsPanelStyles = `<style>
                 .ts-title {
                     display: flex;
                     align-items: center;
-                    gap: 10px;
+                    gap: 6px;
                     font-size: 13px;
                     font-weight: 600;
                     letter-spacing: 0.02em;
@@ -293,10 +293,10 @@ export const tsPanelStyles = `<style>
 
                 .ts-help-toggle {
                     margin-inline-start: auto;
-                    min-height: 22px;
-                    width: 22px;
+                    min-height: 26px;
+                    width: 26px;
                     padding: 0;
-                    border-radius: 999px;
+                    border-radius: var(--ts-control-shape);
                     font-size: 12px;
                     font-weight: 700;
                     line-height: 1;
@@ -307,9 +307,10 @@ export const tsPanelStyles = `<style>
                     text-decoration: underline;
                 }
                 .ts-project-toggle {
-                    min-width: 30px;
+                    min-width: 28px;
+                    min-height: 26px;
                     padding: 0 6px;
-                    font-size: 18px;
+                    font-size: 16px;
                 }
                 .ts-project-menu {
                     position: fixed;
@@ -401,7 +402,7 @@ export const tsPanelStyles = `<style>
                 .ts-toolbar-main {
                     display: flex;
                     flex-direction: column;
-                    gap: calc(10px * var(--ts-toolbar-scale, 1));
+                    gap: calc(6px * var(--ts-toolbar-scale, 1));
                     font-size: 12px;
                     min-width: 0;
                 }
@@ -413,7 +414,7 @@ export const tsPanelStyles = `<style>
                     display: flex;
                     flex-wrap: wrap;
                     align-items: center;
-                    gap: calc(8px * var(--ts-toolbar-scale, 1));
+                    gap: calc(5px * var(--ts-toolbar-scale, 1));
                     min-width: 0;
                 }
 
@@ -472,12 +473,12 @@ export const tsPanelStyles = `<style>
                 .ts-toolbar-cluster {
                     display: inline-flex;
                     align-items: center;
-                    gap: 6px;
+                    gap: 4px;
                     flex-wrap: wrap;
-                    min-height: 32px;
+                    min-height: 30px;
                     min-width: 0;
                     max-width: 100%;
-                    padding: calc(4px * var(--ts-toolbar-scale, 1));
+                    padding: calc(2px * var(--ts-toolbar-scale, 1));
                     border: 1px solid var(--ts-border);
                     border-radius: 10px;
                     background: color-mix(in srgb, var(--ts-bg-2) 78%, transparent);
@@ -495,12 +496,16 @@ export const tsPanelStyles = `<style>
                 }
 
                 .ts-toolbar-navigation > .ts-search-cluster {
-                    flex: 1 1 240px;
-                    min-width: min(220px, 100%);
+                    flex: 1 1 210px;
+                    min-width: min(210px, 100%);
+                }
+
+                .ts-toolbar-actions {
+                    max-width: 100%;
                 }
 
                 .ts-toolbar-view > .ts-root-group {
-                    flex: 1 1 180px;
+                    flex: 1 1 150px;
                 }
 
                 .ts-toolbar-options:not([popover]) { display: contents; }
@@ -524,6 +529,7 @@ export const tsPanelStyles = `<style>
                     gap: 8px;
                 }
                 .ts-view-options[popover] .ts-preview-size { width: 100%; margin-inline: 0; }
+                .ts-view-options:not([popover]) .ts-preview-size { inline-size: 104px; max-inline-size: 100%; }
                 .ts-selection-options[popover] button {
                     width: 100%;
                     text-align: start;
@@ -544,6 +550,10 @@ export const tsPanelStyles = `<style>
                 .ts-toolbar-main .ts-search {
                     min-width: 0;
                     width: 100%;
+                }
+
+                .ts-toolbar-main button {
+                    padding: 3px 8px;
                 }
 
                 .ts-toolbar-main [hidden] {
@@ -584,12 +594,12 @@ export const tsPanelStyles = `<style>
                 .ts-type-chips {
                     display: inline-flex;
                     align-items: center;
-                    gap: 6px;
+                    gap: 4px;
                     flex-wrap: wrap;
                 }
 
                 .ts-section-button {
-                    min-width: 84px;
+                    min-width: 70px;
                 }
 
                 .ts-root-select,
@@ -599,7 +609,7 @@ export const tsPanelStyles = `<style>
                     font: inherit;
                     cursor: pointer;
                     padding: 0 28px 0 10px;
-                    border-radius: 8px;
+                    border-radius: var(--ts-control-shape);
                     color: var(--ts-text);
                     background: transparent;
                     background-image:
@@ -671,7 +681,7 @@ export const tsPanelStyles = `<style>
                     min-height: 32px;
                     padding: 0 12px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 999px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-bg-2);
                     color: var(--ts-muted);
                     user-select: none;
@@ -715,12 +725,7 @@ export const tsPanelStyles = `<style>
                     flex: 1 1 220px;
                 }
 
-                /* The prompt-scope toggle sits INSIDE the search field's right
-                   edge. As a normal cluster child it wrapped onto a second row
-                   in a narrow sidebar, leaving the search field taller than
-                   every neighbouring control. The cluster therefore drops its
-                   own chrome and only positions the toggle; the field keeps the
-                   shared 32px control height. */
+                /* The search field and its inset control share the theme radius. */
                 .ts-search-cluster {
                     position: relative;
                     flex: 1 1 220px;
@@ -735,6 +740,10 @@ export const tsPanelStyles = `<style>
                     flex: 1 1 auto;
                     width: 100%;
                     min-width: 0;
+                    min-height: 30px;
+                    padding: 4px 8px;
+                    font: inherit;
+                    border-radius: var(--ts-control-shape);
                     /* Reserve exactly the toggle's measured width (set from JS
                        so the reservation follows the translated label). */
                     padding-inline-end: calc(var(--ts-search-scope-inset, 0px) + 10px);
@@ -743,15 +752,15 @@ export const tsPanelStyles = `<style>
                 .ts-toolbar-cluster.ts-search-cluster .ts-search-scope {
                     position: absolute;
                     top: 50%;
-                    inset-inline-end: 4px;
+                    inset-inline-end: 3px;
                     transform: translateY(-50%);
-                    min-height: 28px;
-                    height: 28px;
-                    padding: 0 9px;
+                    min-height: 26px;
+                    height: 26px;
+                    padding: 0 7px;
                     gap: 5px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 999px;
-                    background: var(--ts-bg-3);
+                    border-radius: var(--ts-control-shape);
+                    background: var(--ts-bg-1);
                     font-size: 12px;
                     line-height: 1;
                     max-inline-size: 55%;
@@ -827,7 +836,7 @@ export const tsPanelStyles = `<style>
                 button,
                 .ts-chip {
                     border: 1px solid var(--ts-border);
-                    border-radius: 8px;
+                    border-radius: var(--ts-control-shape);
                     min-height: 32px;
                     padding: 6px 10px;
                     color: inherit;
@@ -1028,7 +1037,7 @@ export const tsPanelStyles = `<style>
                     justify-content: space-between;
                     gap: 8px;
                     min-height: 26px;
-                    border-radius: 7px;
+                    border-radius: var(--ts-control-shape);
                     border: 1px solid transparent;
                     background: transparent;
                     padding: 3px 6px;
@@ -1097,7 +1106,7 @@ export const tsPanelStyles = `<style>
                 .ts-card {
                     container-type: inline-size;
                     position: absolute;
-                    border-radius: var(--ts-card-radius, 10px);
+                    border-radius: var(--ts-card-radius, var(--ts-card-radius-auto, 10px));
                     border: 1px solid var(--ts-border);
                     background: var(--ts-bg-1);
                     box-shadow: none;
@@ -1167,6 +1176,18 @@ export const tsPanelStyles = `<style>
                     justify-content: center;
                     height: var(--ts-card-preview-height, 220px);
                     cursor: pointer;
+                }
+
+                .ts-card-filename {
+                    height: 20px;
+                    line-height: 20px;
+                    padding-inline: 6px;
+                    overflow: hidden;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                    font-size: 11px;
+                    background: var(--ts-bg-1);
+                    color: var(--ts-text);
                 }
 
                 .ts-card-media::after {
@@ -1266,7 +1287,7 @@ export const tsPanelStyles = `<style>
                     min-height: 24px;
                     width: 24px;
                     padding: 0;
-                    border-radius: var(--ts-card-action-radius, 5px);
+                    border-radius: var(--ts-control-radius, var(--p-button-border-radius, var(--ts-card-action-radius, 5px)));
                     background: var(--ts-surface-overlay-strong);
                     font-size: 11px;
                     font-weight: 700;
@@ -1310,7 +1331,7 @@ export const tsPanelStyles = `<style>
                     width: 24px;
                     padding: 0;
                     border: 0;
-                    border-radius: 999px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-surface-overlay-strong);
                     color: color-mix(in srgb, var(--ts-text) 55%, transparent);
                     font-size: calc(var(--ts-card-action-font-size, 10px) + 2px);
@@ -1431,9 +1452,7 @@ export const tsPanelStyles = `<style>
                     pointer-events: auto;
                     max-width: 100%;
                     padding: 6px 14px;
-                    /* Not a pill: in a narrow sidebar the label wraps to two or
-                       three lines, and a 999px radius turns it into a blob. */
-                    border-radius: 8px;
+                    border-radius: var(--ts-control-shape);
                     font-size: 12px;
                     line-height: 1.35;
                 }

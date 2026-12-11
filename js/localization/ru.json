@@ -312,6 +312,7 @@
     "error.invalidRequest": "Проверьте выделенные файлы и значения фильтров, затем повторите действие.",
     "error.retry": "Повторите действие. Если ошибка сохраняется, проверьте журнал ComfyUI.",
     "error.clipboard": "Оставьте эту вкладку активной, разрешите доступ к буферу обмена в браузере и попробуйте снова.",
+    "error.clipboardHttp": "Браузер заблокировал копирование по HTTP. Откройте ComfyUI по HTTPS и повторите попытку.",
     "selection.deleteSubset": "В корзину можно отправить {count} из {total} выбранных файлов. В остальных папках удаление отключено.",
     "selection.deleteCount": "В корзину ({count})",
     "selection.count": "Выбрано: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "Нет открытых workflow, подходящих под текущие фильтры.",
     "empty.openedAllFolders": "Показать открытые во всех папках",
     "button.workflowShowAll": "Показать все workflow",
-    "badge.workflowOpened": "Открыт"
+    "badge.workflowOpened": "Открыт",
+    "sort.mtime": "Дата изменения",
+    "toggle.showFilenames": "Показывать имена файлов",
+    "toggle.includeSubfolders": "Включая подпапки",
+    "button.cancel": "Отмена",
+    "confirm.deleteFile": "Переместить этот файл в корзину?",
+    "health.incompleteScan": "Недоступно папок: {count}. Некоторые карточки могут быть устаревшими.",
+    "command.openBrowser": "Открыть Artius Browser"
 }

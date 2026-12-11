@@ -14,7 +14,7 @@ export function tsCalculateGridMetrics(tsOptions = {}) {
     const tsCardWidth = tsClamp(tsOptions.cardWidth, tsOptions.previewSizeRange.min, tsOptions.previewSizeRange.max);
     const tsContentWidth = Math.max(220, tsViewportWidth - (tsPaddingLeft + tsPaddingRight + 4));
     const tsCardPreviewHeight = Math.round(tsCardWidth * 0.92);
-    const tsCardHeight = tsCardPreviewHeight;
+    const tsCardHeight = tsCardPreviewHeight + (tsOptions.showFilenames ? 20 : 0);
     const tsPreviewRatio = tsClamp((tsCardWidth - tsOptions.previewSizeRange.min) / Math.max(1, tsOptions.previewSizeRange.max - tsOptions.previewSizeRange.min), 0, 1);
     const tsMetrics = {
         tsGap,
@@ -49,7 +49,7 @@ export function tsCalculateGridMetrics(tsOptions = {}) {
 
 export function tsApplyGridMetricStyles(tsGalleryContent, tsMetrics) {
     tsGalleryContent.style.setProperty("--ts-card-preview-height", `${tsMetrics.tsCardPreviewHeight}px`);
-    tsGalleryContent.style.setProperty("--ts-card-radius", `${tsMetrics.tsCardRadius}px`);
+    tsGalleryContent.style.setProperty("--ts-card-radius-auto", `${tsMetrics.tsCardRadius}px`);
     tsGalleryContent.style.setProperty("--ts-card-inset", `${tsMetrics.tsCardInset}px`);
     tsGalleryContent.style.setProperty("--ts-card-action-size", `${tsMetrics.tsActionSize}px`);
     tsGalleryContent.style.setProperty("--ts-card-action-radius", `${tsMetrics.tsActionRadius}px`);

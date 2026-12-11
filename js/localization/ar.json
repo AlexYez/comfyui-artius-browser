@@ -312,6 +312,7 @@
     "error.invalidRequest": "تحقق من قيم الاختيار والترشيح، ثم حاول مرة أخرى.",
     "error.retry": "حاول الإجراء مرة أخرى. وإذا استمر الفشل، تحقق من سجل ComfyUI للحصول على التفاصيل. وحاول الإجراء مرة أخرى.",
     "error.clipboard": "اجعل هذه العلامة نشطة واسمحوا بإمكانية الوصول إلى القرص الصلب في المتصفح، ثم حاول مرة أخرى.",
+    "error.clipboardHttp": "منع المتصفح النسخ عبر HTTP. افتح ComfyUI عبر HTTPS وحاول مرة أخرى.",
     "selection.deleteSubset": "يمكن نقل {count} من أصل {total} إلى سلة المهملات. الحذف معطّل في المجلدات الأخرى.",
     "selection.deleteCount": "نقل إلى سلة المحذوفات ({count})",
     "selection.count": "المحدد: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "لا يوجد سير عمل مفتوح يطابق عوامل التصفية الحالية.",
     "empty.openedAllFolders": "عرض مسارات العمل المفتوحة من كل المجلدات",
     "button.workflowShowAll": "عرض كل مهام سير العمل",
-    "badge.workflowOpened": "مفتوح"
+    "badge.workflowOpened": "مفتوح",
+    "sort.mtime": "تاريخ التعديل",
+    "toggle.showFilenames": "إظهار أسماء الملفات",
+    "toggle.includeSubfolders": "تضمين المجلدات الفرعية",
+    "button.cancel": "إلغاء",
+    "confirm.deleteFile": "هل تريد نقل هذا الملف إلى سلة المهملات؟",
+    "health.incompleteScan": "المجلدات غير المتاحة: {count}. قد تكون بعض الصور المصغّرة قديمة.",
+    "command.openBrowser": "فتح Artius Browser"
 }

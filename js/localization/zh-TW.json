@@ -312,6 +312,7 @@
     "error.invalidRequest": "請檢查所選檔案和篩選條件後重試。",
     "error.retry": "請重試。如果問題仍然存在，請檢查 ComfyUI 日誌。",
     "error.clipboard": "請保持此標籤頁處於活動狀態，並允許瀏覽器訪問剪貼簿，然後重試。",
+    "error.clipboardHttp": "瀏覽器封鎖了透過 HTTP 複製。請透過 HTTPS 開啟 ComfyUI 後再試一次。",
     "selection.deleteSubset": "可將 {total} 個檔案中的 {count} 個移到資源回收筒。其他資料夾已停用刪除。",
     "selection.deleteCount": "移到資源回收筒（{count} 個）",
     "selection.count": "已選取：{count} 個",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "沒有符合目前篩選條件的已開啟工作流程。",
     "empty.openedAllFolders": "顯示所有資料夾中已開啟的工作流程",
     "button.workflowShowAll": "顯示所有工作流程",
-    "badge.workflowOpened": "已開啟"
+    "badge.workflowOpened": "已開啟",
+    "sort.mtime": "修改日期",
+    "toggle.showFilenames": "顯示檔案名稱",
+    "toggle.includeSubfolders": "包含子資料夾",
+    "button.cancel": "取消",
+    "confirm.deleteFile": "要將這個檔案移到資源回收筒嗎？",
+    "health.incompleteScan": "無法存取的資料夾：{count} 個。部分縮圖可能尚未更新。",
+    "command.openBrowser": "開啟 Artius Browser"
 }

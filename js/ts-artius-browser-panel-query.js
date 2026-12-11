@@ -44,7 +44,10 @@ export function tsBuildAssetSearchParams(tsOptions = {}) {
     if (Array.isArray(tsTypes) && tsTypes.length > 0) {
         tsParams.set("types", tsTypes.join(","));
     }
-    if (tsFolder) {
+    if (tsOptions.includeSubfolders === false && tsView === "tree" && tsRootId && tsRootId !== "all") {
+        tsParams.set("folder", String(tsFolder || ""));
+        tsParams.set("include_subfolders", "0");
+    } else if (tsFolder) {
         tsParams.set("folder", String(tsFolder));
     }
     const tsFavoritesOnly = Object.prototype.hasOwnProperty.call(tsOverrides, "favoritesOnly")

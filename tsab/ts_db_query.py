@@ -82,7 +82,10 @@ def TSBuildAssetQueryParts(
         ts_parameters.extend(ts_root_ids)
     if ts_filters.get("folder") is not None:
         ts_folder = str(ts_filters["folder"]).strip()
-        if ts_folder:
+        if ts_filters.get("include_subfolders") is False:
+            ts_where_clauses.append("assets_view.folder_path = ?")
+            ts_parameters.append(ts_folder)
+        elif ts_folder:
             # The subtree pattern must escape LIKE wildcards the same way the
             # search clause above does: an unescaped "_" in a folder name is a
             # single-character wildcard, so selecting "img_2024" would also

@@ -1,14 +1,11 @@
 # Artius Browser — Español
 
-[Руководства / Guides](README.md) · [Project entry](../README.md)
+[Guías por idioma](README.md) · [Página del proyecto](../README.md)
 
 > [Funciones actuales](README.md#current-features) · [Changelog](../CHANGELOG.md)
 
-> **Artius Browser** vive en la barra lateral de ComfyUI y hace que encontrar,
-> previsualizar, arrastrar y cargar tus assets — imágenes, vídeos, audios,
-> modelos 3D y workflows — sea rápido e indoloro. Se mantiene ágil incluso
-> con bibliotecas enormes y usa el comportamiento nativo de ComfyUI siempre
-> que puede.
+> **Artius Browser** permite buscar, previsualizar y cargar imágenes, vídeos,
+> audios, modelos 3D y flujos de trabajo desde la barra lateral de ComfyUI.
 
 ### ✨ Características principales
 
@@ -20,10 +17,10 @@
 | 🎲 **3D** | Viewer 3D nativo de ComfyUI dentro del lightbox, miniaturas 3D capturadas |
 | 📜 **Workflows** | Lee la carpeta de workflows nativa de ComfyUI, previews sidecar, drag-to-load |
 | 🪟 **Dos pestañas** | `Assets` y `Workflows` con estado **independiente** (búsqueda, orden, vista, tamaño de preview, ancho del panel árbol) |
-| 🔍 **Búsqueda solo por nombre** | Rápida, predecible, sin escaneos full-text sorpresivos |
-| 🚀 **Drag-and-drop** | Directo a los nodos nativos `LoadImage` / `LoadVideo` / `LoadAudio` / `Load3D` |
-| 🗑️ **Borrado seguro** | A la papelera del sistema vía `send2trash` — nunca borrado definitivo |
-| 🔄 **Autoscan / Rebuild Cache** | Refresco bajo demanda, o reconstrucción desde cero |
+| 🔍 **Búsqueda** | Empieza por el nombre del archivo. **Nombre y texto** incluye los prompts y los nombres de modelos |
+| 🚀 **Arrastrar y soltar** | Envía archivos a los nodos nativos `LoadImage`, `LoadVideo`, `LoadAudio` y `Load3D`, o a entradas compatibles en el modo Aplicación |
+| 🗑️ **Papelera** | Pide confirmación antes de mover archivos a la papelera del sistema |
+| 🔄 **Actualizar lista de archivos** | Detecta archivos nuevos. Si no puede leer alguna carpeta, muestra un aviso y conserva sus miniaturas existentes |
 | 🏷️ **Etiqueta de versión + chip de actualización** | Muestra la versión instalada y enlaza al repositorio de GitHub si hay una actualización. |
 | 🧲 **Arrastre de selección múltiple** | Arrastra toda la selección al canvas — un nodo nativo por asset, colocados automáticamente en cuadrícula |
 | 📦 **Descargar selección** | Selecciona cualquier mezcla de imágenes, vídeos, audio y 3D y pulsa `Download Selected` — varios archivos llegan en un único ZIP, uno solo se descarga tal cual |
@@ -66,6 +63,10 @@ Luego **reinicia ComfyUI** y haz un **hard refresh** del navegador con `Ctrl+F5`
 
 ### ⌨️ Teclado y botones de tarjeta
 
+En los ajustes de atajos de ComfyUI, asigna una combinación a **Abrir Artius Browser** para abrir la barra lateral desde el lienzo.
+
+Elige **Fecha de modificación** para ordenar por la última escritura del archivo, o activa **Mostrar nombres de archivo** para verlos debajo de las miniaturas. En una barra lateral estrecha, estas opciones están en el menú **Vista**. En la vista de árbol, al seleccionar una carpeta o raíz, **Incluir subcarpetas** controla si sus descendientes se incluyen en la lista.
+
 #### Teclado — cuadrícula de assets
 
 | Tecla | Acción |
@@ -81,7 +82,7 @@ Luego **reinicia ComfyUI** y haz un **hard refresh** del navegador con `Ctrl+F5`
 | <kbd>←</kbd> <kbd>→</kbd> | Asset anterior / siguiente *(avanza fotogramas en modo comparación de vídeo)* |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Avanzar un fotograma de vídeo |
 | <kbd>Home</kbd> <kbd>End</kbd> | Primer / último fotograma del vídeo (en comparación, el de cada clip); el bucle está desactivado por defecto |
-| <kbd>Delete</kbd> | Enviar a la papelera |
+| <kbd>Delete</kbd> | Abrir la confirmación para mover el archivo a la papelera |
 
 #### Botones de la tarjeta
 
@@ -90,7 +91,8 @@ Luego **reinicia ComfyUI** y haz un **hard refresh** del navegador con `Ctrl+F5`
 | Botón | Acción |
 |:---:|---|
 | Hojas con texto | Copiar prompt |
-| Nodos conectados | Copiar workflow *(solo cuando el PNG realmente contiene datos de workflow)* |
+| Nodos conectados | Copiar el flujo de trabajo si está incrustado en el archivo |
+| Estrella | Añadir a favoritos o quitar de favoritos. También está en el visor de un solo archivo |
 | Flecha de descarga | Descargar |
 | Papelera | Enviar a la papelera *(solo donde el root permite borrado)* |
 

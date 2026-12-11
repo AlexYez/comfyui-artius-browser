@@ -312,6 +312,7 @@
     "error.invalidRequest": "Verifique a seleção e os valores do filtro, em seguida, tente novamente.",
     "error.retry": "Tente a ação novamente. Se ela continuar falhando, verifique o log do ComfyUI para obter detalhes.",
     "error.clipboard": "Mantenha esta guia ativa e permita o acesso à área de transferência no navegador.",
+    "error.clipboardHttp": "O navegador bloqueou a cópia via HTTP. Abra o ComfyUI via HTTPS e tente novamente.",
     "selection.deleteSubset": "É possível mover {count} de {total} arquivos para a lixeira. A exclusão está desativada nas outras pastas.",
     "selection.deleteCount": "Mover para a lixeira ({count})",
     "selection.count": "Selecionados: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "Nenhum workflow aberto corresponde aos filtros atuais.",
     "empty.openedAllFolders": "Mostrar workflows abertos de todas as pastas",
     "button.workflowShowAll": "Mostrar todos os workflows",
-    "badge.workflowOpened": "Aberto"
+    "badge.workflowOpened": "Aberto",
+    "sort.mtime": "Data de modificação",
+    "toggle.showFilenames": "Mostrar nomes de arquivos",
+    "toggle.includeSubfolders": "Incluir subpastas",
+    "button.cancel": "Cancelar",
+    "confirm.deleteFile": "Mover este arquivo para a lixeira?",
+    "health.incompleteScan": "Pastas inacessíveis: {count}. Algumas miniaturas podem estar desatualizadas.",
+    "command.openBrowser": "Abrir Artius Browser"
 }

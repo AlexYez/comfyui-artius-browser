@@ -128,5 +128,11 @@
   },
   "ArtiusBrowser_Toolbar_OpenedWorkflows": {
     "name": "פתוחים"
+  },
+  "ArtiusBrowser_Toolbar_ShowFilenames": {
+    "name": "הצגת שמות קבצים"
+  },
+  "ArtiusBrowser_Toolbar_IncludeSubfolders": {
+    "name": "כולל תיקיות משנה"
   }
 }

@@ -128,5 +128,11 @@
   },
   "ArtiusBrowser_Toolbar_OpenedWorkflows": {
     "name": "已開啟"
+  },
+  "ArtiusBrowser_Toolbar_ShowFilenames": {
+    "name": "顯示檔案名稱"
+  },
+  "ArtiusBrowser_Toolbar_IncludeSubfolders": {
+    "name": "包含子資料夾"
   }
 }

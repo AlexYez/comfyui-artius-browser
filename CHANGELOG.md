@@ -4,6 +4,26 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.24] - 2026-12-11
+
+### Added
+
+- Lightbox can add the current file to Favorites. The gallery star reflects the same setting.
+- The asset view can show filenames below thumbnails and sort by modification time. In the folder tree, turn off Include subfolders to show only files directly in the selected folder.
+- Open Artius Browser is available in ComfyUI's keybinding settings. Assign a shortcut there to open the sidebar from the canvas.
+
+### Changed
+
+- The sidebar header uses less vertical space. Autoscan and Refresh file list share the search row when space allows. The search field and its scope button use the same theme radius.
+- Control shapes follow the ComfyUI theme. Use `--ts-control-radius` and `--ts-card-radius` in `user.css` to override the defaults.
+- Moving files to the system trash asks for confirmation, including single files and the Lightbox Delete shortcut. An incomplete scan lists unavailable folders and warns that some cards may be out of date.
+- The README links directly to the refreshed Spanish guide. GitHub Actions checks Chromium and WebKit on macOS, and Chromium and Firefox on Ubuntu. Both platforms also run the library and FFmpeg checks.
+
+### Fixed
+
+- Copying prompts, workflows and file paths over plain HTTP tries a clipboard fallback when the browser's Clipboard API is unavailable or rejects the request.
+- Video details also read generation data from structured container comments. When the saved output can be traced through the embedded graph, the viewer uses its prompt and primary sampler seed and skips unrelated node text.
+
 ## [1.20.23] - 2026-12-11
 
 ### Changed

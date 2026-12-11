@@ -312,6 +312,7 @@
     "error.invalidRequest": "Check the selection and filter values, then try again.",
     "error.retry": "Try the action again. If it keeps failing, check the ComfyUI log for details.",
     "error.clipboard": "Keep this tab active and allow clipboard access in the browser, then try again.",
+    "error.clipboardHttp": "The browser blocked copying over HTTP. Open ComfyUI over HTTPS and try again.",
     "selection.deleteSubset": "Can move {count} of {total} selected files to trash; deletion is disabled in the other folders.",
     "selection.deleteCount": "Move to trash ({count})",
     "selection.count": "Selected: {count}",
@@ -352,5 +353,12 @@
     "empty.openedWorkflows": "No open workflows match the current filters.",
     "empty.openedAllFolders": "Show open workflows from all folders",
     "button.workflowShowAll": "Show all workflows",
-    "badge.workflowOpened": "Opened"
+    "badge.workflowOpened": "Opened",
+    "sort.mtime": "Date modified",
+    "toggle.showFilenames": "Show filenames",
+    "toggle.includeSubfolders": "Include subfolders",
+    "button.cancel": "Cancel",
+    "confirm.deleteFile": "Move this file to the trash?",
+    "health.incompleteScan": "Folders unavailable: {count}. Some file cards may be out of date.",
+    "command.openBrowser": "Open Artius Browser"
 }

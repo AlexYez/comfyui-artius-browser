@@ -43,6 +43,8 @@ const tsToolbarControls = [
     ["FlatView", "List view", ".ts-mode-flat"],
     ["TreeView", "Tree view", ".ts-mode-tree"],
     ["ThumbnailSize", "Thumbnail size", ".ts-preview-size"],
+    ["ShowFilenames", "Show filenames toggle", ".ts-show-filenames"],
+    ["IncludeSubfolders", "Include subfolders toggle", ".ts-include-subfolders"],
     ["Favorites", "Favorites", ".ts-favorites-toggle"],
     ["Filters", "Filters", ".ts-filters-toggle"],
     ["OpenedWorkflows", "Opened workflows filter", ".ts-workflow-opened-toggle"],
@@ -92,7 +94,7 @@ export function tsApplyToolbarPreferences(tsRoot) {
     for (const [tsTrigger, tsOptions] of [[".ts-project-toggle", ".ts-project-menu"], [".ts-view-toggle", ".ts-view-options"]]) {
         const tsButton = tsRoot.querySelector(tsTrigger);
         const tsMenu = tsRoot.querySelector(tsOptions);
-        const tsHide = tsButton.hasAttribute("data-ts-toolbar-hidden") || !tsMenu.querySelector(tsVisibleItem);
+        const tsHide = tsButton.hasAttribute("data-ts-toolbar-hidden") || !tsMenu.querySelector(`${tsVisibleItem}:not([hidden])`);
         tsButton.toggleAttribute("data-ts-toolbar-unavailable", tsHide);
         if (tsHide && tsMenu.matches(":popover-open")) tsMenu.hidePopover();
     }

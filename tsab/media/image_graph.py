@@ -184,10 +184,10 @@ def _lora_rows(node):
                 yield row["lora"], strength, strength if clip is None else clip
 
 
-def TSImageGraphFacts(graph, filename=""):
+def TSImageGraphFacts(graph, filename="", *, output_roots=None):
     nodes = {k: v for k, v in graph.items() if isinstance(v, dict) and isinstance(v.get("inputs"), dict)
              and isinstance(v.get("class_type"), str)}
-    roots = _image_roots(nodes, filename)
+    roots = _image_roots(nodes, filename) if output_roots is None else output_roots
     todo = list(roots)
     used = set()
     slots = defaultdict(set)

@@ -302,6 +302,8 @@ class TSIndexer:
                         "TS asset scan skipping unavailable roots: %s",
                         ", ".join(f"{ts_root.ts_root_id}={ts_root.ts_path}" for ts_root in ts_unavailable_roots),
                     )
+                    self.ts_status.ts_unreadable_folders = [str(ts_root.ts_path) for ts_root in ts_unavailable_roots[:8]]
+                    self.ts_status.ts_unreadable_folder_count = len(ts_unavailable_roots)
                     ts_roots = [ts_root for ts_root in ts_roots if ts_root not in ts_unavailable_roots]
                 TSLogInfoIfVerbose(
                     "TS asset scan start: %s",
@@ -406,6 +408,9 @@ class TSIndexer:
                         # violation, permission error) must not be treated as
                         # "all assets under it were deleted".
                         ts_incomplete_root_ids.add(ts_root.ts_root_id)
+                        ts_remaining = max(0, 8 - len(self.ts_status.ts_unreadable_folders))
+                        self.ts_status.ts_unreadable_folders.extend(ts_failed_directories[:ts_remaining])
+                        self.ts_status.ts_unreadable_folder_count += len(ts_failed_directories)
                         TSLogger.warning(
                             "TS asset scan skipping stale-row prune for root %s: %d directories unreadable (first: %s)",
                             ts_root.ts_root_id,

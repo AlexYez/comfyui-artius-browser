@@ -49,6 +49,62 @@ export function tsResolveDeleteOutcome(tsRequestedIds, tsResult) {
     };
 }
 
+export function tsConfirmTrash(tsItems, tsT, tsDirection) {
+    const tsTitle = tsT("button.moveToTrash", "Move to trash");
+    const tsFilename = tsItems[0]?.filename || "";
+    const tsMessage = tsItems.length === 1 && tsFilename
+        ? tsT("confirm.deleteFile", "Move this file to the trash?")
+        : tsT("confirm.deleteAssets", "Move {count} files to the trash?").replace("{count}", String(tsItems.length));
+    const tsDialog = document.createElement("dialog");
+    if (typeof tsDialog.showModal !== "function") {
+        return Promise.resolve(window.confirm([tsMessage, tsFilename].filter(Boolean).join("\n")));
+    }
+    tsDialog.className = "ts-artius-trash-confirm";
+    tsDialog.setAttribute("aria-label", tsTitle);
+    tsDialog.dir = tsDirection || "auto";
+    tsDialog.style.cssText = "max-inline-size:min(28rem, calc(100% - 24px));box-sizing:border-box;overflow-wrap:anywhere;"
+        + "color-scheme:var(--ts-artius-color-scheme,inherit);font:inherit;padding:16px;"
+        + "background:var(--ts-artius-bg-1,var(--popover,var(--comfy-menu-bg,Canvas)));"
+        + "color:var(--ts-artius-text,var(--foreground,var(--fg-color,CanvasText)));"
+        + "border:1px solid var(--border-color,var(--border,GrayText));border-radius:var(--p-dialog-border-radius,8px)";
+    const tsText = document.createElement("p");
+    tsText.textContent = tsMessage;
+    tsText.style.marginBlockStart = "0";
+    const tsActions = document.createElement("form");
+    tsActions.method = "dialog";
+    tsActions.style.cssText = "display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-block-start:16px";
+    for (const [tsValue, tsLabel] of [["cancel", tsT("button.cancel", "Cancel")], ["trash", tsTitle]]) {
+        const tsButton = document.createElement("button");
+        tsButton.value = tsValue;
+        tsButton.textContent = tsLabel;
+        tsButton.autofocus = tsValue === "cancel";
+        tsButton.style.cssText = "font:inherit;min-block-size:32px;padding:4px 10px;cursor:pointer;"
+            + "border-radius:var(--p-button-border-radius,6px)";
+        if (tsValue === "trash") tsButton.style.color = "var(--ts-artius-danger,var(--error-text,var(--destructive,currentColor)))";
+        tsActions.append(tsButton);
+    }
+    tsDialog.append(tsText);
+    if (tsItems.length === 1 && tsFilename) {
+        const tsName = document.createElement("bdi");
+        tsName.textContent = tsFilename;
+        tsDialog.append(tsName);
+    }
+    tsDialog.append(tsActions);
+    (document.fullscreenElement || document.body).append(tsDialog);
+    return new Promise((tsResolve, tsReject) => {
+        tsDialog.addEventListener("close", () => {
+            tsDialog.remove();
+            tsResolve(tsDialog.returnValue === "trash");
+        }, { once: true });
+        try {
+            tsDialog.showModal();
+        } catch (tsError) {
+            tsDialog.remove();
+            tsReject(tsError);
+        }
+    });
+}
+
 export function tsGetSelectedItems(tsItems, tsItemIndexById, tsSelection) {
     const tsSelectedItems = [];
     tsSelection.forEach((tsAssetId) => {

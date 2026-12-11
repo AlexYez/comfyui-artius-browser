@@ -231,6 +231,9 @@ export function tsExplainError(tsError) {
     const tsStatus = Number(tsError?.status) || Number(String(tsError?.message || "").match(/^\d{3}\b/)?.[0]);
     const tsDetails = `${tsError?.code || ""} ${tsError?.message || ""} ${tsError?.detail || ""}`;
     if (tsError?.code === "CLIPBOARD" || tsError?.name === "NotAllowedError") {
+        if (globalThis.isSecureContext === false) {
+            return tsT("error.clipboardHttp", "The browser blocked copying over HTTP. Open ComfyUI over HTTPS and try again.");
+        }
         return tsT("error.clipboard", "Keep this tab active and allow clipboard access in the browser, then try again.");
     }
     if (tsStatus === 507 || /ENOSPC|no space left|disk full/i.test(tsDetails)) {
@@ -532,12 +535,46 @@ export async function tsCopyText(tsText) {
     if (!tsText) {
         return false;
     }
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(tsText);
+            return true;
+        } catch (tsError) {
+            tsConsoleWarn("Timesaver Artius Browser clipboard write failed", tsError);
+        }
+    }
+    // The async clipboard is unavailable on plain HTTP outside localhost.
+    const tsField = document.createElement("textarea");
+    tsField.value = tsText;
+    tsField.readOnly = true;
+    tsField.tabIndex = -1;
+    tsField.style.cssText = "position:fixed;inset:0 auto auto 0;opacity:0;pointer-events:none";
+    let tsFocus = document.activeElement;
+    while (tsFocus?.shadowRoot?.activeElement) tsFocus = tsFocus.shadowRoot.activeElement;
+    const tsSelection = tsFocus?.getRootNode?.().getSelection?.() || document.getSelection();
+    const tsRanges = Array.from({ length: tsSelection?.rangeCount || 0 }, (_, tsIndex) => tsSelection.getRangeAt(tsIndex).cloneRange());
+    const tsCopyEvent = (tsEvent) => {
+        tsEvent.clipboardData?.setData("text/plain", tsText);
+        if (tsEvent.clipboardData) tsEvent.preventDefault();
+        tsEvent.stopImmediatePropagation();
+    };
+    (document.fullscreenElement || document.body).append(tsField);
+    window.addEventListener("copy", tsCopyEvent, true);
     try {
-        await navigator.clipboard.writeText(tsText);
-        return true;
+        tsField.focus({ preventScroll: true });
+        tsField.select();
+        return document.execCommand("copy");
     } catch (tsError) {
-        tsConsoleWarn("Timesaver Artius Browser clipboard write failed", tsError);
+        tsConsoleWarn("Timesaver Artius Browser clipboard fallback failed", tsError);
         return false;
+    } finally {
+        window.removeEventListener("copy", tsCopyEvent, true);
+        tsField.remove();
+        tsFocus?.focus?.({ preventScroll: true });
+        if (tsRanges.length) {
+            tsSelection.removeAllRanges();
+            tsRanges.forEach((tsRange) => tsSelection.addRange(tsRange));
+        }
     }
 }
 
