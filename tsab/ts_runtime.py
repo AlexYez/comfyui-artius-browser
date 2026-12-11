@@ -493,8 +493,8 @@ class TSAssetBrowserRuntime:
             ts_row = None
         return {"path": ts_relative, "indexed": ts_row is not None, "frame_number": ts_number, "approximate": ts_approximate}
 
-    def TSBuildDisplayResponse(self, ts_asset_id: int, ts_force_proxy: bool = False) -> TSWeb.FileResponse:
-        """The file the lightbox SHOWS: the original, or a converted copy.
+    def TSBuildDisplayResponse(self, ts_asset_id: int, ts_force_proxy: bool = False, *, ts_hover: bool = False) -> TSWeb.FileResponse:
+        """Return the original, a converted display copy, or a short hover clip.
 
         ``ts_force_proxy`` is the lightbox reporting that the browser failed to
         play a file its codec list promised it could (a 10-bit H.264, an HEVC
@@ -507,20 +507,23 @@ class TSAssetBrowserRuntime:
         if not ts_file_path.is_file():
             raise TSWeb.HTTPNotFound()
         ts_type = str(ts_row["type"] or "")
-        ts_mode = TSResolveRowDisplayMode(ts_row)
-        if ts_mode != TS_DISPLAY_MODE_PROXY and not (ts_force_proxy and ts_type in {"image", "video"}):
-            return self._TSApplyRevalidateHeaders(TSWeb.FileResponse(ts_file_path))
+        if ts_hover and ts_type != "video":
+            raise TSWeb.HTTPNotFound()
+        if not ts_hover:
+            ts_mode = TSResolveRowDisplayMode(ts_row)
+            if ts_mode != TS_DISPLAY_MODE_PROXY and not (ts_force_proxy and ts_type in {"image", "video"}):
+                return self._TSApplyRevalidateHeaders(TSWeb.FileResponse(ts_file_path))
         # Deliberately NOT under the per-asset lock: a conversion can take
         # minutes, and the detail request the lightbox sends at the same time
         # takes that lock - its panel would say "Loading..." for the whole
         # transcode. The proxy has its own per-key lock, and it writes only to
         # its own cache, never to the asset row.
-        ts_proxy_path = self.ts_display_proxy.TSEnsureProxy(ts_row, ts_file_path)
+        ts_proxy_path = self.ts_display_proxy.TSEnsureProxy(ts_row, ts_file_path, ts_hover=ts_hover)
         if ts_proxy_path is None:
             # The codec table is conservative. When conversion is unavailable,
             # a browser with native support can still open and inspect the
             # original. A forced proxy means it already tried the original.
-            if ts_type == "video" and not ts_force_proxy and not self.ts_tools.TSResolveTool("ffmpeg"):
+            if ts_type == "video" and not ts_hover and not ts_force_proxy and not self.ts_tools.TSResolveTool("ffmpeg"):
                 return self._TSApplyRevalidateHeaders(TSWeb.FileResponse(ts_file_path))
             # No ffmpeg, no usable encoder, or a file ffmpeg cannot decode.
             raise TSWeb.HTTPUnprocessableEntity(reason="Display copy could not be created")

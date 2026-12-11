@@ -25,6 +25,9 @@ from .ts_utils import TSJsonLoads, TSKeyedLockRegistry, TSRowValue
 TS_DISPLAY_PROXY_VERSION = "1"
 # FileResponse opens the proxy after this service returns its path.
 TS_DISPLAY_PROXY_EVICTION_GRACE_SECONDS = 60
+TS_HOVER_VIDEO_MAX_EDGE = 480
+TS_HOVER_VIDEO_SECONDS = 4
+TS_HOVER_VIDEO_TIMEOUT_SECONDS = 12
 TS_DISPLAY_MODE_NATIVE = "native"
 TS_DISPLAY_MODE_PROXY = "proxy"
 TS_DISPLAY_PROXY_CONTENT_TYPES = {
@@ -103,6 +106,7 @@ class TSDisplayProxyService:
         self.ts_tools = ts_tools
         self.ts_locks = TSKeyedLockRegistry()
         self.ts_cache_lock = threading.Lock()
+        self.ts_hover_slot = threading.BoundedSemaphore(1)
         self.ts_active_partials: set[Path] = set()
         self.ts_encoders: set[str] | None = None
 
@@ -132,11 +136,13 @@ class TSDisplayProxyService:
             return ".webp", ["-c:v", "libwebp", "-quality", "92"]
         return ".png", ["-c:v", "png"]
 
-    def TSEnsureProxy(self, ts_row: Any, ts_source_path: Path) -> Path | None:
+    def TSEnsureProxy(self, ts_row: Any, ts_source_path: Path, *, ts_hover: bool = False) -> Path | None:
         ts_type = str(ts_row["type"] or "")
-        if ts_type not in {"image", "video"}:
+        if ts_type not in {"image", "video"} or (ts_hover and ts_type != "video"):
             return None
         ts_key = TSBuildDisplayProxyKey(ts_row)
+        if ts_hover:
+            ts_key = f"hover-{ts_key}"
         with self.ts_locks(ts_key):
             with self.ts_cache_lock:
                 for ts_existing in self.ts_directory.glob(f"{ts_key}.*"):
@@ -152,7 +158,16 @@ class TSDisplayProxyService:
                             continue
                     return ts_existing
             self.ts_directory.mkdir(parents=True, exist_ok=True)
-            if ts_type == "video":
+            if ts_hover:
+                # Ignore a competing hover request instead of queueing work as
+                # the pointer moves between cards. Cached clips skip this slot.
+                if not self.ts_hover_slot.acquire(blocking=False):
+                    return None
+                try:
+                    ts_proxy_path = self._TSConvertVideo(ts_source_path, ts_key, ts_hover=True)
+                finally:
+                    self.ts_hover_slot.release()
+            elif ts_type == "video":
                 ts_proxy_path = self._TSConvertVideo(ts_source_path, ts_key)
             else:
                 ts_proxy_path = self._TSConvertImage(ts_source_path, ts_key, str(ts_row["extension"] or ""))
@@ -160,23 +175,30 @@ class TSDisplayProxyService:
             self._TSTrimCache(ts_keep=ts_proxy_path)
         return ts_proxy_path
 
-    def _TSConvertVideo(self, ts_source_path: Path, ts_key: str) -> Path | None:
+    def _TSConvertVideo(self, ts_source_path: Path, ts_key: str, *, ts_hover: bool = False) -> Path | None:
         ts_plan = self._TSVideoEncoderPlan()
         if ts_plan is None:
             TSLogVerbose("display_proxy.video.no_encoder", source_path=str(ts_source_path))
             return None
         ts_suffix, ts_video_args, ts_tail_args = ts_plan
-        ts_edge = TS_DISPLAY_PROXY_VIDEO_MAX_EDGE
+        ts_edge = TS_HOVER_VIDEO_MAX_EDGE if ts_hover else TS_DISPLAY_PROXY_VIDEO_MAX_EDGE
+        ts_filter = f"scale='min({ts_edge},iw)':'min({ts_edge},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2"
+        if ts_hover:
+            ts_filter += ",fps=15"
+            ts_tail_args = ["-an", "-threads", "1"] + (["-movflags", "+faststart"] if ts_suffix == ".mp4" else [])
         ts_arguments = [
+            *(["-threads", "1", "-filter_threads", "1"] if ts_hover else []),
             "-i", str(ts_source_path),
-            "-map", "0:v:0", "-map", "0:a:0?",
+            "-map", "0:v:0", *([] if ts_hover else ["-map", "0:a:0?"]),
             # Fit inside the cap, keep the aspect ratio, even dimensions (4:2:0
             # needs them) and a pixel format every browser decodes.
-            "-vf", f"scale='min({ts_edge},iw)':'min({ts_edge},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,format=yuv420p",
+            "-vf", f"{ts_filter},format=yuv420p",
+            *(["-t", str(TS_HOVER_VIDEO_SECONDS)] if ts_hover else []),
             *ts_video_args,
             *ts_tail_args,
         ]
-        return self._TSRunConversion(ts_source_path, ts_key, ts_suffix, ts_arguments, TS_DISPLAY_PROXY_VIDEO_TIMEOUT_SECONDS)
+        ts_timeout = TS_HOVER_VIDEO_TIMEOUT_SECONDS if ts_hover else TS_DISPLAY_PROXY_VIDEO_TIMEOUT_SECONDS
+        return self._TSRunConversion(ts_source_path, ts_key, ts_suffix, ts_arguments, ts_timeout)
 
     def _TSConvertImage(self, ts_source_path: Path, ts_key: str, ts_extension: str) -> Path | None:
         ts_suffix, ts_codec_args = self._TSImageEncoderPlan()

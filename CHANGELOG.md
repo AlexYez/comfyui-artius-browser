@@ -4,6 +4,13 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.25] - 2026-12-11
+
+### Fixed
+
+- Video thumbnails now fall back to a short, muted, cached preview for files the browser cannot play directly, including ProRes MOVs. The thumbnail stays visible until a video frame is ready and remains visible if playback fails.
+- Buttons and input fields across the sidebar, Lightbox, and confirmation dialogs use the same corner radius from the ComfyUI theme.
+
 ## [1.20.24] - 2026-12-11
 
 ### Added

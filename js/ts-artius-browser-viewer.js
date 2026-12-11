@@ -242,7 +242,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     height: 46px;
                     min-height: 46px;
                     padding: 0;
-                    border-radius: 14px;
+                    border-radius: var(--ts-control-shape);
                     font-size: 26px;
                     line-height: 1;
                     background: color-mix(in srgb, var(--ts-bg-0) 84%, transparent);
@@ -279,6 +279,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     gap: 8px;
                     align-items: center;
                 }
+                input, select, textarea {
+                    border-radius: var(--ts-control-shape);
+                }
+
                 button {
                     border: 1px solid var(--ts-border);
                     background: var(--ts-bg-2);
@@ -445,7 +449,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     padding: 0;
                     overflow: hidden;
                     border: 1px solid var(--ts-border);
-                    border-radius: 8px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-bg-2);
                     box-shadow: 0 6px 18px var(--ts-shadow-color);
                     cursor: crosshair;
@@ -492,7 +496,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     box-sizing: border-box;
                     padding: 3px 8px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 999px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-bg-2);
                     font-size: 11px;
                     line-height: 1.3;
@@ -506,7 +510,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     width: 42px;
                     min-height: 42px;
                     padding: 0;
-                    border-radius: 999px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-nav-surface);
                     backdrop-filter: blur(8px);
                     font-size: 20px;
@@ -562,7 +566,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     color: var(--ts-text);
                     padding: 12px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 10px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-surface-ghost);
                 }
                 .ts-technical-grid {
@@ -574,7 +578,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     gap: 4px;
                     padding: 10px 12px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 10px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-surface-ghost);
                 }
                 .ts-technical-label {
@@ -699,7 +703,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     z-index: 4;
                     padding: 3px 8px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 999px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-nav-surface);
                     backdrop-filter: blur(8px);
                     color: var(--ts-muted);
@@ -1039,7 +1043,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     text-align: center;
                     padding: 6px 10px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 10px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-surface-ghost);
                     color: var(--ts-text);
                     font: 600 12px/1.4 "Cascadia Code", "Consolas", monospace;
@@ -1141,7 +1145,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     overflow: auto;
                     padding: 16px 18px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 14px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-bg-1);
                     box-shadow: 0 16px 48px var(--ts-shadow-color);
                 }
@@ -1203,7 +1207,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     margin: 0;
                     padding: 6px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 10px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-popover);
                     color: var(--ts-text);
                     max-height: 75vh;
@@ -2434,7 +2438,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         let tsResult;
         this.tsDeleteInFlight = true;
         try {
-            if (!await tsConfirmTrash([tsAsset], this.tsT.bind(this), this.dir) || this.tsViewerSession !== tsSession) return;
+            if (!await tsConfirmTrash([tsAsset], this.tsT.bind(this), this) || this.tsViewerSession !== tsSession) return;
             tsResult = await tsDeleteAssetIds([tsDeletedAssetId]);
         } catch (tsError) {
             // Previously uncaught: a failed delete rejected tsDeleteCurrent and

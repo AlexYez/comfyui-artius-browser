@@ -75,7 +75,7 @@ export const tsPanelStyles = `<style>
                     background: var(--ts-bg-2);
                     color: var(--ts-text);
                     border: 1px solid var(--ts-border);
-                    border-radius: 6px;
+                    border-radius: var(--ts-control-shape);
                     padding: 3px 6px;
                     font: inherit;
                     font-size: 12px;
@@ -90,7 +90,7 @@ export const tsPanelStyles = `<style>
                     border: 1px solid var(--ts-border);
                     background: var(--ts-bg-2);
                     color: var(--ts-text);
-                    border-radius: 7px;
+                    border-radius: var(--ts-control-shape);
                     padding: 4px 12px;
                     font: inherit;
                     font-size: 12px;
@@ -118,7 +118,7 @@ export const tsPanelStyles = `<style>
                     flex-direction: column;
                     gap: 1px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 10px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-surface-overlay-strong);
                     backdrop-filter: blur(10px);
                     box-shadow: var(--ts-shadow);
@@ -137,7 +137,7 @@ export const tsPanelStyles = `<style>
                     font: inherit;
                     font-size: 12px;
                     padding: 7px 10px;
-                    border-radius: 7px;
+                    border-radius: var(--ts-control-shape);
                     cursor: pointer;
                 }
 
@@ -150,7 +150,6 @@ export const tsPanelStyles = `<style>
                 .ts-context-item[data-danger="true"] {
                     color: var(--ts-danger);
                     border-top: 1px solid var(--ts-border);
-                    border-radius: 0 0 7px 7px;
                     margin-top: 3px;
                 }
 
@@ -198,7 +197,7 @@ export const tsPanelStyles = `<style>
                     max-height: 100%;
                     overflow: auto;
                     border: 1px solid var(--ts-border);
-                    border-radius: 14px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-bg-1);
                     box-shadow: var(--ts-shadow);
                 }
@@ -226,7 +225,7 @@ export const tsPanelStyles = `<style>
                     line-height: 1;
                     cursor: pointer;
                     padding: 2px 6px;
-                    border-radius: 6px;
+                    border-radius: var(--ts-control-shape);
                 }
 
                 .ts-shortcuts-close:hover {
@@ -318,7 +317,7 @@ export const tsPanelStyles = `<style>
                     margin: 0;
                     padding: 8px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 8px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-popover);
                     color: var(--ts-text);
                     box-shadow: var(--ts-shadow);
@@ -336,7 +335,7 @@ export const tsPanelStyles = `<style>
                     display: inline-flex;
                     align-items: center;
                     padding: 1px 7px;
-                    border-radius: 6px;
+                    border-radius: var(--ts-control-shape);
                     border: 1px solid transparent;
                     background: var(--ts-bg-1);
                     color: var(--ts-text);
@@ -375,7 +374,7 @@ export const tsPanelStyles = `<style>
                     display: inline-flex;
                     align-items: center;
                     padding: 1px 7px;
-                    border-radius: 6px;
+                    border-radius: var(--ts-control-shape);
                     border: 1px solid transparent;
                     background: color-mix(in srgb, var(--ts-accent) 17%, var(--ts-bg-1));
                     color: var(--ts-text);
@@ -480,7 +479,7 @@ export const tsPanelStyles = `<style>
                     max-width: 100%;
                     padding: calc(2px * var(--ts-toolbar-scale, 1));
                     border: 1px solid var(--ts-border);
-                    border-radius: 10px;
+                    border-radius: var(--ts-control-shape);
                     background: color-mix(in srgb, var(--ts-bg-2) 78%, transparent);
                 }
 
@@ -518,7 +517,7 @@ export const tsPanelStyles = `<style>
                     padding: 10px;
                     overflow: auto;
                     border: 1px solid var(--ts-border);
-                    border-radius: 10px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-popover);
                     color: var(--ts-text);
                     box-shadow: var(--ts-shadow);
@@ -795,7 +794,7 @@ export const tsPanelStyles = `<style>
                     color: inherit;
                     background: var(--ts-bg-2);
                     border: 1px solid var(--ts-border);
-                    border-radius: 8px;
+                    border-radius: var(--ts-control-shape);
                     padding: 7px 10px;
                     min-height: 32px;
                     outline: none;
@@ -831,6 +830,10 @@ export const tsPanelStyles = `<style>
 
                 input[type="range"] {
                     accent-color: var(--ts-accent);
+                }
+
+                input, select, textarea {
+                    border-radius: var(--ts-control-shape);
                 }
 
                 button,
@@ -879,7 +882,7 @@ export const tsPanelStyles = `<style>
                     margin-top: 4px;
                     padding: 3px 10px;
                     border: 1px solid color-mix(in srgb, var(--ts-danger) 45%, transparent);
-                    border-radius: 999px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-danger-surface);
                     color: var(--ts-text);
                     cursor: help;
@@ -991,7 +994,7 @@ export const tsPanelStyles = `<style>
                     min-height: 16px;
                     padding: 0;
                     border: 0;
-                    border-radius: 0;
+                    border-radius: var(--ts-control-shape);
                     background: transparent;
                     font-size: 11px;
                     color: var(--ts-muted);
@@ -1071,7 +1074,7 @@ export const tsPanelStyles = `<style>
                     margin: 0 12px 12px;
                     padding: 8px 10px;
                     border: 1px solid var(--ts-border);
-                    border-radius: 8px;
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-bg-1);
                     color: var(--ts-text);
                     font-size: 12px;
@@ -1287,7 +1290,7 @@ export const tsPanelStyles = `<style>
                     min-height: 24px;
                     width: 24px;
                     padding: 0;
-                    border-radius: var(--ts-control-radius, var(--p-button-border-radius, var(--ts-card-action-radius, 5px)));
+                    border-radius: var(--ts-control-shape);
                     background: var(--ts-surface-overlay-strong);
                     font-size: 11px;
                     font-weight: 700;

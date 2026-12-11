@@ -28,7 +28,6 @@ export function tsCalculateGridMetrics(tsOptions = {}) {
         tsCardHeight,
         tsCardInset: Math.round(tsLerp(tsOptions.cardChromeScale.insetMin, tsOptions.cardChromeScale.insetMax, tsPreviewRatio)),
         tsActionSize: Math.round(tsLerp(tsOptions.cardChromeScale.actionSizeMin, tsOptions.cardChromeScale.actionSizeMax, tsPreviewRatio)),
-        tsActionRadius: Math.round(tsLerp(tsOptions.cardChromeScale.actionRadiusMin, tsOptions.cardChromeScale.actionRadiusMax, tsPreviewRatio)),
         tsActionFontSize: Math.round(tsLerp(tsOptions.cardChromeScale.actionFontMin, tsOptions.cardChromeScale.actionFontMax, tsPreviewRatio)),
         tsActionGap: Math.round(tsLerp(tsOptions.cardChromeScale.actionGapMin, tsOptions.cardChromeScale.actionGapMax, tsPreviewRatio)),
         tsBadgeFontSize: Math.round(tsLerp(tsOptions.cardChromeScale.badgeFontMin, tsOptions.cardChromeScale.badgeFontMax, tsPreviewRatio)),
@@ -52,7 +51,6 @@ export function tsApplyGridMetricStyles(tsGalleryContent, tsMetrics) {
     tsGalleryContent.style.setProperty("--ts-card-radius-auto", `${tsMetrics.tsCardRadius}px`);
     tsGalleryContent.style.setProperty("--ts-card-inset", `${tsMetrics.tsCardInset}px`);
     tsGalleryContent.style.setProperty("--ts-card-action-size", `${tsMetrics.tsActionSize}px`);
-    tsGalleryContent.style.setProperty("--ts-card-action-radius", `${tsMetrics.tsActionRadius}px`);
     tsGalleryContent.style.setProperty("--ts-card-action-font-size", `${tsMetrics.tsActionFontSize}px`);
     tsGalleryContent.style.setProperty("--ts-card-action-gap", `${tsMetrics.tsActionGap}px`);
     tsGalleryContent.style.setProperty("--ts-card-badge-font-size", `${tsMetrics.tsBadgeFontSize}px`);

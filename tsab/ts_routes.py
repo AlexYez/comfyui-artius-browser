@@ -293,8 +293,9 @@ async def TSHandleFile(ts_runtime, ts_request):
 async def TSHandleDisplay(ts_runtime, ts_request):
     ts_asset_id = TSParseRouteAssetId(ts_request)
     ts_force_proxy = str(ts_request.query.get("proxy") or "").lower() in {"1", "true", "yes"}
-    TSLogVerbose("route.display.request", asset_id=ts_asset_id, force_proxy=ts_force_proxy, path=ts_request.path)
-    return await asyncio.to_thread(ts_runtime.TSBuildDisplayResponse, ts_asset_id, ts_force_proxy)
+    ts_hover = ts_request.query.get("hover") == "1"
+    TSLogVerbose("route.display.request", asset_id=ts_asset_id, force_proxy=ts_force_proxy, hover=ts_hover, path=ts_request.path)
+    return await asyncio.to_thread(ts_runtime.TSBuildDisplayResponse, ts_asset_id, ts_force_proxy, ts_hover=ts_hover)
 
 
 # The only scopes a root can carry (see TSStoragePaths.TSBuildBaseRoots). A

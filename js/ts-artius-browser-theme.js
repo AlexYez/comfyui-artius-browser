@@ -26,6 +26,8 @@ export function tsApplyThemePreference(tsTheme, tsAccentColor, tsStyle) {
     tsStyle.setProperty("--ts-artius-accent", tsAccentColor);
 }
 
+export const tsControlRadius = "var(--ts-control-radius, var(--p-button-border-radius, var(--radius, 6px)))";
+
 export const tsThemeTokens = `
     color-scheme: var(--ts-artius-color-scheme, inherit);
     font-family: var(--font-family, inherit);
@@ -39,7 +41,7 @@ export const tsThemeTokens = `
     --ts-border: var(--ts-artius-border, var(--border-color, var(--border, color-mix(in srgb, var(--ts-text) 20%, transparent))));
     --ts-accent: var(--ts-artius-accent, var(--theme-color, var(--primary, var(--p-button-primary-background, var(--ts-text)))));
     --ts-focus: var(--ts-artius-accent, var(--ring, var(--ts-accent)));
-    --ts-control-shape: var(--ts-control-radius, var(--p-button-border-radius, var(--radius, 6px)));
+    --ts-control-shape: ${tsControlRadius};
     --ts-hover: var(--ts-artius-hover, var(--content-hover-bg, var(--accent, var(--ts-bg-1))));
     --ts-popover: var(--ts-artius-bg-1, var(--popover, var(--ts-bg-1)));
     --ts-danger: var(--ts-artius-danger, var(--error-text, var(--destructive, light-dark(#a52a2a, #ff8e8e))));

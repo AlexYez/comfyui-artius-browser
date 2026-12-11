@@ -113,8 +113,6 @@ export const tsPanelSettings = Object.freeze({
         insetMax: 9,
         actionSizeMin: 16,
         actionSizeMax: 24,
-        actionRadiusMin: 4,
-        actionRadiusMax: 6,
         actionFontMin: 8,
         actionFontMax: 10,
         actionGapMin: 3,

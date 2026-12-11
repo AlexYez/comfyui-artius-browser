@@ -14,6 +14,8 @@
 
 The installed browser and FFmpeg determine which media can be previewed or played. FFmpeg and ffprobe on the ComfyUI host enable richer media metadata, waveforms, and conversion for files the browser cannot display directly. For browser-decodable videos, frame capture can also work without FFmpeg. A saved frame is written to `Images/Extracted-Frames` inside the configured output directory. For example, the first frame of `clip.mp4` is saved as `clip_frame_000000.png`. Repeated saves get a counter.
 
+On hover, the gallery can use a short muted copy when the original video cannot play in the browser. The copy is generated on demand and cached. The thumbnail stays visible until a frame is ready, including when a compatible preview is unavailable.
+
 ## Controls
 
 | Where | Control | Action |

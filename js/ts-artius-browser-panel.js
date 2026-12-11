@@ -4778,7 +4778,6 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsMedia = tsCard.querySelector(".ts-card-media");
         const tsWorkflowVideo = tsMedia?.querySelector("video.ts-workflow-preview");
         const tsAsset = this.tsFindItemById(Number(tsCard.dataset.cardId));
-        // Use the original stream so hovering cannot request FFmpeg conversion.
         const tsVideoURL = tsAsset?.type === "video" ? tsAssetFileURL(tsAsset) : "";
         if (!tsMedia || (!tsWorkflowVideo && !tsVideoURL)) return;
         this.tsHoveredPreviewCard = tsCard;
@@ -4790,21 +4789,51 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             }
             const tsVideo = tsWorkflowVideo || document.createElement("video");
             this.tsHoveredPreviewVideo = tsVideo;
-            if (!tsWorkflowVideo) {
-                tsVideo.className = "ts-asset-hover-video";
-                tsVideo.muted = true;
-                tsVideo.loop = true;
-                tsVideo.playsInline = true;
-                tsVideo.setAttribute("aria-hidden", "true");
-                tsMedia.append(tsVideo);
-                tsVideo.src = tsVideoURL;
+            if (tsWorkflowVideo) {
+                void tsVideo.play().catch(() => {});
+                return;
             }
-            void tsVideo.play()?.then(() => {
-                if (!tsWorkflowVideo && this.tsHoveredPreviewVideo === tsVideo) tsVideo.dataset.playing = "true";
-            }, () => {
-                if (!tsWorkflowVideo && this.tsHoveredPreviewVideo === tsVideo) this.tsStopGalleryPreview();
-            });
+            tsVideo.className = "ts-asset-hover-video";
+            tsVideo.muted = true;
+            tsVideo.loop = true;
+            tsVideo.playsInline = true;
+            tsVideo.setAttribute("aria-hidden", "true");
+            tsMedia.append(tsVideo);
+            const tsVersion = new URL(tsVideoURL, window.location.href).searchParams.get("v") || "";
+            const tsPreviewQuery = new URLSearchParams({ hover: "1", v: tsVersion });
+            const tsPreviewURL = tsApiURL(`${tsRouteBase}/display/${tsAsset.id}?${tsPreviewQuery}`);
+            const tsSources = tsAsset.display_mode === "proxy" ? [tsPreviewURL, tsVideoURL] : [tsVideoURL, tsPreviewURL];
+            void this.tsPlayGalleryPreview(tsVideo, tsSources);
         }, tsPanelSettings.previewHoverDelayMs);
+    }
+
+    async tsPlayGalleryPreview(tsVideo, tsSources) {
+        for (const tsSource of tsSources) {
+            if (this.tsHoveredPreviewVideo !== tsVideo) return;
+            tsVideo.src = tsSource;
+            try {
+                await tsVideo.play();
+            } catch (tsError) {
+                if (tsError?.name === "NotAllowedError") break;
+                continue;
+            }
+            if (this.tsHoveredPreviewVideo !== tsVideo) return;
+            // Some MOVs play their audio but have no decodable picture.
+            if (!tsVideo.videoWidth || !tsVideo.videoHeight) continue;
+            tsVideo.addEventListener("error", () => {
+                if (this.tsHoveredPreviewVideo === tsVideo) this.tsStopGalleryPreview();
+            }, { once: true });
+            const tsRevealFrame = () => {
+                if (this.tsHoveredPreviewVideo === tsVideo) tsVideo.dataset.playing = "true";
+            };
+            if (typeof tsVideo.requestVideoFrameCallback === "function") {
+                tsVideo.requestVideoFrameCallback(tsRevealFrame);
+            } else {
+                tsRevealFrame();
+            }
+            return;
+        }
+        if (this.tsHoveredPreviewVideo === tsVideo) this.tsStopGalleryPreview();
     }
 
     tsHandleGalleryPointerOut(tsEvent) {
@@ -5233,7 +5262,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         }
         this.tsDeleteInFlight = true;
         try {
-            if (!await tsConfirmTrash([tsWorkflow], this.tsT.bind(this), this.dir)) return;
+            if (!await tsConfirmTrash([tsWorkflow], this.tsT.bind(this), this)) return;
             await tsDeleteWorkflowFile(tsWorkflow.relative_path);
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser failed to delete workflow", tsError);
@@ -5272,7 +5301,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         let tsResult;
         this.tsDeleteInFlight = true;
         try {
-            if (!await tsConfirmTrash(tsDeletableAssets, this.tsT.bind(this), this.dir)) return;
+            if (!await tsConfirmTrash(tsDeletableAssets, this.tsT.bind(this), this)) return;
             tsResult = await tsPostJSON(`${tsRouteBase}/delete`, { ids: tsRequestedIds });
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser failed to delete assets", tsError);

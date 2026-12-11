@@ -1,3 +1,5 @@
+import { tsControlRadius } from "./ts-artius-browser-theme.js";
+
 export function tsBuildItemIndexById(tsItems) {
     const tsItemIndexById = new Map();
     tsItems.forEach((tsItem, tsIndex) => {
@@ -49,7 +51,7 @@ export function tsResolveDeleteOutcome(tsRequestedIds, tsResult) {
     };
 }
 
-export function tsConfirmTrash(tsItems, tsT, tsDirection) {
+export function tsConfirmTrash(tsItems, tsT, tsHost) {
     const tsTitle = tsT("button.moveToTrash", "Move to trash");
     const tsFilename = tsItems[0]?.filename || "";
     const tsMessage = tsItems.length === 1 && tsFilename
@@ -61,12 +63,13 @@ export function tsConfirmTrash(tsItems, tsT, tsDirection) {
     }
     tsDialog.className = "ts-artius-trash-confirm";
     tsDialog.setAttribute("aria-label", tsTitle);
-    tsDialog.dir = tsDirection || "auto";
+    tsDialog.dir = tsHost.dir || "auto";
     tsDialog.style.cssText = "max-inline-size:min(28rem, calc(100% - 24px));box-sizing:border-box;overflow-wrap:anywhere;"
         + "color-scheme:var(--ts-artius-color-scheme,inherit);font:inherit;padding:16px;"
         + "background:var(--ts-artius-bg-1,var(--popover,var(--comfy-menu-bg,Canvas)));"
         + "color:var(--ts-artius-text,var(--foreground,var(--fg-color,CanvasText)));"
-        + "border:1px solid var(--border-color,var(--border,GrayText));border-radius:var(--p-dialog-border-radius,8px)";
+        + "border:1px solid var(--border-color,var(--border,GrayText));border-radius:var(--ts-control-shape)";
+    tsDialog.style.setProperty("--ts-control-shape", getComputedStyle(tsHost).getPropertyValue("--ts-control-shape").trim() || tsControlRadius);
     const tsText = document.createElement("p");
     tsText.textContent = tsMessage;
     tsText.style.marginBlockStart = "0";
@@ -79,7 +82,7 @@ export function tsConfirmTrash(tsItems, tsT, tsDirection) {
         tsButton.textContent = tsLabel;
         tsButton.autofocus = tsValue === "cancel";
         tsButton.style.cssText = "font:inherit;min-block-size:32px;padding:4px 10px;cursor:pointer;"
-            + "border-radius:var(--p-button-border-radius,6px)";
+            + "border-radius:var(--ts-control-shape)";
         if (tsValue === "trash") tsButton.style.color = "var(--ts-artius-danger,var(--error-text,var(--destructive,currentColor)))";
         tsActions.append(tsButton);
     }
