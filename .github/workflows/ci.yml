@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -132,8 +132,8 @@ jobs:
         include:
           - { os: ubuntu-24.04, engine: chromium }
           - { os: ubuntu-24.04, engine: firefox }
-          - { os: macos-15, engine: chromium }
-          - { os: macos-15, engine: webkit }
+          - { os: macos-latest, engine: chromium }
+          - { os: macos-latest, engine: webkit }
     env:
       BROWSER_ENGINE: ${{ matrix.engine }}
     steps:
@@ -142,10 +142,11 @@ jobs:
         with:
           node-version: "20"
       - name: Install Playwright browser
+        timeout-minutes: 5
         run: |
           npm install --prefix "$RUNNER_TEMP/artius-ci" --no-save playwright@1.59.1
           playwright="$RUNNER_TEMP/artius-ci/node_modules/.bin/playwright"
-          if [ "$RUNNER_OS" = Linux ]; then
+          if [ "$RUNNER_OS" = Linux ] && [ "$BROWSER_ENGINE" = chromium ]; then
             "$playwright" install --with-deps "$BROWSER_ENGINE"
           else
             "$playwright" install "$BROWSER_ENGINE"
