@@ -227,7 +227,9 @@ jobs:
               await page.goto("http://artius.test/");
               const card = page.getByRole("option", { name: image.filename });
               await card.waitFor();
-              await page.getByRole("button", { name: "Обновить список файлов" }).waitFor();
+              const ru = JSON.parse(await fs.readFile("js/localization/ru.json", "utf8"));
+              assert.ok(ru["button.rescan"]);
+              await page.getByRole("button", { name: ru["button.rescan"], exact: true }).waitFor();
               for (const width of [660, 320, 280]) {
                 await page.locator("#mount").evaluate((mount, value) => { mount.style.width = value + "px"; }, width);
                 await page.waitForFunction(() => {
