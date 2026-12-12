@@ -4,6 +4,23 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.28] - 2026-12-12
+
+### Added
+
+- ComfyUI settings now let you turn off confirmation before moving assets and workflows to the system trash. Confirmation is enabled by default.
+
+### Changed
+
+- The gallery reuses card markup during scrolling and prioritizes visible previews. Lightbox cancels obsolete metadata requests and keeps navigation responsive while the next page loads.
+- Empty results offer to clear filters while keeping the search text. Narrow panels have a more compact filter layout, with clearer labels across all 14 languages.
+- Image comparisons distinguish matching filenames by folder. Video range controls use icons for the start and end markers.
+
+### Fixed
+
+- Holding Delete in Lightbox no longer moves successive files to the trash. Deletion is blocked while the displayed file changes.
+- Enter and the Compare button use the same selection order, including when more than four files are selected.
+
 ## [1.20.27] - 2026-12-12
 
 ### Added

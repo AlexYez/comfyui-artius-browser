@@ -30,6 +30,10 @@
     "name": "사용자 지정 강조 색상",
     "tooltip": "강조 색상을 ‘사용자 지정’으로 선택하면 적용됩니다."
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "삭제 전 확인",
+    "tooltip": "파일과 워크플로를 시스템 휴지통으로 옮기기 전에 확인합니다."
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "에셋"
   },

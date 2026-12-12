@@ -30,6 +30,10 @@
     "name": "Colore di accento personalizzato",
     "tooltip": "Si usa quando il colore di accento è impostato su Personalizzato."
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "Conferma eliminazione",
+    "tooltip": "Chiedi conferma prima di spostare file e workflow nel cestino di sistema."
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "Risorse"
   },

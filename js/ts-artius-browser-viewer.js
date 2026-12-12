@@ -43,7 +43,8 @@ import {
     tsSyncViewerItemsFromSource,
 } from "./ts-artius-browser-viewer-state.js";
 import { tsBuildStageMarkup, tsResolveDisplayURL } from "./ts-artius-browser-viewer-stage.js";
-import { tsConfirmTrash, tsResolveDeleteOutcome } from "./ts-artius-browser-panel-selection.js";
+import { tsResolveDeleteOutcome } from "./ts-artius-browser-panel-selection.js";
+import { tsConfirmBrowserTrash } from "./ts-artius-browser-preferences.js";
 import { tsBindClipTimeline, tsBindVideoRange } from "./ts-artius-browser-viewer-video.js";
 import { tsViewerSettings } from "./ts-artius-browser-settings.js";
 
@@ -154,6 +155,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsItems = [];
         this.tsIndex = -1;
         this.tsOnChange = null;
+        this.tsGetRevision = null;
         this.tsGetItems = null;
         this.tsRequestMore = null;
         this.tsCanLoadMore = null;
@@ -1001,6 +1003,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     flex-wrap: wrap;
                 }
                 .ts-video-range-controls > [hidden] { display: none; }
+                @media (min-width: 900px) {
+                    .ts-video-range-controls { min-width: 220px; }
+                }
+                .ts-video-range-mark svg { display: block; margin: auto; }
+                .ts-video-frame, .ts-video-time, .ts-video-range-label {
+                    font-variant-numeric: tabular-nums;
+                }
                 .ts-video-range-mark {
                     min-width: 28px;
                     min-height: 30px;
@@ -1630,7 +1639,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsSession = this.tsViewerSession;
         const tsFavoriteRevision = this.tsFavoriteRevision;
         try {
-            const tsDetail = await tsFetchAssetDetail(tsAsset.id);
+            this.tsDetailController = new AbortController();
+            const tsDetail = await tsFetchAssetDetail(tsAsset.id, this.tsDetailController.signal);
             const tsCurrentAsset = this.tsItems?.[tsItemIndex];
             if (!tsDetail?.detail_loaded) throw new Error("Incomplete asset detail");
             if (tsSession !== this.tsViewerSession || !tsCurrentAsset || tsCurrentAsset.id !== tsAsset.id
@@ -1669,6 +1679,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsIndex = Math.max(0, Math.min(tsIndex, this.tsItems.length - 1));
         this.tsOnChange = tsOnChange;
         this.tsOnDetail = tsOptions?.tsOnDetail;
+        this.tsGetRevision = tsOptions?.tsGetRevision;
+        this.tsSourceRevision = this.tsGetRevision?.();
         this.tsOnReturnFocus = tsOptions?.tsOnReturnFocus;
         this.tsDetailFailure = null;
         this.tsGetItems = typeof tsOptions?.tsGetItems === "function" ? tsOptions.tsGetItems : null;
@@ -1715,7 +1727,14 @@ export class TSArtiusBrowserViewer extends HTMLElement {
 
     // Compare mode hides the metadata panel entirely, so a detail request
     // there only costs a round trip (and, before, a rebuilt stage).
+    tsCancelDetail() {
+        this.tsDetailRequestToken += 1;
+        this.tsDetailController?.abort();
+        this.tsDetailController = null;
+    }
+
     tsRequestDetailForCurrent() {
+        this.tsCancelDetail();
         this.tsDetailFailure = null;
         if (this.tsIsCompareMode()) {
             return;
@@ -1778,6 +1797,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsIndex = -1;
         this.tsItems = [];
         this.tsOnChange = null;
+        this.tsGetRevision = null;
         this.tsGetItems = null;
         this.tsRequestMore = null;
         this.tsCanLoadMore = null;
@@ -1791,6 +1811,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsSwapPending = false;
         this.tsOnDeleted = null;
         this.tsOnToggleFavorite = null;
+        this.tsCancelDetail();
         this.tsOnDetail = null;
         this.tsOnReturnFocus = null;
         this.tsDetailFailure = null;
@@ -2124,11 +2145,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }
         if (tsEvent.key === "Delete") {
             tsEvent.preventDefault();
-            void this.tsDeleteCurrent();
+            if (!tsEvent.repeat) void this.tsDeleteCurrent();
         }
     }
 
     tsSyncItemsFromSource(tsPreferredAssetId = null) {
+        const tsRevision = this.tsGetRevision?.();
+        if (tsRevision !== undefined && tsRevision === this.tsSourceRevision) return false;
         const tsSyncResult = tsSyncViewerItemsFromSource({
             items: this.tsItems,
             index: this.tsIndex,
@@ -2138,6 +2161,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         if (!tsSyncResult.tsDidSync) {
             return false;
         }
+        this.tsSourceRevision = tsRevision;
         this.tsItems = tsSyncResult.tsItems;
         this.tsIndex = tsSyncResult.tsIndex;
         return true;
@@ -2312,8 +2336,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
             });
         });
-        // Timer, not transitionend: a hidden tab runs no frames, and the ghost
-        // must never outlive its fade by more than a moment.
+        // End the delete guard as soon as the old picture disappears.
+        // The timer covers hidden tabs that never emit transitionend.
+        tsGhost.addEventListener("transitionend", () => {
+            if (this.tsStageGhost === tsGhost) this.tsDropStageGhost();
+        }, { once: true });
         window.setTimeout(() => {
             if (this.tsStageGhost === tsGhost) {
                 this.tsDropStageGhost();
@@ -2322,8 +2349,10 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     }
 
     tsDropStageGhost() {
-        this.tsStageGhost?.remove();
+        if (!this.tsStageGhost) return;
+        this.tsStageGhost.remove();
         this.tsStageGhost = null;
+        this.tsRefs.tsDeleteButton.disabled = this.tsSwapPending || !this.tsItems[this.tsIndex]?.allow_delete;
     }
 
     async tsNavigate(tsDirection) {
@@ -2332,10 +2361,6 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }
         const tsSession = this.tsViewerSession;
         if (tsDirection > 0) {
-            await this.tsMaybePrefetchMore(this.tsIndex);
-            if (tsSession !== this.tsViewerSession) {
-                return;
-            }
             this.tsSyncItemsFromSource(this.tsItems[this.tsIndex]?.id ?? null);
         }
         let tsNextIndex = Math.max(0, Math.min(this.tsIndex + tsDirection, this.tsItems.length - 1));
@@ -2369,11 +2394,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // over an image the user has already moved past.
         const tsRenderToken = ++this.tsStageRenderToken;
         const tsAsset = this.tsItems[this.tsIndex];
-        // The detail is requested NOW, in parallel with the decode, instead of
-        // after the swap. It merges without rendering while the swap is
-        // pending (tsEnsureAssetDetail), so the stage is still built once.
         this.tsSwapPending = true;
-        this.tsRequestDetailForCurrent();
+        this.tsRefs.tsDeleteButton.disabled = true;
+        this.tsCancelDetail();
         if (tsAsset && tsAsset.type !== "image") {
             // A held arrow over videos or 3D models used to build a <video>
             // (and start downloading it) or a WebGL viewer on EVERY key
@@ -2388,6 +2411,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         if (tsRenderToken !== this.tsStageRenderToken) {
             return;
         }
+        // Skip metadata entirely for intermediate steps during key repeat.
+        this.tsRequestDetailForCurrent();
         this.tsSwapPending = false;
         const tsGhost = this.tsLiftStageGhost();
         this.tsRender();
@@ -2506,7 +2531,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
 
     async tsDeleteCurrent() {
         const tsAsset = this.tsItems[this.tsIndex];
-        if (!tsAsset?.id || !tsAsset.allow_delete || this.tsDeleteInFlight) {
+        if (!tsAsset?.id || !tsAsset.allow_delete || this.tsDeleteInFlight || this.tsSwapPending || this.tsStageGhost || this.tsClosingTimer) {
             return;
         }
         const tsDeletedAssetId = tsAsset.id;
@@ -2515,7 +2540,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         let tsResult;
         this.tsDeleteInFlight = true;
         try {
-            if (!await tsConfirmTrash([tsAsset], this.tsT.bind(this), this) || this.tsViewerSession !== tsSession) return;
+            if (!await tsConfirmBrowserTrash([tsAsset], this.tsT.bind(this), this) || this.tsViewerSession !== tsSession
+                || this.tsSwapPending || this.tsItems[this.tsIndex]?.id !== tsDeletedAssetId) return;
             tsResult = await tsDeleteAssetIds([tsDeletedAssetId]);
         } catch (tsError) {
             // Previously uncaught: a failed delete rejected tsDeleteCurrent and
@@ -2690,7 +2716,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }
         tsLabelButton(
             this.tsRefs.tsDeleteButton,
-            this.tsT("button.delete", "Delete"),
+            this.tsT("button.delete", "Move to trash"),
             tsAsset && !tsAsset.allow_delete
                 ? this.tsT("tooltip.deleteNotAllowed", "Deleting is turned off for this folder")
                 : this.tsT("tooltip.viewerDelete", "Move to the system trash (Delete)"),
@@ -2750,7 +2776,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         }
         this.tsRefs.tsOpenInNewTabButton.hidden = tsAsset.type === "3d";
         this.tsRefs.tsCopyPathButton.hidden = !(tsAsset.native_path || tsAsset.path);
-        this.tsRefs.tsDeleteButton.disabled = !tsAsset.allow_delete;
+        this.tsRefs.tsDeleteButton.disabled = !tsAsset.allow_delete || Boolean(this.tsSwapPending || this.tsStageGhost);
         this.tsRenderFavorite(tsAsset, tsCompareMode);
         if (!tsKeepStage) {
             this.tsRefs.tsStage.innerHTML = tsStageMarkup;

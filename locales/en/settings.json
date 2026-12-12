@@ -30,6 +30,10 @@
     "name": "Custom accent color",
     "tooltip": "Used when Accent color is set to Custom."
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "Confirm deletion",
+    "tooltip": "Ask before moving files and workflows to the system trash."
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "Assets"
   },

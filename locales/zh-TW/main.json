@@ -1,6 +1,7 @@
 {
   "settingsCategories": {
     "ArtiusAppearance": "外觀",
-    "ArtiusToolbar": "工具列項目是否顯示"
+    "ArtiusToolbar": "工具列項目是否顯示",
+    "ArtiusFileActions": "檔案操作"
   }
 }

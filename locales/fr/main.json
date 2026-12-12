@@ -1,6 +1,7 @@
 {
   "settingsCategories": {
     "ArtiusAppearance": "Apparence",
-    "ArtiusToolbar": "Visibilité des éléments de la barre d’outils"
+    "ArtiusToolbar": "Visibilité des éléments de la barre d’outils",
+    "ArtiusFileActions": "Actions sur les fichiers"
   }
 }

@@ -59,7 +59,6 @@ import {
 } from "./ts-artius-browser-panel-state.js";
 import {
     tsBuildItemIndexById,
-    tsConfirmTrash,
     tsFindItemById,
     tsGetSelectedItems,
     tsResolveDeleteOutcome,
@@ -71,11 +70,12 @@ import {
     tsBuildWorkflowRootNodes,
 } from "./ts-artius-browser-panel-workflows.js";
 import { tsEnsureViewerElement, tsGetViewerSingleton } from "./ts-artius-browser-viewer.js";
+import { tsDisambiguateCompareNames } from "./ts-artius-browser-viewer-stage.js";
 import { TS_COMPARE_MAX_ITEMS, TS_COMPARE_MIN_ITEMS } from "./ts-artius-browser-viewer-state.js";
 import { TS3DThumbnailQueue } from "./ts-artius-browser-panel-3d-queue.js";
 import { tsPanelSettings, tsProjectSettings } from "./ts-artius-browser-settings.js";
 import { tsPanelStyles } from "./ts-artius-browser-panel-styles.js";
-import { tsApplyToolbarPreferences, tsResolveBrowserLocale } from "./ts-artius-browser-preferences.js";
+import { tsApplyToolbarPreferences, tsConfirmBrowserTrash, tsResolveBrowserLocale } from "./ts-artius-browser-preferences.js";
 import { tsWorkflowCoverURL } from "./workflow-cover/cover-art.js";
 
 const tsTypeOrder = tsPanelSettings.typeOrder;
@@ -114,7 +114,7 @@ const tsCardIconPaths = Object.freeze({
 });
 
 function tsCardIcon(tsAction) {
-    return `<svg class="ts-action-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${tsCardIconPaths[tsAction]}</svg>`;
+    return `<svg class="ts-action-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${tsCardIconPaths[tsAction]}</svg>`;
 }
 
 // "render.png" -> "render.txt". Mirrors TSBuildPromptFileName in
@@ -2146,6 +2146,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     tsRenderFiltersToggle() {
         this.tsSetToggleState(this.tsRefs.tsFiltersToggle, Boolean(this.tsState.tsFiltersOpen));
         const tsCount = this.tsActiveFilterCount();
+        this.tsRefs.tsFiltersToggle.dataset.filtered = String(tsCount > 0);
         const tsLabel = this.tsT("button.filters", "Filters");
         this.tsRefs.tsFiltersToggle.textContent = tsCount ? `${tsLabel} · ${tsCount}` : tsLabel;
         this.tsRefs.tsFiltersToggle.title = tsCount
@@ -2195,7 +2196,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsState.tsFavoritesOnly = !this.tsState.tsFavoritesOnly;
         this.tsRenderFavoritesToggle();
         this.tsQueueSaveUISettings();
-        this.tsFetchAssets(true);
+        this.tsDebouncedFilterRefresh();
     }
 
     async tsToggleAssetFavorite(tsAssetId, tsViewerAsset = null) {
@@ -2601,6 +2602,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     async tsFetchAssets(tsReset = true, tsOptions = {}) {
+        if (tsReset && !tsOptions.tsPreserveView) {
+            this.tsDebouncedSearch.cancel();
+            this.tsDebouncedFilterRefresh.cancel();
+        }
         const tsListingKey = () => JSON.stringify([
             this.tsState.tsSection, this.tsBuildRequestPath(null),
             this.tsIsWorkflowSection() && this.tsWorkflowOpenedOnly,
@@ -3435,7 +3440,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsScanStatus = this.tsState.tsScanStatus;
         const tsNeverScanned = !tsScanStatus?.running && !tsScanStatus?.started_at;
         const tsHasFilters = this.tsState.tsFavoritesOnly || this.tsHasActiveFilters() || this.tsState.tsTypes.size > 0;
-        if (tsSearchText && this.tsState.tsSearchScope !== "all") {
+        if (!tsHasFilters && tsSearchText && this.tsState.tsSearchScope !== "all") {
             return {
                 tsTitle: this.tsT("empty.searchTitle", "Nothing found by filename."),
                 tsLines: [this.tsT("empty.searchHint", "This search only looks at filenames."), ...tsContext],
@@ -3456,6 +3461,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 tsTitle: tsTypes.length === 1 ? tsTypeTitles[tsTypes[0]] : this.tsT("empty.title", "No assets match the current filters."),
                 tsLines: [...tsContext, ...(tsSearchText ? [this.tsT("empty.filtersKeepSearch", "Resetting filters keeps your search text.")] : [])],
                 tsAction: { tsAction: "clear-filters", tsLabel: this.tsFilterResetLabel() },
+                tsAlternative: tsSearchText && this.tsState.tsSearchScope !== "all"
+                    ? { tsAction: "search-prompts", tsLabel: this.tsT("empty.searchPromptsAction", "Search descriptions and model names too") }
+                    : null,
             };
         }
         if (tsSearchText) {
@@ -3532,9 +3540,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsLinesMarkup = tsState.tsLines
             .map((tsLine) => `<p class="ts-empty-line">${this.tsEscapeHTML(tsLine)}</p>`)
             .join("");
-        const tsActionMarkup = tsState.tsAction
-            ? `<button class="ts-empty-action" type="button" data-empty-action="${this.tsEscapeAttribute(tsState.tsAction.tsAction)}">${this.tsEscapeHTML(tsState.tsAction.tsLabel)}</button>`
-            : "";
+        const tsActionMarkup = [tsState.tsAction, tsState.tsAlternative].filter(Boolean)
+            .map(({ tsAction, tsLabel }) => `<button class="ts-empty-action" type="button" data-empty-action="${this.tsEscapeAttribute(tsAction)}">${this.tsEscapeHTML(tsLabel)}</button>`)
+            .join(" ");
         return `
             <div class="ts-empty-card">
                 <p class="ts-empty-title">${this.tsEscapeHTML(tsState.tsTitle)}</p>
@@ -3659,7 +3667,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // flicker-free.
         const tsEnteringFromSkeleton = String(this.tsLastGridMarkupKey || "").startsWith("skeleton:");
         this.tsLastGridMarkupKey = tsMarkupKey;
-        this.tsReconcileGridCards(tsVisibleStartIndex, tsVisibleEndIndex, tsMetrics, tsWorkflowSection);
+        this.tsReconcileGridCards(tsVisibleStartIndex, tsVisibleEndIndex, tsMetrics, tsWorkflowSection, tsWindow);
         if (this.tsHoveredPreviewCard && !this.tsHoveredPreviewCard.isConnected) this.tsStopGalleryPreview();
         if (tsEnteringFromSkeleton) {
             this.tsPlayGridEntrance();
@@ -3674,7 +3682,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     // its DOM node and only moves: its image is not decoded again, a hovered
     // preview keeps playing and a focused button keeps focus. Rebuilding the
     // whole layer with innerHTML on every row scrolled past did all three.
-    tsReconcileGridCards(tsStartIndex, tsEndIndex, tsMetrics, tsWorkflowSection) {
+    tsReconcileGridCards(tsStartIndex, tsEndIndex, tsMetrics, tsWorkflowSection, tsWindow) {
         const tsContent = this.tsRefs.tsGalleryContent;
         const tsItems = this.tsState.tsItems;
         const tsExisting = new Map();
@@ -3691,11 +3699,16 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsCardTemplate = document.createElement("template");
         }
         const tsFreshNodes = [];
+        const tsTopEdge = tsWindow.tsScrollTop;
+        const tsBottomEdge = tsTopEdge + tsWindow.tsViewportHeight;
         for (let tsIndex = tsStartIndex; tsIndex < tsEndIndex; tsIndex += 1) {
             const tsItem = tsItems[tsIndex];
             const tsKey = String(tsItem.id);
-            const tsMarkup = this.tsBuildCardMarkup(tsItem, tsWorkflowSection, tsMetrics);
             let tsNode = tsExisting.get(tsKey);
+            const tsUnchanged = tsNode && tsNode.tsRevision === this.tsItemsRevision
+                && tsNode.tsMetrics === tsMetrics && tsNode.tsLocale === this.tsState.tsLocale
+                && tsNode.tsItem === tsItem && tsItem.type !== "3d";
+            const tsMarkup = tsUnchanged ? tsNode.tsCardMarkup : this.tsBuildCardMarkup(tsItem, tsWorkflowSection, tsMetrics);
             if (tsNode && tsNode.tsCardMarkup === tsMarkup) {
                 tsExisting.delete(tsKey);
             } else {
@@ -3716,10 +3729,20 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                     }
                 }
             }
+            tsNode.tsRevision = this.tsItemsRevision;
+            tsNode.tsMetrics = tsMetrics;
+            tsNode.tsLocale = this.tsState.tsLocale;
+            tsNode.tsItem = tsItem;
             const tsColumn = tsIndex % tsMetrics.tsColumns;
             const tsRow = Math.floor(tsIndex / tsMetrics.tsColumns);
             const tsLeft = tsMetrics.tsPaddingLeft + tsColumn * (tsMetrics.tsCardWidth + tsMetrics.tsGap);
             const tsTop = tsMetrics.tsPaddingTop + tsRow * tsMetrics.tsRowHeight;
+            const tsInView = tsTop < tsBottomEdge && tsTop + tsMetrics.tsCardHeight > tsTopEdge;
+            if (tsNode.tsInView !== tsInView) {
+                tsNode.tsInView = tsInView;
+                const tsImage = tsNode.querySelector("img");
+                if (tsImage) tsImage.fetchPriority = tsInView ? "auto" : "low";
+            }
             const tsTransform = `translate(${tsLeft}px,${tsTop}px)`;
             if (tsNode.style.transform !== tsTransform) {
                 tsNode.style.transform = tsTransform;
@@ -4151,7 +4174,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsHint = tsCompareSelection[0].type === "image"
             ? this.tsT("selection.compareImages", "Images to compare: {count} of {total} selected files.")
             : this.tsT("selection.compareVideos", "Videos to compare: {count} of {total} selected files.");
-        return tsHint.replace("{count}", String(tsCompareSelection.length)).replace("{total}", String(tsSelectedItems.length));
+        const tsSummary = tsHint.replace("{count}", String(tsCompareSelection.length)).replace("{total}", String(tsSelectedItems.length));
+        if (tsSelectedItems.length <= TS_COMPARE_MAX_ITEMS) return tsSummary;
+        return [tsSummary, ...tsDisambiguateCompareNames(tsCompareSelection)].join("\n");
     }
 
     tsResolveCompareSelection(tsSelectedItems = this.tsGetSelectedItems()) {
@@ -4429,7 +4454,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 { tsAction: "load-workflow", tsLabel: this.tsT("menu.loadWorkflow", "Load workflow") },
                 { tsAction: "download", tsLabel: this.tsT("menu.download", "Download") },
                 { tsAction: "reveal", tsLabel: this.tsT("menu.showInFolder", "Show in folder") },
-                { tsAction: "delete", tsLabel: this.tsT("menu.delete", "Delete"), tsDanger: true },
+                { tsAction: "delete", tsLabel: this.tsT("menu.delete", "Move to trash"), tsDanger: true },
             ];
         }
         const tsItems = [];
@@ -4869,12 +4894,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             const tsVersion = new URL(tsVideoURL, window.location.href).searchParams.get("v") || "";
             const tsPreviewQuery = new URLSearchParams({ hover: "1", v: tsVersion });
             const tsPreviewURL = tsApiURL(`${tsRouteBase}/display/${tsAsset.id}?${tsPreviewQuery}`);
-            const tsSources = tsAsset.display_mode === "proxy" ? [tsPreviewURL, tsVideoURL] : [tsVideoURL, tsPreviewURL];
-            void this.tsPlayGalleryPreview(tsVideo, tsSources);
+            const tsProxyFirst = tsAsset.display_mode === "proxy" || this.tsLastProxyVideo === tsVideoURL;
+            void this.tsPlayGalleryPreview(tsVideo, tsVideoURL, tsPreviewURL, tsProxyFirst);
         }, tsPanelSettings.previewHoverDelayMs);
     }
 
-    async tsPlayGalleryPreview(tsVideo, tsSources) {
+    async tsPlayGalleryPreview(tsVideo, tsVideoURL, tsPreviewURL, tsProxyFirst) {
+        const tsSources = tsProxyFirst ? [tsPreviewURL, tsVideoURL] : [tsVideoURL, tsPreviewURL];
         for (const tsSource of tsSources) {
             if (this.tsHoveredPreviewVideo !== tsVideo) return;
             tsVideo.src = tsSource;
@@ -4887,6 +4913,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             if (this.tsHoveredPreviewVideo !== tsVideo) return;
             // Some MOVs play their audio but have no decodable picture.
             if (!tsVideo.videoWidth || !tsVideo.videoHeight) continue;
+            if (tsSource === tsPreviewURL) this.tsLastProxyVideo = tsVideoURL;
+            else if (this.tsLastProxyVideo === tsVideoURL) this.tsLastProxyVideo = null;
             tsVideo.addEventListener("error", () => {
                 if (this.tsHoveredPreviewVideo === tsVideo) this.tsStopGalleryPreview();
             }, { once: true });
@@ -5267,18 +5295,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             return;
         }
         this.tsStopGalleryPreview();
-        const tsAsset = tsExplicitCompare?.[0] || this.tsState.tsItems[tsIndex];
-        const tsCompareTypes = new Set(["image", "video"]);
-        const tsSelectedCompareItems = tsCompareTypes.has(tsAsset?.type)
-            ? this.tsState.tsItems.filter((tsItem) => this.tsState.tsSelection.has(tsItem.id) && tsItem?.type === tsAsset.type)
-            : [];
-        // 2, 3 or 4 items share one compare stage; a fifth would make every
-        // tile too small to compare, so the extra selection is simply ignored.
-        const tsCompareCount = tsSelectedCompareItems.length >= TS_COMPARE_MIN_ITEMS
-            ? Math.min(TS_COMPARE_MAX_ITEMS, tsSelectedCompareItems.length)
-            : 0;
-        const tsCompareItems = tsExplicitCompare || (tsCompareCount > 0 && tsSelectedCompareItems.some((tsItem) => tsItem.id === tsAssetId)
-            ? tsSelectedCompareItems.slice(0, tsCompareCount)
+        const tsCompareItems = tsExplicitCompare || (this.tsState.tsSelection.has(tsAssetId)
+            ? this.tsResolveCompareSelection([...this.tsCompareFromSearch.values(), ...this.tsGetSelectedItems()])
             : []);
         const tsCompareIndex = tsCompareItems.length > 0
             ? Math.max(0, tsCompareItems.findIndex((tsItem) => tsItem.id === tsAssetId))
@@ -5319,6 +5337,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             },
             tsOnDeleted: (tsIds) => this.tsRemoveItemsByIds(tsIds),
             tsOnToggleFavorite: (tsItem) => this.tsToggleAssetFavorite(tsItem.id, tsItem),
+            tsGetRevision: tsCompareItems.length ? null : () => this.tsItemsRevision,
             tsGetItems: tsCompareItems.length ? null : () => this.tsState.tsItems,
             tsCanLoadMore: tsCompareItems.length ? null : () => Boolean(this.tsState.tsHasMore || this.tsState.tsLoading || this.tsState.tsQueuedFetchAppend),
             tsRequestMore: tsCompareItems.length ? null : async () => {
@@ -5370,7 +5389,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         }
         this.tsDeleteInFlight = true;
         try {
-            if (!await tsConfirmTrash([tsWorkflow], this.tsT.bind(this), this)) return;
+            if (!await tsConfirmBrowserTrash([tsWorkflow], this.tsT.bind(this), this)) return;
             await tsDeleteWorkflowFile(tsWorkflow.relative_path);
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser failed to delete workflow", tsError);
@@ -5409,7 +5428,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         let tsResult;
         this.tsDeleteInFlight = true;
         try {
-            if (!await tsConfirmTrash(tsDeletableAssets, this.tsT.bind(this), this)) return;
+            if (!await tsConfirmBrowserTrash(tsDeletableAssets, this.tsT.bind(this), this)) return;
             tsResult = await tsPostJSON(`${tsRouteBase}/delete`, { ids: tsRequestedIds });
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser failed to delete assets", tsError);

@@ -30,6 +30,10 @@
     "name": "Cor de destaque personalizada",
     "tooltip": "Usada quando a opção Personalizada estiver selecionada como cor de destaque."
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "Confirmar exclusão",
+    "tooltip": "Pedir confirmação antes de mover arquivos e fluxos de trabalho para a lixeira do sistema."
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "Recursos"
   },

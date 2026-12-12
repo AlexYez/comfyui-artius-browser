@@ -1,6 +1,7 @@
 {
   "settingsCategories": {
     "ArtiusAppearance": "Оформление",
-    "ArtiusToolbar": "Видимость элементов панели"
+    "ArtiusToolbar": "Видимость элементов панели",
+    "ArtiusFileActions": "Действия с файлами"
   }
 }

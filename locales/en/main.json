@@ -1,6 +1,7 @@
 {
   "settingsCategories": {
     "ArtiusAppearance": "Appearance",
-    "ArtiusToolbar": "Toolbar visibility"
+    "ArtiusToolbar": "Toolbar visibility",
+    "ArtiusFileActions": "File actions"
   }
 }

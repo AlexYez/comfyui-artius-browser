@@ -30,6 +30,10 @@
     "name": "自定义强调色",
     "tooltip": "将强调色设为“自定义”后使用此颜色。"
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "删除前确认",
+    "tooltip": "将文件和工作流移到系统回收站前询问确认。"
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "资产"
   },

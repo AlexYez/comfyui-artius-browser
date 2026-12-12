@@ -30,6 +30,10 @@
     "name": "Color de acento personalizado",
     "tooltip": "Se usa al elegir Personalizado como color de acento."
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "Confirmar la eliminación",
+    "tooltip": "Pedir confirmación antes de mover archivos y flujos de trabajo a la papelera del sistema."
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "Recursos"
   },

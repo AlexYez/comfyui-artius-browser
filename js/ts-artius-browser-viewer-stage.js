@@ -18,7 +18,7 @@ function tsBuildMediaStatusMarkup(tsAsset, tsDeps) {
 
 function tsBuildCompareLabel(tsItem, tsKind, tsFallback, tsDeps, tsSide = "", tsDisplayName = "") {
     const tsName = tsDisplayName || tsItem.filename || tsFallback;
-    const tsTitle = tsKind === "video" ? tsItem.native_path || tsItem.path || tsName : tsName;
+    const tsTitle = tsItem.native_path || tsItem.path || tsName;
     const tsLocale = tsItem.filename ? "" : ` data-ts-i18n="type.${tsKind}" data-ts-i18n-title="type.${tsKind}"`;
     const tsCharacters = Array.from(tsName);
     const tsSuffixLength = 12;
@@ -32,7 +32,7 @@ function tsCompareNameParts(tsItem) {
     return [tsItem.root_label || tsItem.root_id, ...(tsItem.folder_path || "").split("/"), tsItem.filename].filter(Boolean);
 }
 
-function tsDisambiguateCompareNames(tsItems) {
+export function tsDisambiguateCompareNames(tsItems) {
     const tsParts = tsItems.map(tsCompareNameParts);
     return tsParts.map((tsPath, tsIndex) => {
         for (let tsDepth = 1; tsDepth < tsPath.length; tsDepth += 1) {
@@ -99,8 +99,8 @@ function tsBuildVideoRangeControls(tsDeps) {
     const tsOut = tsDeps.t("button.markVideoOut", "Mark end (])");
     const tsClear = tsDeps.t("button.clearVideoRange", "Clear playback range");
     return `<div class="ts-video-range-controls">
-        <button class="ts-video-range-mark" data-range-action="in" type="button" aria-pressed="false" title="${tsDeps.escapeAttribute(tsIn)}" aria-label="${tsDeps.escapeAttribute(tsIn)}" data-ts-i18n-title="button.markVideoIn" data-ts-i18n-aria-label="button.markVideoIn">[</button>
-        <button class="ts-video-range-mark" data-range-action="out" type="button" aria-pressed="false" title="${tsDeps.escapeAttribute(tsOut)}" aria-label="${tsDeps.escapeAttribute(tsOut)}" data-ts-i18n-title="button.markVideoOut" data-ts-i18n-aria-label="button.markVideoOut">]</button>
+        <button class="ts-video-range-mark" data-range-action="in" type="button" aria-pressed="false" title="${tsDeps.escapeAttribute(tsIn)}" aria-label="${tsDeps.escapeAttribute(tsIn)}" data-ts-i18n-title="button.markVideoIn" data-ts-i18n-aria-label="button.markVideoIn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h2v12H2zM6 3l8 5-8 5z"/></svg></button>
+        <button class="ts-video-range-mark" data-range-action="out" type="button" aria-pressed="false" title="${tsDeps.escapeAttribute(tsOut)}" aria-label="${tsDeps.escapeAttribute(tsOut)}" data-ts-i18n-title="button.markVideoOut" data-ts-i18n-aria-label="button.markVideoOut"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M12 2h2v12h-2zM10 3L2 8l8 5z"/></svg></button>
         <span class="ts-video-range-label" role="status" hidden></span>
         <button class="ts-video-range-mark" data-range-action="clear" type="button" title="${tsDeps.escapeAttribute(tsClear)}" aria-label="${tsDeps.escapeAttribute(tsClear)}" data-ts-i18n-title="button.clearVideoRange" data-ts-i18n-aria-label="button.clearVideoRange" hidden>×</button>
     </div>`;
@@ -132,6 +132,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
         if (tsDeps.isImageCompareMode()) {
             const tsCompareItems = tsDeps.compareItems.slice(0, 4);
             const tsImageLabel = tsDeps.t("type.image", "Image");
+            const tsNames = tsDisambiguateCompareNames(tsCompareItems);
             if (tsCompareItems.length === 2) {
                 const [tsBeforeItem, tsAfterItem] = tsCompareItems;
                 // Each image sits in its own layer, and the wipe clips the
@@ -150,8 +151,8 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             </div>
                             ${tsBuildCompareDivider()}
                             <input class="ts-image-compare-range" type="range" min="0" max="100" value="50" aria-label="${tsDeps.escapeAttribute(tsDeps.t("label.imageCompareWipe", "Image comparison slider"))}" data-ts-i18n-aria-label="label.imageCompareWipe">
-                            ${tsBuildCompareLabel(tsAfterItem, "image", tsImageLabel, tsDeps, "left")}
-                            ${tsBuildCompareLabel(tsBeforeItem, "image", tsImageLabel, tsDeps, "right")}
+                            ${tsBuildCompareLabel(tsAfterItem, "image", tsImageLabel, tsDeps, "left", tsNames[1])}
+                            ${tsBuildCompareLabel(tsBeforeItem, "image", tsImageLabel, tsDeps, "right", tsNames[0])}
                         </div>
                         ${tsBuildCompareZoomButton("image", tsDeps)}
                     </div>
@@ -159,10 +160,10 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
             }
             return `
                 <div class="ts-image-compare-shell ts-image-compare-grid" data-count="${tsCompareItems.length}">
-                    ${tsCompareItems.map((tsCompareItem) => `
+                    ${tsCompareItems.map((tsCompareItem, tsIndex) => `
                         <div class="ts-image-compare-card">
                             <img class="ts-compare-image" src="${tsDeps.escapeAttribute(tsDeps.apiURL(tsResolveDisplayURL(tsCompareItem)))}" alt="${tsDeps.escapeAttribute(tsCompareItem.filename || tsImageLabel)}">
-                            ${tsBuildCompareLabel(tsCompareItem, "image", tsImageLabel, tsDeps)}
+                            ${tsBuildCompareLabel(tsCompareItem, "image", tsImageLabel, tsDeps, "", tsNames[tsIndex])}
                         </div>
                     `).join("")}
                     ${tsBuildCompareZoomButton("image", tsDeps)}

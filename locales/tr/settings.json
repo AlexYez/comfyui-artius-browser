@@ -30,6 +30,10 @@
     "name": "Özel vurgu rengi",
     "tooltip": "Vurgu rengi Özel olarak seçildiğinde kullanılır."
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "Silmeyi onayla",
+    "tooltip": "Dosyaları ve iş akışlarını sistemin çöp kutusuna taşımadan önce onay iste."
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "Varlıklar"
   },

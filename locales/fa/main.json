@@ -1,6 +1,7 @@
 {
   "settingsCategories": {
     "ArtiusAppearance": "ظاهر",
-    "ArtiusToolbar": "نمایش گزینه‌های نوار ابزار"
+    "ArtiusToolbar": "نمایش گزینه‌های نوار ابزار",
+    "ArtiusFileActions": "عملیات فایل"
   }
 }

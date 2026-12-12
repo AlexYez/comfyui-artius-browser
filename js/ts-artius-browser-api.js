@@ -277,8 +277,8 @@ export async function tsPostJSON(tsPath, tsBody = {}) {
     });
 }
 
-export async function tsFetchAssetDetail(tsAssetId) {
-    return tsFetchJSON(`${tsRouteBase}/asset/${tsAssetId}`);
+export async function tsFetchAssetDetail(tsAssetId, tsSignal) {
+    return tsFetchJSON(`${tsRouteBase}/asset/${tsAssetId}`, { signal: tsSignal });
 }
 
 export async function tsDeleteAssetIds(tsAssetIds) {

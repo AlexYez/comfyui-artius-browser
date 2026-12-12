@@ -1,6 +1,7 @@
 {
   "settingsCategories": {
     "ArtiusAppearance": "المظهر",
-    "ArtiusToolbar": "إظهار عناصر شريط الأدوات"
+    "ArtiusToolbar": "إظهار عناصر شريط الأدوات",
+    "ArtiusFileActions": "إجراءات الملفات"
   }
 }

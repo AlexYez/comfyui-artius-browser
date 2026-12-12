@@ -103,6 +103,11 @@ export const tsPanelStyles = `<style>
 
                 .ts-filter-panel input[aria-invalid="true"] { border-color: var(--ts-danger); }
                 .ts-filter-error { flex-basis: 100%; font-size: 12px; color: var(--ts-text); }
+                .ts-toolbar .ts-filters-toggle[data-filtered="true"] {
+                    box-shadow: inset 0 -2px var(--ts-accent);
+                    border-color: var(--ts-accent);
+                }
+                .ts-filter-panel input:focus-visible { outline: 2px solid var(--ts-accent); }
                 .ts-filter-error:empty { display: none; }
 
                 .ts-context-menu {
@@ -854,7 +859,7 @@ export const tsPanelStyles = `<style>
                 }
 
                 button[disabled] {
-                    opacity: 0.5;
+                    opacity: 0.72;
                     cursor: default;
                 }
 
@@ -1271,8 +1276,7 @@ export const tsPanelStyles = `<style>
                     gap: 4px;
                     opacity: 0;
                     pointer-events: none;
-                    transform: translateY(-2px);
-                    transition: opacity 0.14s ease, transform 0.14s ease;
+                    transition: opacity 0.09s ease;
                     z-index: 2;
                 }
 
@@ -1358,7 +1362,6 @@ export const tsPanelStyles = `<style>
                         opacity: 1;
                         pointer-events: auto;
                     }
-                    .ts-card:hover .ts-card-actions { transform: translateY(0); }
                 }
 
                 .ts-card-favorite[data-favorite="true"] {
@@ -1395,6 +1398,11 @@ export const tsPanelStyles = `<style>
                     white-space: nowrap;
                 }
 
+                @media (hover: hover) {
+                    .ts-card:not(:hover):not(:focus-within):not([data-selected="true"]) .ts-card-badge[data-kind="meta"] {
+                        opacity: .8;
+                    }
+                }
                 .ts-card-badge[data-kind="meta"] {
                     background: var(--ts-surface-overlay-soft);
                 }
@@ -1465,6 +1473,25 @@ export const tsPanelStyles = `<style>
                    wide sidebar in a small window and left a narrow one in a
                    wide window with ~100px of grid beside a 220px tree. */
                 @container ts-shell (max-width: 460px) {
+                    .ts-filter-panel { gap: 6px; padding: 6px 8px; }
+                    .ts-filter-field {
+                        display: grid;
+                        width: 100%;
+                        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+                        gap: 3px;
+                    }
+                    .ts-filter-panel .ts-filter-field input {
+                        min-width: 0;
+                        width: 100%;
+                        box-sizing: border-box;
+                        padding-inline: 3px;
+                    }
+                    .ts-filter-label {
+                        grid-column: 1 / -1;
+                        text-transform: none;
+                        letter-spacing: normal;
+                        color: var(--ts-text);
+                    }
                     .ts-body {
                         grid-template-columns: 1fr;
                     }

@@ -2,9 +2,11 @@ import { app } from "/scripts/app.js";
 import { tsResolveComfyLocale } from "./ts-artius-browser-api.js";
 import { tsNormalizeLocale, tsSupportedLocales } from "./ts-artius-browser-locales.js";
 import { tsResolveLocaleCode } from "./ts-artius-browser-panel-state.js";
+import { tsConfirmTrash } from "./ts-artius-browser-panel-selection.js";
 import { tsApplyThemePreference } from "./ts-artius-browser-theme.js";
 
 const tsPreferencePrefix = "ArtiusBrowser";
+const tsConfirmTrashPreference = "ConfirmTrash";
 const tsLanguageNames = {
     en: "English", zh: "简体中文", "zh-TW": "繁體中文", ru: "Русский", ja: "日本語",
     ko: "한국어", fr: "Français", es: "Español", ar: "العربية", tr: "Türkçe",
@@ -63,6 +65,10 @@ function tsReadPreference(tsName) {
     } catch {
         return undefined;
     }
+}
+
+export async function tsConfirmBrowserTrash(tsItems, tsT, tsHost) {
+    return tsReadPreference(tsConfirmTrashPreference) === false || tsConfirmTrash(tsItems, tsT, tsHost);
 }
 
 export function tsResolveBrowserLocale(tsUILanguage) {
@@ -129,6 +135,10 @@ export function tsBuildBrowserSettings(tsOnLanguage, tsOnToolbar) {
     // ComfyUI prepends settings within each group.
     return [
         ...tsAppearanceSettings.reverse(),
+        tsSetting(tsConfirmTrashPreference, "Confirm deletion", "ArtiusFileActions", {
+            type: "boolean", defaultValue: true,
+            tooltip: "Ask before moving files and workflows to the system trash.",
+        }),
         ...[...tsToolbarControls].reverse().map(([tsKey, tsName]) => tsSetting(`Toolbar.${tsKey}`, tsName, "ArtiusToolbar", {
             type: "boolean", defaultValue: true, onChange: tsOnToolbar,
         })),

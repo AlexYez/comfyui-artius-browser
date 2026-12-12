@@ -30,6 +30,10 @@
     "name": "カスタムアクセントカラー",
     "tooltip": "アクセントカラーを「カスタム」に設定すると使用されます。"
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "削除前に確認する",
+    "tooltip": "ファイルやワークフローをシステムのごみ箱に移動する前に確認します。"
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "アセット"
   },

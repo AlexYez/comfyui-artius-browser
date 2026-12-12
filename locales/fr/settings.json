@@ -30,6 +30,10 @@
     "name": "Couleur d’accentuation personnalisée",
     "tooltip": "Utilisée si la couleur d’accentuation est réglée sur Personnalisée."
   },
+  "ArtiusBrowser_ConfirmTrash": {
+    "name": "Confirmer la suppression",
+    "tooltip": "Demander une confirmation avant de déplacer les fichiers et les workflows vers la corbeille du système."
+  },
   "ArtiusBrowser_Toolbar_Assets": {
     "name": "Ressources"
   },
