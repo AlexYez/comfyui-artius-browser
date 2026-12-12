@@ -1,9 +1,10 @@
 ﻿import { tsFetch3DViewerSupport } from "./ts-artius-browser-api.js";
 
-let ts3DViewerClassPromise = null;
+let ts3DViewerFactoryPromise = null;
 
 function tsResolve3DViewerClass(tsModule) {
-    return tsModule?.Load3d || tsModule?.n || tsModule?.default?.Load3d || null;
+    return [tsModule?.Load3d, tsModule?.default?.Load3d, tsModule?.n]
+        .find((tsExport) => typeof tsExport === "function" && tsExport.prototype) || null;
 }
 
 export function tsResolve3DViewerFileExtension(tsViewerURL) {
@@ -36,29 +37,87 @@ async function tsWaitAnimationFrames(tsCount = 2) {
     }
 }
 
-export async function tsLoad3DViewerClass() {
-    if (ts3DViewerClassPromise) {
-        return ts3DViewerClassPromise;
+function tsResolveNative3DFactory(tsFactoryModule, tsHostModule) {
+    // ComfyUI splits the viewport factory and host services into separate
+    // chunks. The small public factory chunk has a named export; its bundled
+    // implementation exports the factory as t in ComfyUI frontend 1.61.
+    const tsFactory = tsFactoryModule.createLoad3d || tsFactoryModule.t;
+    const tsHost = Object.values(tsHostModule).find((tsValue) => typeof tsValue?.fetchApi === "function"
+        && typeof tsValue.getPLYEngine === "function" && typeof tsValue.resolveImageURL === "function");
+    if (typeof tsFactory !== "function" || !tsHost) return null;
+    return (tsContainer, tsOptions) => {
+        const tsController = tsFactory(tsContainer, tsHost, tsOptions);
+        return {
+            tsController,
+            tsLoadModel: async (tsURL) => await tsController.loadModel(tsURL) === "loaded",
+        };
+    };
+}
+
+async function tsLoadLegacy3DModel(tsController, tsURL, tsExtension) {
+    tsController.cameraManager?.reset?.();
+    tsController.controlsManager?.reset?.();
+    tsController.modelManager?.clearModel?.();
+    tsController.animationManager?.dispose?.();
+
+    const tsLoaded = await tsController.loaderManager?.loadModelInternal?.(tsURL, tsExtension);
+    let tsModel = tsResolveLoadedObject3D(tsLoaded);
+    if (!tsModel) {
+        await tsController.loaderManager?.whenLoadIdle?.();
+        tsModel = tsController.modelManager?.currentModel;
     }
-    ts3DViewerClassPromise = (async () => {
-        const tsSupport = await tsFetch3DViewerSupport().catch(() => null);
-        const tsModuleURL = tsSupport?.load3d_module_url || tsSupport?.module_url || tsSupport?.viewer_module_url;
-        if (!tsSupport?.available || !tsModuleURL) {
-            return null;
+    if (!tsModel) return false;
+    if (tsController.modelManager?.currentModel !== tsModel) {
+        await tsController.modelManager?.setupModel?.(tsModel);
+    }
+    if (tsController.modelManager?.currentModel) {
+        tsController.animationManager?.setupModelAnimations?.(
+            tsController.modelManager.currentModel,
+            tsController.modelManager.originalModel,
+        );
+    }
+    return true;
+}
+
+export async function tsLoad3DViewerFactory() {
+    if (ts3DViewerFactoryPromise) return ts3DViewerFactoryPromise;
+    const tsImport = (tsURL) => import(new URL(tsURL, window.location.origin).href);
+    ts3DViewerFactoryPromise = (async () => {
+        const tsSupport = await tsFetch3DViewerSupport();
+        if (!tsSupport?.available) return null;
+
+        if (tsSupport.factory_module_url && tsSupport.host_module_url) {
+            const [tsFactoryModule, tsHostModule] = await Promise.all([
+                tsImport(tsSupport.factory_module_url),
+                tsImport(tsSupport.host_module_url),
+            ]);
+            const tsFactory = tsResolveNative3DFactory(tsFactoryModule, tsHostModule);
+            if (tsFactory) return tsFactory;
         }
-        const tsModule = await import(new URL(tsModuleURL, window.location.origin).href);
-        return tsResolve3DViewerClass(tsModule);
+
+        const tsModuleURLs = new Set([tsSupport.load3d_module_url, tsSupport.viewer_module_url, tsSupport.module_url]);
+        for (const tsURL of tsModuleURLs) {
+            if (!tsURL) continue;
+            const tsClass = tsResolve3DViewerClass(await tsImport(tsURL));
+            if (tsClass) {
+                return (tsContainer, tsOptions) => {
+                    const tsController = new tsClass(tsContainer, tsOptions);
+                    return { tsController, tsLoadModel: (tsPath, tsExtension) => tsLoadLegacy3DModel(tsController, tsPath, tsExtension) };
+                };
+            }
+        }
+        return null;
     })().catch((tsError) => {
-        ts3DViewerClassPromise = null;
+        ts3DViewerFactoryPromise = null;
         throw tsError;
     });
-    return ts3DViewerClassPromise;
+    return ts3DViewerFactoryPromise;
 }
 
 export async function tsCapture3DThumbnail(tsViewerURL, tsOptions = {}) {
-    const tsLoad3dClass = await tsLoad3DViewerClass();
+    const tsCreateViewer = await tsLoad3DViewerFactory();
     const tsExtension = tsResolve3DViewerFileExtension(tsViewerURL || "");
-    if (!tsLoad3dClass || !tsViewerURL || !tsExtension) {
+    if (!tsCreateViewer || !tsViewerURL || !tsExtension) {
         return null;
     }
     const tsWidth = Math.max(128, Math.min(1024, Number(tsOptions.width) || 320));
@@ -78,34 +137,9 @@ export async function tsCapture3DThumbnail(tsViewerURL, tsOptions = {}) {
     document.body.append(tsHost);
     let tsViewerController = null;
     try {
-        tsViewerController = new tsLoad3dClass(tsHost, { width: tsWidth, height: tsHeight, isViewerMode: true });
-        tsViewerController.cameraManager?.reset?.();
-        tsViewerController.controlsManager?.reset?.();
-        tsViewerController.modelManager?.clearModel?.();
-        tsViewerController.animationManager?.dispose?.();
-        const tsLoaded = await tsViewerController.loaderManager?.loadModelInternal?.(tsViewerURL, tsExtension);
-        let tsModel = tsResolveLoadedObject3D(tsLoaded);
-        if (!tsModel) {
-            // Newer ComfyUI frontends resolve loadModelInternal without
-            // returning the model object; the loaded model lands on the
-            // model manager instead. Treating that as a failure used to
-            // reload the full model on every sweep without ever persisting
-            // a thumbnail. Wait for the loader to go idle and read it back.
-            await tsViewerController.loaderManager?.whenLoadIdle?.();
-            tsModel = tsViewerController.modelManager?.currentModel || null;
-        }
-        if (!tsModel) {
-            return null;
-        }
-        if (tsViewerController.modelManager?.currentModel !== tsModel) {
-            await tsViewerController.modelManager?.setupModel?.(tsModel);
-        }
-        if (tsViewerController.modelManager?.currentModel) {
-            tsViewerController.animationManager?.setupModelAnimations?.(
-                tsViewerController.modelManager.currentModel,
-                tsViewerController.modelManager.originalModel,
-            );
-        }
+        const tsViewer = tsCreateViewer(tsHost, { width: tsWidth, height: tsHeight, isViewerMode: true });
+        tsViewerController = tsViewer.tsController;
+        if (!await tsViewer.tsLoadModel(tsViewerURL, tsExtension)) return null;
         tsViewerController.handleResize?.();
         await tsWaitAnimationFrames(tsWarmFrames);
         const tsThumbnail = await tsViewerController.captureThumbnail?.(tsWidth, tsHeight);

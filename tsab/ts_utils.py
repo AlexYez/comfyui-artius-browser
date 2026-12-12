@@ -138,6 +138,16 @@ def TSIsSqliteInt(ts_value: int) -> bool:
     return TS_SQLITE_INT_MIN <= ts_value <= TS_SQLITE_INT_MAX
 
 
+def TSParsePositiveDuration(ts_value: Any) -> float | None:
+    if isinstance(ts_value, bool):
+        return None
+    try:
+        ts_seconds = float(ts_value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return ts_seconds if math.isfinite(ts_seconds) and ts_seconds > 0 else None
+
+
 def TSParseMaybeInt(ts_value: Any) -> int | None:
     ts_float = TSParseMaybeFloat(ts_value)
     # isfinite() rather than a bare isnan(): float("9" * 400) is inf, not an

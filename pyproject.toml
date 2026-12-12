@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-artius-browser"
 description = "Timesaver Artius Browser: lightweight asset browser for modern ComfyUI workflows."
-version = "1.20.26"
+version = "1.20.27"
 requires-python = ">=3.10"
 license = { file = "LICENSE.txt" }
 readme = "README.md"
@@ -12,7 +12,7 @@ dependencies = [
     # Frontend compatibility, declared the way the Comfy Registry reads it. The
     # frontend can be switched independently of the ComfyUI backend, so state
     # the floor explicitly: 1.42.10 is what ComfyUI 0.19.0 ships, matching the
-    # requires-comfyui floor below. Tested up to 1.48.7 (ComfyUI 0.31.1).
+    # requires-comfyui floor below. Tested up to 1.61.13 (ComfyUI 0.48.2).
     # A LOWER BOUND ONLY, deliberately — an upper bound would let an install
     # downgrade the user's whole ComfyUI frontend. Intentionally absent from
     # requirements.txt for the same reason: that file is what pip actually

@@ -4,6 +4,21 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.27] - 2026-12-12
+
+### Added
+
+- In Lightbox, mark a playback range with `[` and `]` for a single video or a comparison. The Clips menu can reorder or remove videos while keeping the playback position. Shared filenames are distinguished by their folders.
+- Comparison selections can span multiple searches. Bulk file actions apply only to the visible selection.
+- Filter video and audio by duration in seconds, including fractional values. Open an asset's folder directly in Artius Browser from its context menu.
+
+### Fixed
+
+- A short clip can finish while the rest of the comparison keeps playing. Clips with nonzero starting timestamps are synchronized relative to their first frame.
+- Modification-time sorting preserves nanosecond precision across pages so files are no longer skipped.
+- Gallery drops reach custom graph handlers in both the classic canvas and Nodes 2.0.
+- 3D thumbnails and the Lightbox viewer support ComfyUI frontend 1.61.13. Compatibility with the older 1.49.2 frontend was verified.
+
 ## [1.20.26] - 2026-12-11
 
 ### Changed

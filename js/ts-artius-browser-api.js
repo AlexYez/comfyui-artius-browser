@@ -948,18 +948,14 @@ function tsGetCanvasDropGraphPosition(tsEvent) {
     return tsGetComfyCanvasDropGraphPosition(tsEvent, tsComfyAdapterDeps());
 }
 
-function tsResolveDropTargetNode(tsAsset, tsEvent) {
-    if (!tsAsset || !tsEvent) {
+function tsGetNodeAtDrop(tsEvent) {
+    if (!tsEvent) {
         return null;
     }
-    const tsNativeTarget = tsNativeWorkflowTargets[tsAsset?.type] || null;
-    const tsAcceptsAsset = (tsNode) => !tsNativeTarget
-        || tsResolveNodeComfyClass(tsNode) === tsNativeTarget.tsNodeType
-        || Boolean(tsFindWidget(tsNode, tsNativeTarget.tsWidgetNames));
     const tsDeps = tsComfyAdapterDeps();
     const tsVueNode = tsGetComfyVueDropNode(tsEvent, tsDeps);
     if (tsVueNode) {
-        return tsAcceptsAsset(tsVueNode) ? tsVueNode : null;
+        return tsVueNode;
     }
     const tsGraphPosition = tsGetComfyCanvasDropGraphPosition(tsEvent, tsDeps);
     if (!tsGraphPosition) {
@@ -967,12 +963,29 @@ function tsResolveDropTargetNode(tsAsset, tsEvent) {
     }
     const [tsGraphX, tsGraphY] = tsGraphPosition;
     const tsCanvasNodes = tsGetComfyVisibleNodes(tsDeps);
-    for (const tsNode of [...tsCanvasNodes].reverse()) {
-        if (tsIsGraphPointInsideNode(tsNode, tsGraphX, tsGraphY) && tsAcceptsAsset(tsNode)) {
-            return tsNode;
-        }
-    }
-    return null;
+    return tsCanvasNodes.findLast((tsNode) => tsIsGraphPointInsideNode(tsNode, tsGraphX, tsGraphY)) || null;
+}
+
+function tsResolveDropTargetNode(tsAsset, tsEvent) {
+    const tsNode = tsGetNodeAtDrop(tsEvent);
+    const tsTarget = tsNativeWorkflowTargets[tsAsset?.type];
+    if (!tsNode || !tsTarget) return tsNode;
+    return tsResolveNodeComfyClass(tsNode) === tsTarget.tsNodeType || tsFindWidget(tsNode, tsTarget.tsWidgetNames)
+        ? tsNode : null;
+}
+
+// Custom nodes can handle the Artius payload through their own drop events.
+// Only claim the canvas and our supported loaders in the window capture phase.
+const tsManagedDropNodeTypes = new Set([
+    ...Object.values(tsNativeWorkflowTargets),
+    ...Object.values(tsPreferredWorkflowTargets).flat(),
+].map((tsTarget) => tsTarget.tsNodeType));
+
+function tsShouldDeferGraphDrop(tsEvent) {
+    const tsNode = tsGetNodeAtDrop(tsEvent);
+    if (!tsNode || tsManagedDropNodeTypes.has(tsResolveNodeComfyClass(tsNode))) return false;
+    return typeof tsNode.onDragDrop === "function"
+        || !tsFindWidget(tsNode, tsNativeWorkflowTargets.image.tsWidgetNames);
 }
 
 async function tsTryLoadIntoNodes(tsAsset, tsNodes) {
@@ -1123,13 +1136,14 @@ export function tsEnsureCanvasDropBridge() {
             return;
         }
         tsEvent.preventDefault();
+        tsEvent.dataTransfer.dropEffect = "copy";
+        if (tsShouldDeferGraphDrop(tsEvent)) return;
         tsEvent.stopPropagation();
         tsEvent.stopImmediatePropagation?.();
-        tsEvent.dataTransfer.dropEffect = "copy";
     };
 
     const tsHandleDrop = (tsEvent) => {
-        if (!tsIsAssetGraphDrop(tsEvent)) {
+        if (!tsIsAssetGraphDrop(tsEvent) || tsShouldDeferGraphDrop(tsEvent)) {
             return;
         }
         const tsRawPayload = tsEvent.dataTransfer?.getData(tsAssetDragMime) || window.__tsArtiusDraggedAsset || "";

@@ -7,6 +7,7 @@ from typing import Any, Callable
 
 from .ts_config import TSCoerceConfigBoolean
 from .ts_settings import TS_DEFAULT_PREVIEW_SIZE, TS_PREVIEW_SIZE_MAX, TS_PREVIEW_SIZE_MIN
+from .ts_utils import TSParsePositiveDuration
 
 TS_BROWSER_SECTIONS = {"assets", "workflows"}
 TS_VIEW_MODES = {"flat", "tree"}
@@ -117,6 +118,7 @@ _TS_VIEW_MODE = _TSUISetting(partial(TSNormalizeChoice, ts_allowed_values=TS_VIE
 _TS_SORT_DIRECTION = _TSUISetting(partial(TSNormalizeChoice, ts_allowed_values=TS_SORT_DIRECTIONS, ts_default="desc"))
 _TS_FILTER_DATE = _TSUISetting(TSNormalizeFilterDate)
 _TS_FILTER_DIMENSION = _TSUISetting(TSNormalizeFilterDimension)
+_TS_FILTER_DURATION = _TSUISetting(lambda ts_value: TSParsePositiveDuration(ts_value) or 0)
 _TS_FOLDER = _TSUISetting(_TSNormalizeBoundedFolder)
 
 _TS_UI_SETTINGS = {
@@ -144,6 +146,8 @@ _TS_UI_SETTINGS = {
     "asset_max_width": _TS_FILTER_DIMENSION,
     "asset_min_height": _TS_FILTER_DIMENSION,
     "asset_max_height": _TS_FILTER_DIMENSION,
+    "asset_min_duration": _TS_FILTER_DURATION,
+    "asset_max_duration": _TS_FILTER_DURATION,
     "selected_root_id": _TSUISetting(partial(TSBoundedString, ts_default="all")),
     "selected_folder_path": _TS_FOLDER,
     "workflow_selected_folder_path": _TS_FOLDER,

@@ -16,9 +16,8 @@ import {
     tsShowToast,
 } from "./ts-artius-browser-api.js";
 import {
-    tsLoad3DViewerClass,
+    tsLoad3DViewerFactory,
     tsResolve3DViewerFileExtension,
-    tsResolveLoadedObject3D,
 } from "./ts-artius-browser-3d.js";
 import { tsFormatTime } from "./ts-artius-browser-viewer-format.js";
 import {
@@ -45,6 +44,7 @@ import {
 } from "./ts-artius-browser-viewer-state.js";
 import { tsBuildStageMarkup, tsResolveDisplayURL } from "./ts-artius-browser-viewer-stage.js";
 import { tsConfirmTrash, tsResolveDeleteOutcome } from "./ts-artius-browser-panel-selection.js";
+import { tsBindClipTimeline, tsBindVideoRange } from "./ts-artius-browser-viewer-video.js";
 import { tsViewerSettings } from "./ts-artius-browser-settings.js";
 
 // Detaching a <video>/<audio> element from the DOM does not, by itself,
@@ -121,6 +121,11 @@ function tsStoreLoopPreference(tsLoop) {
     } catch {
         // no-op
     }
+}
+
+function tsResolveClipFPS(tsAsset) {
+    const tsFPS = Number(tsAsset?.technical_info?.fps || tsAsset?.fps || 0);
+    return Number.isFinite(tsFPS) && tsFPS > 0 ? tsFPS : 30;
 }
 
 function tsRenderLoopButton(tsButton, tsLoop) {
@@ -987,6 +992,67 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     line-height: 1.3;
                     white-space: nowrap;
                 }
+                .ts-video-frame-controls,
+                .ts-video-range-controls {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 5px;
+                    flex-wrap: wrap;
+                }
+                .ts-video-range-controls > [hidden] { display: none; }
+                .ts-video-range-mark {
+                    min-width: 28px;
+                    min-height: 30px;
+                    padding: 3px 6px;
+                }
+                .ts-video-range-mark[aria-pressed="true"] {
+                    border-color: var(--ts-accent);
+                    background: color-mix(in srgb, var(--ts-accent) 22%, transparent);
+                }
+                .ts-video-range-label {
+                    font-size: 11px;
+                    white-space: nowrap;
+                }
+                .ts-video-frame-controls { position: relative; }
+                .ts-compare-clips summary {
+                    cursor: pointer;
+                    border: 1px solid var(--ts-border);
+                    border-radius: var(--ts-control-shape);
+                    padding: 5px 8px;
+                    font-size: 11px;
+                }
+                .ts-compare-clips ol {
+                    position: absolute;
+                    z-index: 4;
+                    inset-block-end: 100%;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    width: min(28rem, calc(100vw - 32px));
+                    margin: 0 0 5px;
+                    padding: 6px;
+                    list-style: none;
+                    background: var(--ts-popover);
+                    border: 1px solid var(--ts-border);
+                    border-radius: var(--ts-control-shape);
+                }
+                .ts-compare-clips li {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+                    gap: 4px;
+                    align-items: center;
+                    padding: 3px;
+                }
+                .ts-compare-clips li span {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+                .ts-compare-clips li button { min-width: 28px; padding: 3px; }
+                .ts-video-seek[data-marked-range="true"] {
+                    background: linear-gradient(to right, transparent var(--ts-range-in), var(--ts-accent) var(--ts-range-in) var(--ts-range-out), transparent var(--ts-range-out)) 0 bottom / 100% 2px no-repeat;
+                    padding-block-end: 4px;
+                }
                 .ts-video-stepper {
                     display: flex;
                     align-items: center;
@@ -1612,6 +1678,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsOnDeleted = typeof tsOptions?.tsOnDeleted === "function" ? tsOptions.tsOnDeleted : null;
         this.tsOnToggleFavorite = tsOptions?.tsOnToggleFavorite || null;
         this.tsViewerSession = Symbol();
+        this.tsVideoRanges = new Map();
+        this.tsCompareRestore = null;
         this.tsMoreRequestPromise = null;
         this.tsStageRenderToken += 1;
         this.tsSwapPending = false;
@@ -1702,6 +1770,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsDropStageGhost();
         this.tsTeardownStage();
         this.tsVideoCarry = null;
+        this.tsVideoRanges?.clear();
+        this.tsCompareRestore = null;
         if (this.tsRefs?.tsHelp) {
             this.tsRefs.tsHelp.hidden = true;
         }
@@ -1744,6 +1814,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsStageCleanup = null;
         this.tsVideoFrameStepper = null;
         this.tsMediaEdgeJumper = null;
+        this.tsVideoRangeMarker = null;
         this.tsStageZoomHandler = null;
         this.tsStageLocaleRefresh = null;
         // tsDetailRequestToken stays monotonic on purpose: a stale detail
@@ -1847,6 +1918,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 ["← →", this.tsT("shortcuts.nav", "Previous / next asset")],
                 ["↑ ↓", this.tsT("shortcuts.frame", "Step one video frame")],
                 ["Home / End", this.tsT("shortcuts.firstLastFrame", "First / last frame")],
+                ["[ / ]", this.tsT("shortcuts.videoRange", "Mark start / end of playback range")],
                 ["Space", this.tsT("shortcuts.playPause", "Play / pause")],
                 ["+ − / 1 / 0", this.tsT("shortcuts.zoomSingle", "Zoom / actual pixels / fit")],
                 [this.tsT("shortcuts.clickKey", "Click"), this.tsT("shortcuts.clickZoom", "Actual pixels at that point, click again to fit")],
@@ -1954,6 +2026,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             return;
         }
         const tsCompareMode = this.tsIsCompareMode();
+        if (this.tsVideoRangeMarker && !tsEvent.ctrlKey && !tsEvent.metaKey && !tsEvent.altKey
+            && (tsEvent.key === "[" || tsEvent.key === "]")) {
+            if (this.tsVideoRangeMarker(tsEvent.key === "[" ? "in" : "out")) tsEvent.preventDefault();
+            return;
+        }
         const tsVideoCompareMode = this.tsIsVideoCompareMode();
         const tsImageCompareMode = this.tsIsImageCompareMode();
         const tsZoom = this.tsStageZoomHandler;
@@ -2805,6 +2882,12 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         };
     }
 
+    tsGetVideoMarks(tsKey) {
+        this.tsVideoRanges ??= new Map();
+        if (!this.tsVideoRanges.has(tsKey)) this.tsVideoRanges.set(tsKey, { in: null, out: null });
+        return this.tsVideoRanges.get(tsKey);
+    }
+
     tsSetupVideoStage(tsAsset) {
         const tsStage = this.tsRefs.tsStage;
         const tsVideo = tsStage?.querySelector("video");
@@ -2824,10 +2907,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         tsVideo.addEventListener("volumechange", tsHandleVolumeChange);
         const tsReleaseFallback = this.tsBindDisplayFallback(tsVideo, tsAsset);
 
-        const tsResolveFPS = () => {
-            const tsFPS = Number(tsAsset?.technical_info?.fps || tsAsset?.fps || 0);
-            return Number.isFinite(tsFPS) && tsFPS > 0 ? tsFPS : 30;
-        };
+        const tsResolveFPS = () => tsResolveClipFPS(tsAsset);
 
         const tsLoopButton = tsStage.querySelector(".ts-video-loop");
         const tsFirstFrameButton = tsStage.querySelector(".ts-video-first-frame");
@@ -2882,12 +2962,33 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsVideo.addEventListener(tsEvent, tsUpdateSaveFrame);
         }
         tsUpdateSaveFrame();
-        tsVideo.loop = tsReadLoopPreference();
-        tsRenderLoopButton(tsLoopButton, tsVideo.loop);
+        let tsLoop = tsReadLoopPreference();
+        const tsRange = tsBindVideoRange(tsStage, {
+            tsMarks: this.tsGetVideoMarks(tsAsset.id),
+            tsReadTime: () => tsVideo.currentTime,
+            tsReadDuration: () => Number.isFinite(tsVideo.duration) ? tsVideo.duration : 0,
+            tsReadFPS: tsResolveFPS,
+            tsT: this.tsT.bind(this),
+            tsOnChange: () => { tsVideo.loop = tsLoop && !tsRange.tsHasMarkers(); },
+        });
+        this.tsVideoRangeMarker = tsRange.tsMark;
+        tsVideo.loop = tsLoop && !tsRange.tsHasMarkers();
+        tsRenderLoopButton(tsLoopButton, tsLoop);
         const tsHandleLoopClick = () => {
-            tsVideo.loop = !tsVideo.loop;
-            tsStoreLoopPreference(tsVideo.loop);
-            tsRenderLoopButton(tsLoopButton, tsVideo.loop);
+            tsLoop = !tsLoop;
+            tsStoreLoopPreference(tsLoop);
+            tsVideo.loop = tsLoop && !tsRange.tsHasMarkers();
+            tsRenderLoopButton(tsLoopButton, tsLoop);
+        };
+        const tsEnforceOut = () => {
+            if (tsVideo.paused || tsVideo.seeking || !tsRange.tsHasOut()) return;
+            const { tsIn, tsOut, tsStop } = tsRange.tsBounds();
+            if (tsVideo.currentTime < tsOut) return;
+            if (tsLoop) tsVideo.currentTime = tsIn;
+            else {
+                tsVideo.pause();
+                tsVideo.currentTime = tsStop;
+            }
         };
 
         // Flipping from a clip the user left PAUSED opens the next one paused
@@ -2902,10 +3003,14 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // reports paused too, and quick flipping must not freeze autoplay.
         let tsInspected = Boolean(tsCarry);
         let tsCarryMetadataHandler = null;
+        const tsResumeCarriedPlayback = () => {
+            if (tsCarry?.tsResume) void tsVideo.play().catch(() => {});
+        };
         if (tsCarry) {
             tsVideo.autoplay = false;
             tsVideo.removeAttribute?.("autoplay");
             tsVideo.pause();
+            if (tsCarry.tsResume) tsVideo.addEventListener("canplay", tsResumeCarriedPlayback, { once: true });
             const tsApplyCarry = () => {
                 try {
                     tsVideo.currentTime = tsResolveCarriedVideoTime(tsCarry, Number(tsVideo.duration || 0), tsResolveFPS());
@@ -2956,6 +3061,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             }
         };
         const tsTick = () => {
+            tsEnforceOut();
             tsUpdateFrameLabel();
             if (!tsVideo.paused && !tsVideo.ended) {
                 tsAnimationFrameId = window.requestAnimationFrame(tsTick);
@@ -2997,15 +3103,37 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsStageLocaleRefresh = () => {
             tsUpdateFrameLabel();
             tsRenderSaveStatus();
+            tsRange.tsRender();
         };
-        const tsHandleLoadedMetadata = () => tsUpdateFrameLabel();
-        const tsHandleTimeUpdate = () => tsUpdateFrameLabel();
+        const tsHandleLoadedMetadata = () => {
+            tsRange.tsRender();
+            tsUpdateFrameLabel();
+        };
+        const tsHandleTimeUpdate = () => {
+            tsEnforceOut();
+            tsUpdateFrameLabel();
+        };
         const tsHandleSeeked = () => tsUpdateFrameLabel();
         const tsHandlePause = () => {
             tsStopTicker();
             tsUpdateFrameLabel();
         };
-        const tsHandlePlay = () => tsStartTicker();
+        const tsHandlePlay = () => {
+            if (tsRange.tsHasMarkers()) {
+                const { tsIn, tsOut, tsStop } = tsRange.tsBounds();
+                if (tsOut > 0 && (tsVideo.currentTime < tsIn || tsVideo.currentTime >= tsOut
+                    || (tsRange.tsHasOut() && Math.abs(tsVideo.currentTime - tsStop) < 0.001))) tsVideo.currentTime = tsIn;
+            }
+            tsStartTicker();
+        };
+        const tsHandleEnded = () => {
+            if (tsRange.tsHasMarkers()) {
+                const { tsIn, tsStop } = tsRange.tsBounds();
+                tsVideo.currentTime = tsLoop ? tsIn : tsStop;
+                if (tsLoop) tsVideo.play().catch(() => {});
+            }
+            tsHandlePause();
+        };
         const tsHandlePrevFrame = () => tsStepFrame(-1);
         const tsHandleNextFrame = () => tsStepFrame(1);
 
@@ -3022,7 +3150,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         tsVideo.addEventListener("pause", tsHandlePause);
         tsVideo.addEventListener("play", tsHandlePlay);
         tsVideo.addEventListener("playing", tsHandlePlaying);
-        tsVideo.addEventListener("ended", tsHandlePause);
+        tsVideo.addEventListener("ended", tsHandleEnded);
         tsUpdateFrameLabel();
         if (!tsVideo.paused) {
             tsStartTicker();
@@ -3065,14 +3193,16 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsVideo.removeEventListener("pause", tsHandlePause);
             tsVideo.removeEventListener("play", tsHandlePlay);
             tsVideo.removeEventListener("playing", tsHandlePlaying);
-            tsVideo.removeEventListener("ended", tsHandlePause);
+            tsVideo.removeEventListener("ended", tsHandleEnded);
+            tsRange.tsCleanup();
             tsVideo.removeEventListener("volumechange", tsHandleVolumeChange);
+            tsVideo.removeEventListener("canplay", tsResumeCarriedPlayback);
             tsReleaseFallback();
             tsReleaseMediaSource(tsVideo);
         };
     }
 
-    tsSetupVideoCompareLayout(tsStage, tsVideos) {
+    tsSetupVideoCompareLayout(tsStage, tsVideos, tsRestore) {
         const tsShell = tsStage.querySelector(".ts-video-compare-shell");
         const tsRange = tsShell.querySelector(".ts-video-compare-range");
         const tsModeButtons = Array.from(tsShell.querySelectorAll(".ts-video-compare-mode"));
@@ -3093,6 +3223,12 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 tsButton.setAttribute("aria-pressed", String(tsButton.dataset.layout === tsShell.dataset.layout));
             });
         };
+        if (tsRange && tsRestore) {
+            tsRange.value = tsRestore.tsWipe;
+            const tsMode = tsModeButtons.find((tsButton) => tsButton.dataset.layout === tsRestore.tsLayout);
+            if (tsMode) tsHandleModeClick({ currentTarget: tsMode });
+        }
+        this.tsStageZoomHandler?.tsRestore?.(tsRestore?.tsZoom);
         tsRange?.addEventListener("input", tsApplyWipe);
         tsModeButtons.forEach((tsButton) => tsButton.addEventListener("click", tsHandleModeClick));
         if (tsRange) {
@@ -3128,7 +3264,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             return null;
         }
 
-        const tsCleanupLayout = this.tsSetupVideoCompareLayout(tsStage, tsVideos);
+        const tsTimelines = new Map(tsVideos.map((tsVideo) => [tsVideo, tsBindClipTimeline(tsVideo)]));
+        const tsGetTime = (tsVideo) => tsTimelines.get(tsVideo).tsGetTime();
+        const tsGetClipDuration = (tsVideo) => tsTimelines.get(tsVideo).tsGetDuration();
+        const tsSetTime = (tsVideo, tsTime, tsMargin = 0) => tsTimelines.get(tsVideo).tsSetTime(tsTime, tsMargin);
+        const tsRestore = this.tsCompareRestore;
+        this.tsCompareRestore = null;
+        const tsCleanupLayout = this.tsSetupVideoCompareLayout(tsStage, tsVideos, tsRestore);
         const tsStatusLabel = tsStage?.querySelector(".ts-video-compare-status");
         const tsPrimaryVideo = tsVideos.find((tsVideo) => tsVideo.dataset.primary === "true") || tsVideos[0];
         // How far ahead a clip must be buffered before playback resumes. The
@@ -3206,36 +3348,30 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // master" on seek must leave them there.
         let tsEachAtOwnEnd = false;
 
-        const tsResolveFPS = () => {
-            const tsFPS = Number(tsAsset?.technical_info?.fps || tsAsset?.fps || 0);
-            return Number.isFinite(tsFPS) && tsFPS > 0 ? tsFPS : 30;
-        };
-        const tsFormatFrameText = (tsCurrentTime = Number(tsPrimaryVideo.currentTime || 0)) => {
-            const tsDuration = Number(tsPrimaryVideo.duration || 0);
+        const tsResolveFPS = () => tsResolveClipFPS(tsAsset);
+        const tsFormatFrameText = (tsCurrentTime = tsGetTime(tsPrimaryVideo)) => {
+            const tsDuration = tsGetDuration();
             const tsTime = tsDuration > 0
                 ? Math.min(tsCurrentTime, tsResolveLastFrameTime(tsDuration, tsResolveFPS()))
                 : tsCurrentTime;
             const tsFrameIndex = tsResolveVideoFrameIndex(tsTime, tsResolveFPS());
             return `${this.tsT("label.currentFrame", "Frame")} ${tsFrameIndex}`;
         };
-        const tsGetDuration = () => {
-            const tsDuration = Number(tsPrimaryVideo.duration || 0);
-            return Number.isFinite(tsDuration) && tsDuration > 0 ? tsDuration : 0;
-        };
-        const tsClampVideoTime = (tsVideo, tsTargetTime, tsFrameDuration = 0) => {
-            const tsDuration = Number(tsVideo.duration || 0);
-            if (!Number.isFinite(tsDuration) || tsDuration <= 0) {
-                return Math.max(0, Number(tsTargetTime) || 0);
-            }
-            const tsMaxTime = Math.max(0, tsDuration - Math.max(0, tsFrameDuration / 2));
-            return Math.max(0, Math.min(tsMaxTime, Number(tsTargetTime) || 0));
-        };
+        const tsGetDuration = () => tsGetClipDuration(tsPrimaryVideo);
+        const tsRange = tsBindVideoRange(tsStage, {
+            tsMarks: this.tsGetVideoMarks("compare"),
+            tsReadTime: () => tsGetTime(tsPrimaryVideo),
+            tsReadDuration: tsGetDuration,
+            tsReadFPS: tsResolveFPS,
+            tsT: this.tsT.bind(this),
+        });
+        this.tsVideoRangeMarker = tsRange.tsMark;
         const tsSetAllCurrentTimes = (tsTargetTime, tsFrameDuration = 0) => {
             tsSyncing = true;
             try {
                 tsVideos.forEach((tsVideo) => {
                     try {
-                        tsVideo.currentTime = tsClampVideoTime(tsVideo, tsTargetTime, tsFrameDuration);
+                        tsSetTime(tsVideo, tsTargetTime, tsFrameDuration / 2);
                     } catch {
                         // no-op
                     }
@@ -3245,13 +3381,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             }
         };
         const tsIsAtEnd = (tsVideo) => {
-            const tsDuration = Number(tsVideo.duration || 0);
+            const tsDuration = tsGetClipDuration(tsVideo);
             return Number.isFinite(tsDuration)
                 && tsDuration > 0
-                && Number(tsVideo.currentTime || 0) >= tsDuration - 0.001;
+                && tsGetTime(tsVideo) >= tsDuration - 0.001;
         };
         const tsBufferedAhead = (tsVideo) => {
-            const tsCurrentTime = Number(tsVideo.currentTime || 0);
+            const tsCurrentTime = tsVideo.currentTime;
             const tsRanges = tsVideo.buffered;
             if (!tsRanges) {
                 return 0;
@@ -3267,8 +3403,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // must never hold the group hostage: it counts as ready and is left
         // parked on its last frame.
         const tsIsSettled = (tsVideo) => Boolean(tsVideo.error) || tsVideo.ended || tsIsAtEnd(tsVideo);
-        const tsIsVideoReady = (tsVideo) => tsIsSettled(tsVideo)
-            || (tsVideo.readyState >= 3 && tsBufferedAhead(tsVideo) >= tsResumeBufferSeconds);
+        const tsIsVideoReady = (tsVideo) => {
+            if (tsIsSettled(tsVideo)) return true;
+            if (tsVideo.seeking || tsVideo.readyState < 3) return false;
+            const tsDuration = tsGetClipDuration(tsVideo);
+            const tsRemaining = tsDuration > 0 ? tsDuration - tsGetTime(tsVideo) : Infinity;
+            return tsBufferedAhead(tsVideo) + 0.001 >= Math.min(tsResumeBufferSeconds, tsRemaining);
+        };
         // A clip in the middle of a seek reports readyState 2 for a frame or
         // two. Counting that as a stall makes the group hold, re-align, seek
         // again and hold again — an infinite loop that looks exactly like the
@@ -3294,7 +3435,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             }
             const tsAligning = tsMode === "align";
             const tsForce = tsAligning || tsMode === "resume";
-            const tsMasterTime = Math.max(0, Number(tsPrimaryVideo.currentTime || 0));
+            const tsMasterTime = Math.max(0, tsGetTime(tsPrimaryVideo));
             const tsMasterRate = Number(tsPrimaryVideo.playbackRate || 1) || 1;
             tsSyncing = true;
             try {
@@ -3305,7 +3446,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     if (tsIsAtEnd(tsVideo) && !tsForce) {
                         return;
                     }
-                    const tsDrift = Number(tsVideo.currentTime || 0) - tsMasterTime;
+                    const tsDrift = tsGetTime(tsVideo) - tsMasterTime;
                     const tsCorrection = tsResolveCompareSyncCorrection(tsDrift, tsMasterRate);
                     const tsNeedsSeek = tsAligning
                         ? Math.abs(tsDrift) > tsExactAlignSeconds
@@ -3315,7 +3456,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                         // the first and the clip visibly stutters in place.
                         if (!tsVideo.seeking) {
                             try {
-                                tsVideo.currentTime = tsClampVideoTime(tsVideo, tsMasterTime);
+                                tsSetTime(tsVideo, tsMasterTime);
                             } catch {
                                 // no-op
                             }
@@ -3336,7 +3477,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         };
         const tsUpdateTransport = () => {
             const tsDuration = tsGetDuration();
-            const tsCurrentTime = Math.max(0, Number(tsPrimaryVideo.currentTime || 0));
+            const tsCurrentTime = Math.max(0, tsGetTime(tsPrimaryVideo));
             const tsTimeText = `${tsFormatTime(tsCurrentTime)} / ${tsFormatTime(tsDuration)}`;
             const tsFrameText = tsFormatFrameText(tsCurrentTime);
             const tsToggleText = tsDesiredPlaying ? this.tsT("button.pause", "Pause") : this.tsT("button.play", "Play");
@@ -3365,6 +3506,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsStageLocaleRefresh = () => {
             tsRenderMute();
             tsUpdateTransport();
+            tsRange.tsRender();
         };
         const tsStopTicker = () => {
             if (tsTickerId) {
@@ -3407,7 +3549,16 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             });
             tsUpdateTransport();
         };
+        const tsEnforceOut = () => {
+            if (!tsDesiredPlaying || tsBuffering || tsPrimaryVideo.seeking || !tsRange.tsHasOut()) return;
+            const { tsIn, tsOut, tsStop } = tsRange.tsBounds();
+            if (tsGetTime(tsPrimaryVideo) < tsOut) return;
+            tsPauseAll(false);
+            tsSetAllCurrentTimes(tsLoop ? tsIn : tsStop);
+            if (tsLoop) tsPlayAll();
+        };
         const tsTick = () => {
+            tsEnforceOut();
             if (tsDesiredPlaying) {
                 if (tsBuffering) {
                     if (tsAllVideosReady()) {
@@ -3443,15 +3594,19 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsUpdateTransport();
         };
         const tsPlayAll = () => {
+            const { tsIn, tsOut, tsStop } = tsRange.tsBounds();
+            const tsTime = tsGetTime(tsPrimaryVideo);
             if (
-                tsEachAtOwnEnd
+                (tsRange.tsHasMarkers() && tsOut > 0 && (tsTime < tsIn || tsTime >= tsOut))
+                || (tsRange.tsHasOut() && Math.abs(tsTime - tsStop) < 0.001)
+                || tsEachAtOwnEnd
                 || tsPrimaryVideo.ended
                 || tsIsAtEnd(tsPrimaryVideo)
-                || tsIsOnLastFrame(tsPrimaryVideo.currentTime, tsGetDuration(), tsResolveFPS())
+                || tsIsOnLastFrame(tsGetTime(tsPrimaryVideo), tsGetDuration(), tsResolveFPS())
             ) {
                 // Play on a finished group means replay, not a no-op (nor a
                 // single frame and stop again).
-                tsSetAllCurrentTimes(0);
+                tsSetAllCurrentTimes(tsIn);
             }
             tsEachAtOwnEnd = false;
             tsDesiredPlaying = true;
@@ -3496,7 +3651,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsStepFrame = (tsDirection) => {
             const tsFPS = tsResolveFPS();
             const tsTargetTime = tsResolveVideoFrameTime(
-                Number(tsPrimaryVideo.currentTime || 0),
+                tsGetTime(tsPrimaryVideo),
                 tsFPS,
                 tsDirection,
                 tsGetDuration(),
@@ -3510,16 +3665,16 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // frame, not on the master's timestamp: comparing how each generation
         // ends is the point, and a shorter clip has no frame at a longer
         // clip's last timestamp.
+        const tsClipFPS = new Map(tsVideos.map((tsVideo, tsIndex) => [tsVideo, tsResolveClipFPS(this.tsCompareItems[tsIndex])]));
+        const tsSetClipAtEnd = (tsVideo) => tsSetTime(tsVideo, tsResolveLastFrameTime(tsGetClipDuration(tsVideo), tsClipFPS.get(tsVideo)));
         const tsJumpToEdge = (tsEdge) => {
             tsPauseAll(false);
-            const tsFPS = tsResolveFPS();
             tsSyncing = true;
             try {
                 tsVideos.forEach((tsVideo) => {
                     try {
-                        tsVideo.currentTime = tsEdge > 0
-                            ? tsResolveLastFrameTime(Number(tsVideo.duration || 0), tsFPS)
-                            : 0;
+                        if (tsEdge > 0) tsSetClipAtEnd(tsVideo);
+                        else tsSetTime(tsVideo, 0);
                     } catch {
                         // no-op
                     }
@@ -3532,9 +3687,15 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         };
         const tsHandleFirstFrame = () => tsJumpToEdge(-1);
         const tsHandleLastFrame = () => tsJumpToEdge(1);
-        const tsHandlePrimaryLoadedMetadata = () => tsUpdateTransport();
-        const tsHandlePrimaryDurationChange = () => tsUpdateTransport();
-        const tsHandlePrimaryTimeUpdate = () => tsUpdateTransport();
+        const tsHandlePrimaryLoadedMetadata = () => {
+            tsRange.tsRender();
+            tsUpdateTransport();
+        };
+        const tsHandlePrimaryDurationChange = tsHandlePrimaryLoadedMetadata;
+        const tsHandlePrimaryTimeUpdate = () => {
+            tsEnforceOut();
+            tsUpdateTransport();
+        };
         const tsHandlePrimarySeeked = () => {
             if (!tsSeekDragging && !tsDesiredPlaying && !tsEachAtOwnEnd) {
                 tsApplySync("align");
@@ -3550,10 +3711,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsUpdateTransport();
         };
         const tsHandlePrimaryEnded = () => {
-            if (tsLoop) {
+            if (tsLoop || tsRange.tsHasOut()) {
                 tsPauseAll(false);
-                tsSetAllCurrentTimes(0);
-                tsPlayAll();
+                const { tsIn, tsStop } = tsRange.tsBounds();
+                tsSetAllCurrentTimes(tsLoop ? tsIn : tsStop);
+                if (tsLoop) tsPlayAll();
                 return;
             }
             tsJumpToEdge(1);
@@ -3569,7 +3731,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 tsHoldForBuffering();
             }
         };
-        const tsHandleVideoReady = () => {
+        const tsHandleVideoReady = (tsEvent) => {
+            if (tsEvent?.type === "loadeddata") {
+                if (tsEachAtOwnEnd) tsSetClipAtEnd(tsEvent.target);
+                if (tsEvent.target === tsPrimaryVideo) tsRange.tsRender();
+            }
             if (tsDesiredPlaying && tsBuffering && tsAllVideosReady()) {
                 tsBuffering = false;
                 tsStartPlayback();
@@ -3614,10 +3780,55 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsVideo.addEventListener("error", tsHandleVideoReady);
         });
         document.addEventListener("visibilitychange", tsHandleVisibilityChange);
+        const tsClipList = tsStage.querySelector(".ts-compare-clips");
+        const tsHandleClipAction = (tsEvent) => {
+            const tsButton = tsEvent.target.closest("[data-clip-action]");
+            if (!tsButton || tsButton.disabled) return;
+            const tsId = Number(tsButton.closest("[data-compare-clip]").dataset.compareClip);
+            const tsAction = tsButton.dataset.clipAction;
+            const tsIndex = this.tsCompareItems.findIndex((tsItem) => tsItem.id === tsId);
+            if (tsIndex < 0) return;
+            const tsItems = [...this.tsCompareItems];
+            const [tsItem] = tsItems.splice(tsIndex, 1);
+            if (tsAction !== "remove") tsItems.splice(tsIndex + (tsAction === "earlier" ? -1 : 1), 0, tsItem);
+            const tsPrimary = tsItems.find((tsCandidate) => tsCandidate.id === tsAsset.id) || tsItems[0];
+            const tsCurrentTime = tsGetTime(tsPrimaryVideo);
+            if (tsItems.length > 1) {
+                this.tsCompareRestore = {
+                    tsTime: tsCurrentTime,
+                    tsPlaying: tsDesiredPlaying,
+                    tsAtEnd: tsEachAtOwnEnd,
+                    tsLayout: tsStage.querySelector(".ts-video-compare-shell").dataset.layout,
+                    tsWipe: tsStage.querySelector(".ts-video-compare-range")?.value || "50",
+                    tsZoom: this.tsStageZoomHandler?.tsSnapshot?.(),
+                };
+            } else {
+                this.tsVideoCarry = { tsTime: tsCurrentTime, tsAtEnd: tsEachAtOwnEnd, tsResume: tsDesiredPlaying };
+                Object.assign(this.tsGetVideoMarks(tsPrimary.id), this.tsGetVideoMarks("compare"));
+            }
+            this.tsCompareItems = tsItems.length > 1 ? tsItems : [];
+            this.tsItems = tsItems;
+            this.tsIndex = tsItems.indexOf(tsPrimary);
+            this.tsRender();
+            const tsNextList = tsStage.querySelector(".ts-compare-clips");
+            if (tsNextList) tsNextList.open = true;
+            const tsNextButton = tsNextList?.querySelector(`[data-compare-clip="${tsId}"] [data-clip-action="${tsAction}"]:not(:disabled)`);
+            (tsNextButton || tsNextList?.querySelector("summary") || tsStage.querySelector(".ts-video-prev-frame"))?.focus();
+            if (tsItems.length === 1) this.tsRequestDetailForCurrent();
+        };
+        tsClipList.addEventListener("click", tsHandleClipAction);
+        if (tsRestore) {
+            tsEachAtOwnEnd = tsRestore.tsAtEnd && !tsRestore.tsPlaying;
+            if (tsEachAtOwnEnd) tsVideos.filter((tsVideo) => tsVideo.readyState >= 2).forEach(tsSetClipAtEnd);
+            else tsSetAllCurrentTimes(tsRestore.tsTime);
+            if (tsRestore.tsPlaying) tsPlayAll();
+        }
         tsUpdateTransport();
 
         return () => {
+            tsClipList.removeEventListener("click", tsHandleClipAction);
             tsCleanupLayout();
+            tsRange.tsCleanup();
             tsStopTicker();
             this.tsVideoFrameStepper = null;
             this.tsMediaEdgeJumper = null;
@@ -3648,6 +3859,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 tsVideo.removeEventListener("canplaythrough", tsHandleVideoReady);
                 tsVideo.removeEventListener("loadeddata", tsHandleVideoReady);
                 tsVideo.removeEventListener("error", tsHandleVideoReady);
+                tsTimelines.get(tsVideo).tsCleanup();
                 tsReleaseMediaSource(tsVideo);
             });
         };
@@ -3894,6 +4106,12 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 tsZoomTo(tsNativeScale);
             },
             tsReset: tsResetZoom,
+            tsSnapshot: () => [tsScale, tsTranslateX, tsTranslateY],
+            tsRestore: (tsView) => {
+                if (!tsView) return;
+                [tsScale, tsTranslateX, tsTranslateY] = tsView;
+                tsApplyTransform();
+            },
             tsIsZoomed: () => tsScale > 1.001,
             tsPanBy: (tsDeltaX, tsDeltaY) => {
                 if (tsScale <= 1.001) {
@@ -4047,11 +4265,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsSetReady(false);
             let tsController = null;
             try {
-                const tsLoad3dClass = await tsLoad3DViewerClass();
+                const tsCreateViewer = await tsLoad3DViewerFactory();
                 if (!tsIsCurrent()) {
                     return;
                 }
-                if (!tsLoad3dClass) {
+                if (!tsCreateViewer) {
                     tsShowStatus(this.tsT("status.no3dViewer", "3D viewer unavailable."));
                     return;
                 }
@@ -4061,35 +4279,12 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     tsShowStatus(this.tsT("status.no3dViewer", "3D viewer unavailable."));
                     return;
                 }
-                tsController = new tsLoad3dClass(tsHost, { width: 800, height: 600, isViewerMode: true });
+                const tsViewer = tsCreateViewer(tsHost, { width: 800, height: 600, isViewerMode: true });
+                tsController = tsViewer.tsController;
                 tsViewerController = tsController;
-                tsController.cameraManager?.reset?.();
-                tsController.controlsManager?.reset?.();
-                tsController.modelManager?.clearModel?.();
-                tsController.animationManager?.dispose?.();
-                const tsLoaded = await tsController.loaderManager?.loadModelInternal?.(tsViewerURL, tsExtension);
-                // Same unwrap contract as tsCapture3DThumbnail: current ComfyUI
-                // resolves loadModelInternal to a wrapper (or nothing, with the
-                // model landing on the model manager); passing the wrapper to
-                // setupModel throws "e.traverse is not a function".
-                let tsModel = tsResolveLoadedObject3D(tsLoaded);
-                if (!tsModel) {
-                    await tsController.loaderManager?.whenLoadIdle?.();
-                    tsModel = tsController.modelManager?.currentModel || null;
-                }
-                if (!tsModel) {
+                if (!await tsViewer.tsLoadModel(tsViewerURL, tsExtension)) {
                     throw new Error("3D model load returned no model");
                 }
-                if (tsController.modelManager?.currentModel !== tsModel) {
-                    await tsController.modelManager?.setupModel?.(tsModel);
-                }
-                if (tsController.modelManager?.currentModel) {
-                    tsController.animationManager?.setupModelAnimations?.(
-                        tsController.modelManager.currentModel,
-                        tsController.modelManager.originalModel,
-                    );
-                }
-                tsController.handleResize?.();
                 if (!tsIsCurrent()) {
                     if (tsViewerController === tsController) {
                         tsDisposeController();

@@ -13,7 +13,7 @@ from .ts_settings import (
     TS_MAX_INDEX_FILES,
 )
 from .ts_logging import TSLogVerbose
-from .ts_utils import TSIsSqliteInt, TSParseAssetCursor, TSParseDateToEpoch, TSParseMaybeInt, TSParseQueryList
+from .ts_utils import TSIsSqliteInt, TSParseAssetCursor, TSParseDateToEpoch, TSParseMaybeInt, TSParsePositiveDuration, TSParseQueryList
 
 TSRoutesRegistered = False
 
@@ -195,6 +195,8 @@ async def TSHandleAssets(ts_runtime, ts_request):
         "max_width": TSParseMaybeInt(ts_request.query.get("max_width")),
         "min_height": TSParseMaybeInt(ts_request.query.get("min_height")),
         "max_height": TSParseMaybeInt(ts_request.query.get("max_height")),
+        "min_duration": TSParsePositiveDuration(ts_request.query.get("min_duration")),
+        "max_duration": TSParsePositiveDuration(ts_request.query.get("max_duration")),
         "sort_key": ts_request.query.get("sort") or "created_at",
         "sort_direction": ts_request.query.get("order") or "desc",
         "search_scope": ts_request.query.get("search_scope") or "filename",

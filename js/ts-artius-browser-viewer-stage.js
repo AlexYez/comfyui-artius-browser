@@ -16,15 +16,48 @@ function tsBuildMediaStatusMarkup(tsAsset, tsDeps) {
     return `<div class="ts-media-status" role="status">${tsDeps.escapeHTML(tsDeps.t("status.preparingPreview", "Preparing a viewable copy..."))}</div>`;
 }
 
-function tsBuildCompareLabel(tsItem, tsKind, tsFallback, tsDeps, tsSide = "") {
-    const tsName = tsItem.filename || tsFallback;
+function tsBuildCompareLabel(tsItem, tsKind, tsFallback, tsDeps, tsSide = "", tsDisplayName = "") {
+    const tsName = tsDisplayName || tsItem.filename || tsFallback;
+    const tsTitle = tsKind === "video" ? tsItem.native_path || tsItem.path || tsName : tsName;
     const tsLocale = tsItem.filename ? "" : ` data-ts-i18n="type.${tsKind}" data-ts-i18n-title="type.${tsKind}"`;
     const tsCharacters = Array.from(tsName);
     const tsSuffixLength = 12;
     const tsText = tsItem.filename && tsCharacters.length > tsSuffixLength
         ? `<span class="ts-compare-filename-start">${tsDeps.escapeHTML(tsCharacters.slice(0, -tsSuffixLength).join(""))}</span><span class="ts-compare-filename-end">${tsDeps.escapeHTML(tsCharacters.slice(-tsSuffixLength).join(""))}</span>`
         : tsDeps.escapeHTML(tsName);
-    return `<span class="ts-${tsKind}-compare-label" data-side="${tsSide}" dir="auto" title="${tsDeps.escapeAttribute(tsName)}"${tsLocale}>${tsText}</span>`;
+    return `<span class="ts-${tsKind}-compare-label" data-side="${tsSide}" dir="auto" title="${tsDeps.escapeAttribute(tsTitle)}"${tsLocale}>${tsText}</span>`;
+}
+
+function tsCompareNameParts(tsItem) {
+    return [tsItem.root_label || tsItem.root_id, ...(tsItem.folder_path || "").split("/"), tsItem.filename].filter(Boolean);
+}
+
+function tsDisambiguateCompareNames(tsItems) {
+    const tsParts = tsItems.map(tsCompareNameParts);
+    return tsParts.map((tsPath, tsIndex) => {
+        for (let tsDepth = 1; tsDepth < tsPath.length; tsDepth += 1) {
+            const tsName = tsPath.slice(-tsDepth).join("/");
+            if (tsParts.every((tsOther, tsOtherIndex) => tsIndex === tsOtherIndex || tsOther.slice(-tsDepth).join("/") !== tsName)) return tsName;
+        }
+        const tsName = tsPath.join("/");
+        return tsParts.some((tsOther, tsOtherIndex) => tsIndex !== tsOtherIndex && tsOther.join("/") === tsName)
+            ? tsItems[tsIndex].native_path || tsItems[tsIndex].path || tsName : tsName;
+    });
+}
+
+function tsBuildCompareClipList(tsItems, tsNames, tsDeps) {
+    const tsActions = [
+        ["earlier", "button.compareMoveEarlier", tsDeps.t("button.compareMoveEarlier", "Move earlier"), "↑"],
+        ["later", "button.compareMoveLater", tsDeps.t("button.compareMoveLater", "Move later"), "↓"],
+        ["remove", "button.compareRemoveClip", tsDeps.t("button.compareRemoveClip", "Remove from comparison"), "×"],
+    ];
+    return `<details class="ts-compare-clips">
+        <summary data-ts-i18n="button.compareClips">${tsDeps.escapeHTML(tsDeps.t("button.compareClips", "Clips"))}</summary>
+        <ol>${tsItems.map((tsItem, tsIndex) => `<li data-compare-clip="${Number(tsItem.id)}">
+            <span dir="auto" title="${tsDeps.escapeAttribute(tsItem.native_path || tsItem.path || tsNames[tsIndex])}">${tsDeps.escapeHTML(tsNames[tsIndex])}</span>
+            ${tsActions.map(([tsAction, tsKey, tsLabel, tsIcon]) => `<button type="button" data-clip-action="${tsAction}" data-ts-i18n-title="${tsKey}" data-ts-i18n-aria-label="${tsKey}" title="${tsDeps.escapeAttribute(tsLabel)}" aria-label="${tsDeps.escapeAttribute(tsLabel)}" ${(tsAction === "earlier" && tsIndex === 0) || (tsAction === "later" && tsIndex === tsItems.length - 1) ? "disabled" : ""}>${tsIcon}</button>`).join("")}
+        </li>`).join("")}</ol>
+    </details>`;
 }
 
 function tsBuildCompareDivider(tsVideo = false) {
@@ -59,6 +92,18 @@ function tsBuildEdgeButtonMarkup(tsEdge, tsDeps) {
 // frame from then on.
 function tsBuildLoopButtonMarkup(tsClassName, tsDeps) {
     return `<button class="${tsClassName} ts-media-loop" type="button" aria-pressed="false" data-ts-i18n="button.loop" data-ts-i18n-title="tooltip.loop" title="${tsDeps.escapeAttribute(tsDeps.t("tooltip.loop", "Start again from the beginning when the end is reached"))}">${tsDeps.escapeHTML(tsDeps.t("button.loop", "Loop"))}</button>`;
+}
+
+function tsBuildVideoRangeControls(tsDeps) {
+    const tsIn = tsDeps.t("button.markVideoIn", "Mark start ([)");
+    const tsOut = tsDeps.t("button.markVideoOut", "Mark end (])");
+    const tsClear = tsDeps.t("button.clearVideoRange", "Clear playback range");
+    return `<div class="ts-video-range-controls">
+        <button class="ts-video-range-mark" data-range-action="in" type="button" aria-pressed="false" title="${tsDeps.escapeAttribute(tsIn)}" aria-label="${tsDeps.escapeAttribute(tsIn)}" data-ts-i18n-title="button.markVideoIn" data-ts-i18n-aria-label="button.markVideoIn">[</button>
+        <button class="ts-video-range-mark" data-range-action="out" type="button" aria-pressed="false" title="${tsDeps.escapeAttribute(tsOut)}" aria-label="${tsDeps.escapeAttribute(tsOut)}" data-ts-i18n-title="button.markVideoOut" data-ts-i18n-aria-label="button.markVideoOut">]</button>
+        <span class="ts-video-range-label" role="status" hidden></span>
+        <button class="ts-video-range-mark" data-range-action="clear" type="button" title="${tsDeps.escapeAttribute(tsClear)}" aria-label="${tsDeps.escapeAttribute(tsClear)}" data-ts-i18n-title="button.clearVideoRange" data-ts-i18n-aria-label="button.clearVideoRange" hidden>×</button>
+    </div>`;
 }
 
 function tsBuildFrameStepper(tsDeps) {
@@ -139,15 +184,16 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
         if (tsDeps.isVideoCompareMode()) {
             const tsCompareItems = tsDeps.compareItems.slice(0, 4);
             const tsVideoLabel = tsDeps.t("type.video", "Video");
+            const tsClipNames = tsDisambiguateCompareNames(tsCompareItems).map((tsName) => tsName || tsVideoLabel);
             return `
                 <div class="ts-video-compare-shell" data-count="${tsCompareItems.length}" data-layout="grid">
                     <div class="ts-video-compare-grid">
-                        ${tsCompareItems.map((tsCompareItem) => {
+                        ${tsCompareItems.map((tsCompareItem, tsIndex) => {
                             const tsCompareURL = tsDeps.escapeAttribute(tsDeps.apiURL(tsResolveDisplayURL(tsCompareItem)));
                             const tsPrimary = tsCompareItem.id === tsAsset.id;
                             return `
                                 <div class="ts-video-compare-card" data-primary="${String(tsPrimary)}">
-                                    ${tsBuildCompareLabel(tsCompareItem, "video", tsVideoLabel, tsDeps)}
+                                    ${tsBuildCompareLabel(tsCompareItem, "video", tsVideoLabel, tsDeps, "", tsClipNames[tsIndex])}
                                     <div class="ts-video-compare-frame">
                                         <video class="ts-video-compare-video ts-compare-video" data-primary="${String(tsPrimary)}" src="${tsCompareURL}" ${tsPrimary ? "" : "muted"} playsinline preload="auto"></video>
                                     </div>
@@ -175,7 +221,11 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                             ${tsBuildLoopButtonMarkup("ts-video-loop", tsDeps)}
                         </div>
                         <div class="ts-video-compare-status" data-active="false" role="status"></div>
-                        ${tsBuildFrameStepper(tsDeps)}
+                        <div class="ts-video-frame-controls">
+                            ${tsBuildFrameStepper(tsDeps)}
+                            ${tsBuildVideoRangeControls(tsDeps)}
+                            ${tsBuildCompareClipList(tsCompareItems, tsClipNames, tsDeps)}
+                        </div>
                     </div>
                 </div>
             `;
@@ -192,6 +242,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
                 ${tsBuildMediaStatusMarkup(tsAsset, tsDeps)}
                 <div class="ts-video-controls">
                     ${tsBuildFrameStepper(tsDeps)}
+                    ${tsBuildVideoRangeControls(tsDeps)}
                     <button class="ts-video-step ts-save-frame" type="button" disabled data-ts-i18n="button.framePNG" data-ts-i18n-title="tooltip.saveFrame" title="${tsDeps.escapeAttribute(tsDeps.t("tooltip.saveFrame", "Save frame to library"))}">${tsDeps.escapeHTML(tsDeps.t("button.framePNG", "Save frame"))}</button>
                     ${tsBuildLoopButtonMarkup("ts-video-loop", tsDeps)}
                     <span class="ts-frame-save-status" role="status" hidden></span>

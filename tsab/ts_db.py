@@ -874,9 +874,13 @@ class TSDatabase:
         ts_last_row = ts_rows[-1]
         ts_sort_key = TSResolveSortKey((ts_filters or {}).get("sort_key"))
         ts_field = TS_SORT_KEY_MAP[ts_sort_key]["row_field"]
+        ts_sort_value = ts_last_row[ts_field]
+        # Nanosecond mtimes must survive JSON.parse in the browser exactly.
+        if isinstance(ts_sort_value, int) and abs(ts_sort_value) > (1 << 53) - 1:
+            ts_sort_value = str(ts_sort_value)
         return {
             "sort_key": ts_sort_key,
-            "sort_value": ts_last_row[ts_field],
+            "sort_value": ts_sort_value,
             "id": int(ts_last_row["id"]),
         }
 

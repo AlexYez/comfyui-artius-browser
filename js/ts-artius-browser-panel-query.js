@@ -71,16 +71,18 @@ export function tsBuildAssetSearchParams(tsOptions = {}) {
         if (tsDateTo) {
             tsParams.set("date_to", tsDateTo);
         }
-        const tsDimensions = [
+        const tsRanges = [
             ["min_width", tsFilters.minWidth],
             ["max_width", tsFilters.maxWidth],
             ["min_height", tsFilters.minHeight],
             ["max_height", tsFilters.maxHeight],
+            ["min_duration", tsFilters.minDuration, true],
+            ["max_duration", tsFilters.maxDuration, true],
         ];
-        for (const [tsKey, tsValue] of tsDimensions) {
+        for (const [tsKey, tsValue, tsAllowFraction] of tsRanges) {
             const tsNumber = Number(tsValue || 0);
             if (Number.isFinite(tsNumber) && tsNumber > 0) {
-                tsParams.set(tsKey, String(Math.floor(tsNumber)));
+                tsParams.set(tsKey, String(tsAllowFraction ? tsNumber : Math.floor(tsNumber)));
             }
         }
     }

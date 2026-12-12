@@ -280,6 +280,8 @@ TS_DEFAULT_CONFIG = {
         "asset_max_width": 0,
         "asset_min_height": 0,
         "asset_max_height": 0,
+        "asset_min_duration": 0,
+        "asset_max_duration": 0,
         "selected_root_id": "all",
         "selected_folder_path": "",
         "workflow_selected_folder_path": "",

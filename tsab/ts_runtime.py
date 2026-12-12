@@ -326,7 +326,7 @@ class TSAssetBrowserRuntime:
         ts_placeholder_path = self.ts_preview_cache.TSGetTypePlaceholderPreview(str(ts_row["type"] or "image"))
         return self.ts_preview_cache.TSResolvePreviewPath(ts_placeholder_path)
 
-    def _TSResolveFrontendAssetModuleURL(self, ts_pattern: str) -> str | None:
+    def _TSResolveFrontendAssetModuleURL(self, ts_pattern: str, *, ts_prefer_facade: bool = False) -> str | None:
         if ts_pattern in self.ts_3d_viewer_module_urls:
             return self.ts_3d_viewer_module_urls[ts_pattern]
         try:
@@ -342,7 +342,10 @@ class TSAssetBrowserRuntime:
             ts_matches = sorted(ts_assets_directory.glob(ts_pattern))
             if not ts_matches:
                 return None
-            ts_module_url = f"/assets/{ts_matches[0].name}"
+            # The factory facade only re-exports createLoad3d by name. Prefer
+            # that entry point to its larger chunk with minified exports.
+            ts_module = min(ts_matches, key=lambda ts_path: ts_path.stat().st_size) if ts_prefer_facade else ts_matches[0]
+            ts_module_url = f"/assets/{ts_module.name}"
             self.ts_3d_viewer_module_urls[ts_pattern] = ts_module_url
             return ts_module_url
         except Exception as ts_error:
@@ -352,11 +355,15 @@ class TSAssetBrowserRuntime:
     def TSGet3DViewerSupport(self) -> dict[str, Any]:
         ts_viewer_module_url = self._TSResolveFrontendAssetModuleURL("useLoad3dViewer-*.js")
         ts_load3d_module_url = self._TSResolveFrontendAssetModuleURL("load3dService-*.js")
+        ts_factory_module_url = self._TSResolveFrontendAssetModuleURL("createLoad3d-*.js", ts_prefer_facade=True)
+        ts_host_module_url = self._TSResolveFrontendAssetModuleURL("load3dHost-*.js")
         return {
-            "available": bool(ts_viewer_module_url or ts_load3d_module_url),
+            "available": bool(ts_viewer_module_url or ts_load3d_module_url or (ts_factory_module_url and ts_host_module_url)),
             "module_url": ts_viewer_module_url,
             "viewer_module_url": ts_viewer_module_url,
             "load3d_module_url": ts_load3d_module_url,
+            "factory_module_url": ts_factory_module_url,
+            "host_module_url": ts_host_module_url,
         }
 
     def TSWarmPreview(self, ts_asset_id: int) -> dict[str, Any]:

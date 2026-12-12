@@ -1,10 +1,12 @@
 // @ts-check
 export function tsDebounce(tsFunction, tsWaitMs = 250, tsWindow = window) {
     let tsTimeoutId = 0;
-    return (...tsArgs) => {
-        tsWindow.clearTimeout(tsTimeoutId);
+    const tsCancel = () => tsWindow.clearTimeout(tsTimeoutId);
+    const tsDebounced = (...tsArgs) => {
+        tsCancel();
         tsTimeoutId = tsWindow.setTimeout(() => tsFunction(...tsArgs), tsWaitMs);
     };
+    return Object.assign(tsDebounced, { cancel: tsCancel });
 }
 
 export function tsClamp(tsValue, tsMin, tsMax) {
