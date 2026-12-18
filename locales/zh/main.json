@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "外观",
     "ArtiusToolbar": "工具栏项目可见性",
-    "ArtiusFileActions": "文件操作"
+    "ArtiusFileActions": "文件操作",
+    "ArtiusGallery": "图库",
+    "ArtiusButtons": "缩略图按钮",
+    "ArtiusPlayback": "视频与音频",
+    "ArtiusLightbox": "灯箱",
+    "ArtiusMetadata": "元数据",
+    "ArtiusCompare": "对比",
+    "ArtiusBehavior": "行为",
+    "ArtiusPerformance": "性能"
   }
 }

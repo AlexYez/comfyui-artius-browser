@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "تضمين المجلدات الفرعية"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "التباعد",
+    "options": {
+      "Compact": "مضغوط",
+      "Normal": "عادي",
+      "Spacious": "واسع"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "حجم النص",
+    "options": {
+      "Small": "صغير",
+      "Normal": "عادي",
+      "Large": "كبير"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "الزوايا",
+    "options": {
+      "Theme": "حسب السمة",
+      "Minimal": "طفيف",
+      "Normal": "عادي",
+      "Rounded": "مستدير"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "الحركات",
+    "options": {
+      "System": "حسب النظام",
+      "On": "تشغيل",
+      "Off": "إيقاف"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "التلميحات"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "ملاءمة المصغرات",
+    "options": {
+      "Fit": "ملاءمة",
+      "Fill": "ملء"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "الشكل",
+    "options": {
+      "Normal": "عادي",
+      "Square": "مربع",
+      "Landscape": "أفقي",
+      "Portrait": "عمودي"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "الفاصل (بكسل)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "تفاصيل المصغرات",
+    "options": {
+      "Always": "دائمًا",
+      "On hover": "عند المرور",
+      "Never": "أبدًا"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "اسم الملف",
+    "options": {
+      "Toolbar": "حسب شريط الأدوات",
+      "Always": "دائمًا",
+      "On hover": "عند المرور",
+      "Never": "أبدًا"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "نوع الملف"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "الدقة"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "المدة"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "إطار/ثانية"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "مجلد سير العمل"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "مؤشر سير العمل المفتوح"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "إظهار الأزرار",
+    "options": {
+      "On hover or selection": "عند المرور أو التحديد",
+      "On hover": "عند المرور",
+      "Always": "دائمًا"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "المفضلة"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "نسخ الموجّه"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "نسخ سير العمل"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "تنزيل"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "نقل إلى سلة المهملات"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "تحميل سير العمل"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "تشغيل الفيديو عند المرور"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "التأخير (مللي ثانية)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "تكرار المعاينة"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "التشغيل التلقائي في العارض"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "صوت الفيديو",
+    "options": {
+      "Remember last": "تذكر الاختيار الأخير",
+      "Muted": "مكتوم",
+      "On": "تشغيل"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "السرعة (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "تذكر مستوى الصوت"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "تذكر التكرار"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "تكبير الصورة الأولي",
+    "options": {
+      "Fit": "ملاءمة",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "لوحة التفاصيل",
+    "options": {
+      "Remember last": "تذكر الاختيار الأخير",
+      "Show": "إظهار",
+      "Hide": "إخفاء"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "عرض اللوحة (بكسل)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "خط الوصف (بكسل)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "ارتفاع الوصف",
+    "options": {
+      "Compact": "مضغوط",
+      "Normal": "عادي",
+      "Large": "كبير",
+      "Full": "كامل"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "التكبير بالعجلة",
+    "options": {
+      "Slow": "بطيء",
+      "Normal": "عادي",
+      "Fast": "سريع"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "انتقال الصور",
+    "options": {
+      "Instant": "فوري",
+      "Fast": "سريع",
+      "Smooth": "سلس"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "الخلفية",
+    "options": {
+      "Theme": "حسب السمة",
+      "Black": "أسود",
+      "Gray": "رمادي",
+      "White": "أبيض"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "الموجّه الإيجابي"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "الموجّه السلبي"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "البذرة"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "النماذج"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "معلمات التوليد"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "التفاصيل التقنية"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "سير العمل"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "مسار الملف"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "مقطعان",
+    "options": {
+      "Remember last": "تذكر الاختيار الأخير",
+      "Side by side": "جنبًا إلى جنب",
+      "Wipe": "فاصل منزلق"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "موضع الفاصل (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "أسماء الملفات",
+    "options": {
+      "Always": "دائمًا",
+      "On hover": "عند المرور",
+      "Never": "أبدًا"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "التشغيل التلقائي"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "تكرار",
+    "options": {
+      "Remember last": "تذكر الاختيار الأخير",
+      "On": "تشغيل",
+      "Off": "إيقاف"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "الصوت",
+    "options": {
+      "Muted": "مكتوم",
+      "First video": "الفيديو الأول"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "تذكر التكبير"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "قسم البداية",
+    "options": {
+      "Remember last": "تذكر الاختيار الأخير",
+      "Assets": "الأصول",
+      "Workflows": "سير العمل"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "مجلد البداية",
+    "options": {
+      "Remember last": "تذكر الاختيار الأخير",
+      "All folders": "كل المجلدات",
+      "Input": "المدخلات",
+      "Output": "المخرجات"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "تذكر البحث"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "تذكر عوامل التصفية"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "تذكر الترتيب"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "تذكر حجم المصغرات"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "تذكر موضع التمرير"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "فتح الملف",
+    "options": {
+      "Single click": "نقرة واحدة",
+      "Double click": "نقرتان"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "إشعارات النجاح",
+    "options": {
+      "All": "الكل",
+      "Important only": "المهمة فقط",
+      "Off": "إيقاف"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "التحميل المسبق",
+    "options": {
+      "Economical": "اقتصادي",
+      "Balanced": "متوازن",
+      "Fast": "سريع"
+    }
   }
 }

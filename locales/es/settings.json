@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "Incluir subcarpetas"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "Espaciado",
+    "options": {
+      "Compact": "Compacto",
+      "Normal": "Normal",
+      "Spacious": "Amplio"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "Tamaño del texto",
+    "options": {
+      "Small": "Pequeño",
+      "Normal": "Normal",
+      "Large": "Grande"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "Esquinas",
+    "options": {
+      "Theme": "Según el tema",
+      "Minimal": "Mínimo",
+      "Normal": "Normal",
+      "Rounded": "Redondeadas"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "Animaciones",
+    "options": {
+      "System": "Sistema",
+      "On": "Activado",
+      "Off": "Desactivado"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "Ayuda emergente"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "Ajuste de miniatura",
+    "options": {
+      "Fit": "Ajustar",
+      "Fill": "Rellenar"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "Forma",
+    "options": {
+      "Normal": "Normal",
+      "Square": "Cuadrada",
+      "Landscape": "Horizontal",
+      "Portrait": "Vertical"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "Separación (px)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "Detalles de miniatura",
+    "options": {
+      "Always": "Siempre",
+      "On hover": "Al pasar el cursor",
+      "Never": "Nunca"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "Nombre de archivo",
+    "options": {
+      "Toolbar": "Según la barra",
+      "Always": "Siempre",
+      "On hover": "Al pasar el cursor",
+      "Never": "Nunca"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "Tipo de archivo"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "Resolución"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "Duración"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "FPS"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "Carpeta del flujo"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "Indicador de flujo abierto"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "Mostrar botones",
+    "options": {
+      "On hover or selection": "Al pasar el cursor o seleccionar",
+      "On hover": "Al pasar el cursor",
+      "Always": "Siempre"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "Favorito"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "Copiar el prompt"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "Copiar el flujo de trabajo"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "Descargar"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "Mover a la papelera"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "Cargar el flujo de trabajo"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "Vídeo al pasar el cursor"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "Retardo (ms)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "Repetir vista previa"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "Reproducción automática en Lightbox"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "Sonido del vídeo",
+    "options": {
+      "Remember last": "Recordar último",
+      "Muted": "Silenciado",
+      "On": "Activado"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "Velocidad (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "Recordar volumen"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "Recordar repetición"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "Zoom inicial de imagen",
+    "options": {
+      "Fit": "Ajustar",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "Panel de detalles",
+    "options": {
+      "Remember last": "Recordar último",
+      "Show": "Mostrar",
+      "Hide": "Ocultar"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "Ancho del panel (px)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "Texto del prompt (px)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "Altura del prompt",
+    "options": {
+      "Compact": "Compacto",
+      "Normal": "Normal",
+      "Large": "Grande",
+      "Full": "Completo"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "Zoom con rueda",
+    "options": {
+      "Slow": "Lento",
+      "Normal": "Normal",
+      "Fast": "Rápido"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "Transición de imágenes",
+    "options": {
+      "Instant": "Instantáneo",
+      "Fast": "Rápido",
+      "Smooth": "Suave"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "Fondo",
+    "options": {
+      "Theme": "Según el tema",
+      "Black": "Negro",
+      "Gray": "Gris",
+      "White": "Blanco"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "Prompt positivo"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "Prompt negativo"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "Semilla"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "Modelos"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "Parámetros de generación"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "Datos técnicos"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "Flujo de trabajo"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "Ruta del archivo"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "Dos vídeos",
+    "options": {
+      "Remember last": "Recordar último",
+      "Side by side": "Lado a lado",
+      "Wipe": "Cortinilla"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "Divisor (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "Nombres de archivo",
+    "options": {
+      "Always": "Siempre",
+      "On hover": "Al pasar el cursor",
+      "Never": "Nunca"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "Reproducción automática"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "Repetir",
+    "options": {
+      "Remember last": "Recordar último",
+      "On": "Activado",
+      "Off": "Desactivado"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "Sonido",
+    "options": {
+      "Muted": "Silenciado",
+      "First video": "Primer vídeo"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "Recordar zoom"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "Sección inicial",
+    "options": {
+      "Remember last": "Recordar último",
+      "Assets": "Recursos",
+      "Workflows": "Flujos de trabajo"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "Carpeta inicial",
+    "options": {
+      "Remember last": "Recordar último",
+      "All folders": "Todas las carpetas",
+      "Input": "Entradas",
+      "Output": "Salidas"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "Recordar búsqueda"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "Recordar filtros"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "Recordar orden"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "Recordar tamaño de miniatura"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "Recordar posición"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "Abrir recurso",
+    "options": {
+      "Single click": "Un clic",
+      "Double click": "Doble clic"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "Avisos de éxito",
+    "options": {
+      "All": "Todos",
+      "Important only": "Solo importantes",
+      "Off": "Desactivado"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "Precarga",
+    "options": {
+      "Economical": "Económica",
+      "Balanced": "Equilibrada",
+      "Fast": "Rápido"
+    }
   }
 }

@@ -1,4 +1,5 @@
 {
+    "button.details": "Detalles",
     "menu.project": "Proyecto y mantenimiento",
     "menu.thisFile": "Este archivo",
     "selection.deleteSubsetAction": "Mover {count} de {total} a la papelera",

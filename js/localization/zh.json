@@ -1,4 +1,5 @@
 {
+    "button.details": "详情",
     "menu.project": "项目与维护",
     "menu.thisFile": "此文件",
     "selection.deleteSubsetAction": "将 {total} 个文件中的 {count} 个移到回收站",

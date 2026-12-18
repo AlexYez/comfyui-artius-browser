@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "Включая подпапки"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "Плотность интерфейса",
+    "options": {
+      "Compact": "Компактно",
+      "Normal": "Обычно",
+      "Spacious": "Просторно"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "Размер текста",
+    "options": {
+      "Small": "Мелкий",
+      "Normal": "Обычно",
+      "Large": "Крупный"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "Скругление углов",
+    "options": {
+      "Theme": "По теме",
+      "Minimal": "Минимальное",
+      "Normal": "Обычно",
+      "Rounded": "Сильное"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "Анимация",
+    "options": {
+      "System": "Как в системе",
+      "On": "Вкл.",
+      "Off": "Выкл."
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "Подсказки"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "Изображение в миниатюре",
+    "options": {
+      "Fit": "Вписать",
+      "Fill": "Заполнить"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "Форма миниатюр",
+    "options": {
+      "Normal": "Обычно",
+      "Square": "Квадрат",
+      "Landscape": "Горизонтальная",
+      "Portrait": "Вертикальная"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "Отступ (пикс.)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "Сведения на миниатюрах",
+    "options": {
+      "Always": "Всегда",
+      "On hover": "При наведении",
+      "Never": "Никогда"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "Имя файла",
+    "options": {
+      "Toolbar": "Как на панели",
+      "Always": "Всегда",
+      "On hover": "При наведении",
+      "Never": "Никогда"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "Тип файла"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "Разрешение"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "Длительность"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "Кадр/с"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "Папка workflow"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "Метка открытого workflow"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "Показывать кнопки",
+    "options": {
+      "On hover or selection": "При наведении или выборе",
+      "On hover": "При наведении",
+      "Always": "Всегда"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "Избранное"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "Копировать промпт"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "Копировать воркфлоу"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "Скачать"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "Переместить в корзину"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "Загрузить воркфлоу"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "Видео при наведении"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "Задержка (мс)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "Повтор предпросмотра"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "Автовоспроизведение в Lightbox"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "Звук видео",
+    "options": {
+      "Remember last": "Как в прошлый раз",
+      "Muted": "Без звука",
+      "On": "Вкл."
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "Скорость (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "Запоминать громкость"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "Запоминать повтор"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "Начальный масштаб изображения",
+    "options": {
+      "Fit": "Вписать",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "Панель сведений",
+    "options": {
+      "Remember last": "Как в прошлый раз",
+      "Show": "Показать",
+      "Hide": "Скрыть"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "Ширина панели (пикс.)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "Шрифт промптов (пикс.)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "Высота промптов",
+    "options": {
+      "Compact": "Компактно",
+      "Normal": "Обычно",
+      "Large": "Крупный",
+      "Full": "Целиком"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "Скорость масштабирования колёсиком",
+    "options": {
+      "Slow": "Медленно",
+      "Normal": "Обычно",
+      "Fast": "Быстро"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "Смена изображений",
+    "options": {
+      "Instant": "Мгновенно",
+      "Fast": "Быстро",
+      "Smooth": "Плавно"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "Фон",
+    "options": {
+      "Theme": "По теме",
+      "Black": "Чёрный",
+      "Gray": "Серый",
+      "White": "Белый"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "Позитивный промпт"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "Негативный промпт"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "Сид"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "Модели"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "Параметры генерации"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "Технические данные"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "ВОРКФЛОУ"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "Путь к файлу"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "Два видео",
+    "options": {
+      "Remember last": "Как в прошлый раз",
+      "Side by side": "Рядом",
+      "Wipe": "Шторка"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "Положение шторки (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "Имена файлов",
+    "options": {
+      "Always": "Всегда",
+      "On hover": "При наведении",
+      "Never": "Никогда"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "Автовоспроизведение"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "Повтор",
+    "options": {
+      "Remember last": "Как в прошлый раз",
+      "On": "Вкл.",
+      "Off": "Выкл."
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "Звук",
+    "options": {
+      "Muted": "Без звука",
+      "First video": "Первое видео"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "Запоминать масштаб"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "Раздел при запуске",
+    "options": {
+      "Remember last": "Как в прошлый раз",
+      "Assets": "Ассеты",
+      "Workflows": "Воркфлоу"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "Папка при запуске",
+    "options": {
+      "Remember last": "Как в прошлый раз",
+      "All folders": "Все папки",
+      "Input": "Входные",
+      "Output": "Результаты"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "Запоминать поиск"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "Запоминать фильтры"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "Запоминать сортировку"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "Запоминать размер миниатюр"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "Запоминать прокрутку"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "Открывать файл",
+    "options": {
+      "Single click": "Одним кликом",
+      "Double click": "Двойным кликом"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "Уведомления об успешных действиях",
+    "options": {
+      "All": "Все",
+      "Important only": "Только важные",
+      "Off": "Выкл."
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "Предзагрузка",
+    "options": {
+      "Economical": "Экономная",
+      "Balanced": "Сбалансированная",
+      "Fast": "Быстро"
+    }
   }
 }

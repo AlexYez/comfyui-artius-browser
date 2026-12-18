@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "하위 폴더 포함"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "화면 간격",
+    "options": {
+      "Compact": "좁게",
+      "Normal": "보통",
+      "Spacious": "넓게"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "글자 크기",
+    "options": {
+      "Small": "작게",
+      "Normal": "보통",
+      "Large": "크게"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "모서리",
+    "options": {
+      "Theme": "테마에 맞춤",
+      "Minimal": "최소",
+      "Normal": "보통",
+      "Rounded": "둥글게"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "애니메이션",
+    "options": {
+      "System": "시스템 설정",
+      "On": "켜기",
+      "Off": "끄기"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "도구 설명"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "썸네일 맞춤",
+    "options": {
+      "Fit": "맞춤",
+      "Fill": "채우기"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "모양",
+    "options": {
+      "Normal": "보통",
+      "Square": "정사각형",
+      "Landscape": "가로",
+      "Portrait": "세로"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "간격 (px)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "썸네일 정보",
+    "options": {
+      "Always": "항상",
+      "On hover": "마우스를 올릴 때",
+      "Never": "표시 안 함"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "파일명",
+    "options": {
+      "Toolbar": "도구 모음 설정",
+      "Always": "항상",
+      "On hover": "마우스를 올릴 때",
+      "Never": "표시 안 함"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "파일 형식"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "해상도"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "길이"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "FPS"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "워크플로 폴더"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "열린 워크플로 표시"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "버튼 표시",
+    "options": {
+      "On hover or selection": "마우스를 올리거나 선택할 때",
+      "On hover": "마우스를 올릴 때",
+      "Always": "항상"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "즐겨찾기"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "프롬프트 복사"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "워크플로 복사"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "다운로드"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "휴지통으로 이동"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "워크플로 불러오기"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "마우스를 올리면 동영상 재생"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "지연 (ms)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "미리보기 반복"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "Lightbox 자동 재생"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "동영상 소리",
+    "options": {
+      "Remember last": "이전 설정 기억",
+      "Muted": "음소거",
+      "On": "켜기"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "속도 (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "음량 기억"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "반복 설정 기억"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "초기 이미지 배율",
+    "options": {
+      "Fit": "맞춤",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "세부 정보 패널",
+    "options": {
+      "Remember last": "이전 설정 기억",
+      "Show": "표시",
+      "Hide": "숨기기"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "패널 너비 (px)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "프롬프트 글자 크기 (px)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "프롬프트 높이",
+    "options": {
+      "Compact": "좁게",
+      "Normal": "보통",
+      "Large": "크게",
+      "Full": "전체"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "휠 확대/축소",
+    "options": {
+      "Slow": "느리게",
+      "Normal": "보통",
+      "Fast": "빠르게"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "이미지 전환",
+    "options": {
+      "Instant": "즉시",
+      "Fast": "빠르게",
+      "Smooth": "부드럽게"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "배경",
+    "options": {
+      "Theme": "테마에 맞춤",
+      "Black": "검은색",
+      "Gray": "회색",
+      "White": "흰색"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "긍정 프롬프트"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "부정 프롬프트"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "시드"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "모델"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "생성 매개변수"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "기술 정보"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "워크플로"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "파일 경로"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "동영상 두 개",
+    "options": {
+      "Remember last": "이전 설정 기억",
+      "Side by side": "나란히",
+      "Wipe": "슬라이더"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "구분선 위치 (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "파일 이름",
+    "options": {
+      "Always": "항상",
+      "On hover": "마우스를 올릴 때",
+      "Never": "표시 안 함"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "자동 재생"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "반복",
+    "options": {
+      "Remember last": "이전 설정 기억",
+      "On": "켜기",
+      "Off": "끄기"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "소리",
+    "options": {
+      "Muted": "음소거",
+      "First video": "첫 번째 동영상"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "배율 기억"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "시작 섹션",
+    "options": {
+      "Remember last": "이전 설정 기억",
+      "Assets": "에셋",
+      "Workflows": "워크플로"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "시작 폴더",
+    "options": {
+      "Remember last": "이전 설정 기억",
+      "All folders": "모든 폴더",
+      "Input": "입력",
+      "Output": "출력"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "검색어 기억"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "필터 기억"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "정렬 기억"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "썸네일 크기 기억"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "스크롤 위치 기억"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "파일 열기",
+    "options": {
+      "Single click": "한 번 클릭",
+      "Double click": "두 번 클릭"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "성공 알림",
+    "options": {
+      "All": "모두",
+      "Important only": "중요한 알림만",
+      "Off": "끄기"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "미리 불러오기",
+    "options": {
+      "Economical": "절약",
+      "Balanced": "균형",
+      "Fast": "빠르게"
+    }
   }
 }

@@ -1,4 +1,5 @@
 {
+    "button.details": "جزئیات",
     "menu.project": "پروژه و نگهداری",
     "menu.thisFile": "این فایل",
     "selection.deleteSubsetAction": "انتقال {count} مورد از {total} مورد به سطل زباله",

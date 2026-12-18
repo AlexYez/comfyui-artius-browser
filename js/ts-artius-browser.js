@@ -1,3 +1,4 @@
+import { tsLoadProfile } from "./ts-artius-browser-options.js";
 import { app } from "/scripts/app.js";
 import { api } from "/scripts/api.js";
 
@@ -327,6 +328,7 @@ app.registerExtension({
     }],
     settings: tsBuildBrowserSettings(tsHandleComfyLocaleChange, () => tsGetPanelSingleton(false)?.tsSyncToolbarPreferences()),
     async setup() {
+        await tsLoadProfile(api);
         tsApplyBrowserAppearance();
         tsEnsureSidebarIconStyle();
         tsEnsurePanelElement();

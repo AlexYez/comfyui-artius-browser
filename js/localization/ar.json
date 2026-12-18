@@ -1,4 +1,5 @@
 {
+    "button.details": "التفاصيل",
     "menu.project": "المشروع والصيانة",
     "menu.thisFile": "هذا الملف",
     "selection.deleteSubsetAction": "نقل {count} من أصل {total} إلى سلة المحذوفات",

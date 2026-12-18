@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "Aspetto",
     "ArtiusToolbar": "Visibilità della barra degli strumenti",
-    "ArtiusFileActions": "Azioni sui file"
+    "ArtiusFileActions": "Azioni sui file",
+    "ArtiusGallery": "Galleria",
+    "ArtiusButtons": "Pulsanti miniature",
+    "ArtiusPlayback": "Video e audio",
+    "ArtiusLightbox": "Lightbox",
+    "ArtiusMetadata": "Metadati",
+    "ArtiusCompare": "Confronto",
+    "ArtiusBehavior": "Comportamento",
+    "ArtiusPerformance": "Prestazioni"
   }
 }

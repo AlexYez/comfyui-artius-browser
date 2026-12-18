@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "包含子資料夾"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "介面間距",
+    "options": {
+      "Compact": "緊密",
+      "Normal": "標準",
+      "Spacious": "寬鬆"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "文字大小",
+    "options": {
+      "Small": "小",
+      "Normal": "標準",
+      "Large": "大"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "圓角",
+    "options": {
+      "Theme": "跟隨佈景主題",
+      "Minimal": "極小",
+      "Normal": "標準",
+      "Rounded": "圓潤"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "動畫",
+    "options": {
+      "System": "跟隨系統",
+      "On": "開",
+      "Off": "關"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "工具提示"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "縮圖顯示方式",
+    "options": {
+      "Fit": "符合大小",
+      "Fill": "填滿"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "形狀",
+    "options": {
+      "Normal": "標準",
+      "Square": "正方形",
+      "Landscape": "橫向",
+      "Portrait": "直向"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "間距 (px)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "縮圖資訊",
+    "options": {
+      "Always": "一律",
+      "On hover": "滑鼠停留時",
+      "Never": "永不"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "檔名",
+    "options": {
+      "Toolbar": "依工具列設定",
+      "Always": "一律",
+      "On hover": "滑鼠停留時",
+      "Never": "永不"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "檔案類型"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "解析度"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "長度"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "FPS"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "工作流程資料夾"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "已開啟工作流程標記"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "顯示按鈕",
+    "options": {
+      "On hover or selection": "滑鼠停留或選取時",
+      "On hover": "滑鼠停留時",
+      "Always": "一律"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "收藏"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "複製提示詞"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "複製工作流程"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "下載"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "移到資源回收筒"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "載入工作流程"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "滑鼠停留時播放影片"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "延遲 (ms)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "循環預覽"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "在燈箱中自動播放"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "影片聲音",
+    "options": {
+      "Remember last": "記住上次選擇",
+      "Muted": "靜音",
+      "On": "開"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "速度 (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "記住音量"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "記住循環設定"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "初始圖片縮放",
+    "options": {
+      "Fit": "符合大小",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "詳細資料面板",
+    "options": {
+      "Remember last": "記住上次選擇",
+      "Show": "顯示",
+      "Hide": "隱藏"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "面板寬度 (px)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "提示詞字級 (px)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "提示詞高度",
+    "options": {
+      "Compact": "緊密",
+      "Normal": "標準",
+      "Large": "大",
+      "Full": "完整"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "滾輪縮放",
+    "options": {
+      "Slow": "慢",
+      "Normal": "標準",
+      "Fast": "快"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "圖片切換",
+    "options": {
+      "Instant": "立即",
+      "Fast": "快",
+      "Smooth": "平滑"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "背景",
+    "options": {
+      "Theme": "跟隨佈景主題",
+      "Black": "黑色",
+      "Gray": "灰色",
+      "White": "白色"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "正向提示詞"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "負向提示詞"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "種子"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "模型"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "生成參數"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "技術資訊"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "工作流程"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "檔案路徑"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "兩部影片",
+    "options": {
+      "Remember last": "記住上次選擇",
+      "Side by side": "並排",
+      "Wipe": "滑動比較"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "分隔線位置 (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "檔名",
+    "options": {
+      "Always": "一律",
+      "On hover": "滑鼠停留時",
+      "Never": "永不"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "自動播放"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "循環播放",
+    "options": {
+      "Remember last": "記住上次選擇",
+      "On": "開",
+      "Off": "關"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "聲音",
+    "options": {
+      "Muted": "靜音",
+      "First video": "第一部影片"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "記住縮放"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "啟動時的區段",
+    "options": {
+      "Remember last": "記住上次選擇",
+      "Assets": "素材",
+      "Workflows": "工作流程"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "啟動資料夾",
+    "options": {
+      "Remember last": "記住上次選擇",
+      "All folders": "所有資料夾",
+      "Input": "輸入",
+      "Output": "輸出"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "記住搜尋"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "記住篩選條件"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "記住排序"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "記住縮圖大小"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "記住捲動位置"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "開啟素材",
+    "options": {
+      "Single click": "按一下",
+      "Double click": "按兩下"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "操作成功通知",
+    "options": {
+      "All": "全部",
+      "Important only": "僅重要通知",
+      "Off": "關"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "預先載入",
+    "options": {
+      "Economical": "節能",
+      "Balanced": "平衡",
+      "Fast": "快"
+    }
   }
 }

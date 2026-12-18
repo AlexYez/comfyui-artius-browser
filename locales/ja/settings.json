@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "サブフォルダーを含める"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "表示間隔",
+    "options": {
+      "Compact": "コンパクト",
+      "Normal": "標準",
+      "Spacious": "ゆったり"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "文字サイズ",
+    "options": {
+      "Small": "小",
+      "Normal": "標準",
+      "Large": "大"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "角の丸み",
+    "options": {
+      "Theme": "テーマに従う",
+      "Minimal": "最小",
+      "Normal": "標準",
+      "Rounded": "丸い"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "アニメーション",
+    "options": {
+      "System": "システムに従う",
+      "On": "オン",
+      "Off": "オフ"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "ツールチップ"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "サムネイルの表示方法",
+    "options": {
+      "Fit": "全体を表示",
+      "Fill": "枠を埋める"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "形状",
+    "options": {
+      "Normal": "標準",
+      "Square": "正方形",
+      "Landscape": "横長",
+      "Portrait": "縦長"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "間隔 (px)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "サムネイル情報",
+    "options": {
+      "Always": "常に表示",
+      "On hover": "ホバー時",
+      "Never": "表示しない"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "ファイル名",
+    "options": {
+      "Toolbar": "ツールバーに従う",
+      "Always": "常に表示",
+      "On hover": "ホバー時",
+      "Never": "表示しない"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "ファイルの種類"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "解像度"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "長さ"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "FPS"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "ワークフローのフォルダー"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "開いているワークフローの印"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "ボタンの表示",
+    "options": {
+      "On hover or selection": "ホバー時または選択時",
+      "On hover": "ホバー時",
+      "Always": "常に表示"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "お気に入り"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "プロンプトをコピー"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "ワークフローをコピー"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "ダウンロード"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "ゴミ箱に移動"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "ワークフローを読み込む"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "ホバーで動画を再生"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "遅延 (ms)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "プレビューをループ"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "Lightbox で自動再生"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "動画の音声",
+    "options": {
+      "Remember last": "前回の設定",
+      "Muted": "ミュート",
+      "On": "オン"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "速度 (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "音量を記憶"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "ループ設定を記憶"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "画像の初期倍率",
+    "options": {
+      "Fit": "全体を表示",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "詳細パネル",
+    "options": {
+      "Remember last": "前回の設定",
+      "Show": "表示",
+      "Hide": "非表示"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "パネル幅 (px)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "プロンプトの文字サイズ (px)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "プロンプトの高さ",
+    "options": {
+      "Compact": "コンパクト",
+      "Normal": "標準",
+      "Large": "大",
+      "Full": "全文"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "ホイールズーム",
+    "options": {
+      "Slow": "遅い",
+      "Normal": "標準",
+      "Fast": "速い"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "画像の切り替え",
+    "options": {
+      "Instant": "即時",
+      "Fast": "速い",
+      "Smooth": "滑らか"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "背景",
+    "options": {
+      "Theme": "テーマに従う",
+      "Black": "黒",
+      "Gray": "グレー",
+      "White": "白"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "ポジティブプロンプト"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "ネガティブプロンプト"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "シード"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "モデル"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "生成パラメーター"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "技術情報"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "ワークフロー"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "ファイルパス"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "動画 2 本の比較",
+    "options": {
+      "Remember last": "前回の設定",
+      "Side by side": "並べて比較",
+      "Wipe": "ワイプ"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "境界の位置 (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "ファイル名",
+    "options": {
+      "Always": "常に表示",
+      "On hover": "ホバー時",
+      "Never": "表示しない"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "自動再生"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "ループ",
+    "options": {
+      "Remember last": "前回の設定",
+      "On": "オン",
+      "Off": "オフ"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "音声",
+    "options": {
+      "Muted": "ミュート",
+      "First video": "最初の動画"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "倍率を記憶"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "起動時のセクション",
+    "options": {
+      "Remember last": "前回の設定",
+      "Assets": "アセット",
+      "Workflows": "ワークフロー"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "起動時のフォルダー",
+    "options": {
+      "Remember last": "前回の設定",
+      "All folders": "すべてのフォルダ",
+      "Input": "入力",
+      "Output": "出力"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "検索を記憶"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "フィルターを記憶"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "並び順を記憶"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "サムネイルサイズを記憶"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "スクロール位置を記憶"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "ファイルを開く操作",
+    "options": {
+      "Single click": "シングルクリック",
+      "Double click": "ダブルクリック"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "成功通知",
+    "options": {
+      "All": "すべて",
+      "Important only": "重要なもののみ",
+      "Off": "オフ"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "先読み",
+    "options": {
+      "Economical": "省エネ",
+      "Balanced": "バランス",
+      "Fast": "速い"
+    }
   }
 }

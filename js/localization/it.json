@@ -1,4 +1,5 @@
 {
+    "button.details": "Dettagli",
     "menu.project": "Progetto e manutenzione",
     "menu.thisFile": "Questo file",
     "selection.deleteSubsetAction": "Sposta {count} file su {total} nel cestino",

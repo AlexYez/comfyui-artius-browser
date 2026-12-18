@@ -1,3 +1,4 @@
+import { tsPref } from "./ts-artius-browser-options.js";
 import { tsNormalizeLocale } from "./ts-artius-browser-locales.js";
 import { app } from "/scripts/app.js";
 import { api } from "/scripts/api.js";
@@ -147,7 +148,10 @@ export function tsConsoleWarn(...tsArgs) {
 
 const TS_TOAST_SEVERITIES = new Set(["success", "info", "warn", "error"]);
 
+
 export function tsShowToast(tsSeverity, tsSummary, tsDetail = "", tsLifeMs = undefined) {
+    if (tsSeverity === "success" && (tsPref("Notices") === "off"
+        || (tsPref("Notices") === "important" && !tsDetail))) return;
     // Surface a short user-facing notification through ComfyUI's native toast
     // service. Guarded on every access: on an older ComfyUI build (or a
     // headless context) the service is absent and this is a silent no-op, so

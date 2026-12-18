@@ -1,4 +1,5 @@
 {
+    "button.details": "Details",
     "menu.project": "Project and maintenance",
     "menu.thisFile": "This file",
     "selection.deleteSubsetAction": "Move {count} of {total} to trash",

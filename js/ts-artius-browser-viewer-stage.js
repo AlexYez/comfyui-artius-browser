@@ -239,7 +239,7 @@ export function tsBuildStageMarkup(tsAsset, tsDeps) {
         const tsPosterAttribute = tsAsset.preview_url && !tsAsset.preview_is_placeholder ? ` poster="${tsPreviewURL}"` : "";
         return `
             <div class="ts-video-shell">
-                <video${tsSizeAttributes}${tsPosterAttribute} src="${tsFileURL}" controls autoplay playsinline preload="auto"></video>
+                <video${tsSizeAttributes}${tsPosterAttribute} src="${tsFileURL}" controls${tsDeps.autoplay === false ? "" : " autoplay"} playsinline preload="auto"></video>
                 ${tsBuildMediaStatusMarkup(tsAsset, tsDeps)}
                 <div class="ts-video-controls">
                     ${tsBuildFrameStepper(tsDeps)}

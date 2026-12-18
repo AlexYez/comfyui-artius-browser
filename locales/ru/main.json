@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "Оформление",
     "ArtiusToolbar": "Видимость элементов панели",
-    "ArtiusFileActions": "Действия с файлами"
+    "ArtiusFileActions": "Действия с файлами",
+    "ArtiusGallery": "Галерея",
+    "ArtiusButtons": "Кнопки миниатюр",
+    "ArtiusPlayback": "Видео и аудио",
+    "ArtiusLightbox": "Lightbox",
+    "ArtiusMetadata": "Метаданные",
+    "ArtiusCompare": "Сравнение",
+    "ArtiusBehavior": "Поведение",
+    "ArtiusPerformance": "Производительность"
   }
 }

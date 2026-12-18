@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "מראה",
     "ArtiusToolbar": "תצוגת פריטים בסרגל הכלים",
-    "ArtiusFileActions": "פעולות בקבצים"
+    "ArtiusFileActions": "פעולות בקבצים",
+    "ArtiusGallery": "גלריה",
+    "ArtiusButtons": "לחצני תמונה ממוזערת",
+    "ArtiusPlayback": "וידאו ושמע",
+    "ArtiusLightbox": "תצוגה מוגדלת",
+    "ArtiusMetadata": "מטא־נתונים",
+    "ArtiusCompare": "השוואה",
+    "ArtiusBehavior": "התנהגות",
+    "ArtiusPerformance": "ביצועים"
   }
 }

@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "شامل زیرپوشه‌ها"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "فاصله‌گذاری",
+    "options": {
+      "Compact": "فشرده",
+      "Normal": "عادی",
+      "Spacious": "باز"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "اندازه متن",
+    "options": {
+      "Small": "کوچک",
+      "Normal": "عادی",
+      "Large": "بزرگ"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "گوشه‌ها",
+    "options": {
+      "Theme": "طبق پوسته",
+      "Minimal": "حداقل",
+      "Normal": "عادی",
+      "Rounded": "گرد"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "پویانمایی",
+    "options": {
+      "System": "طبق سیستم",
+      "On": "روشن",
+      "Off": "خاموش"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "راهنمای شناور"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "تناسب بندانگشتی",
+    "options": {
+      "Fit": "جا دادن",
+      "Fill": "پر کردن"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "شکل",
+    "options": {
+      "Normal": "عادی",
+      "Square": "مربع",
+      "Landscape": "افقی",
+      "Portrait": "عمودی"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "فاصله (پیکسل)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "جزئیات بندانگشتی",
+    "options": {
+      "Always": "همیشه",
+      "On hover": "با قرار دادن نشانگر",
+      "Never": "هرگز"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "نام فایل",
+    "options": {
+      "Toolbar": "طبق نوار ابزار",
+      "Always": "همیشه",
+      "On hover": "با قرار دادن نشانگر",
+      "Never": "هرگز"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "نوع فایل"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "وضوح"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "مدت"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "فریم‌برثانیه"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "پوشه گردش کار"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "نشانگر گردش کار باز"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "نمایش دکمه‌ها",
+    "options": {
+      "On hover or selection": "با قرار دادن نشانگر یا انتخاب",
+      "On hover": "با قرار دادن نشانگر",
+      "Always": "همیشه"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "علاقه‌مندی"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "کپی پرامپت"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "کپی گردش کار"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "دانلود"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "انتقال به سطل زباله"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "بارگیری گردش کار"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "پخش ویدیو با قرار دادن نشانگر"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "تأخیر (میلی‌ثانیه)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "تکرار پیش‌نمایش"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "پخش خودکار در نمایشگر"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "صدای ویدیو",
+    "options": {
+      "Remember last": "آخرین انتخاب",
+      "Muted": "بی‌صدا",
+      "On": "روشن"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "سرعت (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "ذخیره بلندی صدا"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "ذخیره حالت تکرار"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "بزرگ‌نمایی اولیه تصویر",
+    "options": {
+      "Fit": "جا دادن",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "پنل جزئیات",
+    "options": {
+      "Remember last": "آخرین انتخاب",
+      "Show": "نمایش",
+      "Hide": "پنهان"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "عرض پنل (پیکسل)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "اندازه متن پرامپت (پیکسل)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "ارتفاع پرامپت",
+    "options": {
+      "Compact": "فشرده",
+      "Normal": "عادی",
+      "Large": "بزرگ",
+      "Full": "کامل"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "بزرگ‌نمایی با چرخ ماوس",
+    "options": {
+      "Slow": "آهسته",
+      "Normal": "عادی",
+      "Fast": "سریع"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "گذار تصاویر",
+    "options": {
+      "Instant": "فوری",
+      "Fast": "سریع",
+      "Smooth": "نرم"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "پس‌زمینه",
+    "options": {
+      "Theme": "طبق پوسته",
+      "Black": "سیاه",
+      "Gray": "خاکستری",
+      "White": "سفید"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "پرامپت مثبت"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "پرامپت منفی"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "بذر"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "مدل‌ها"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "پارامترهای تولید"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "جزئیات فنی"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "گردش کار"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "مسیر فایل"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "دو ویدیو",
+    "options": {
+      "Remember last": "آخرین انتخاب",
+      "Side by side": "کنار هم",
+      "Wipe": "جداکنندهٔ کشویی"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "موقعیت جداکننده (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "نام فایل‌ها",
+    "options": {
+      "Always": "همیشه",
+      "On hover": "با قرار دادن نشانگر",
+      "Never": "هرگز"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "پخش خودکار"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "تکرار",
+    "options": {
+      "Remember last": "آخرین انتخاب",
+      "On": "روشن",
+      "Off": "خاموش"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "صدا",
+    "options": {
+      "Muted": "بی‌صدا",
+      "First video": "ویدیوی اول"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "ذخیره بزرگ‌نمایی"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "بخش آغازین",
+    "options": {
+      "Remember last": "آخرین انتخاب",
+      "Assets": "دارایی‌ها",
+      "Workflows": "گردش‌های کاری"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "پوشه آغازین",
+    "options": {
+      "Remember last": "آخرین انتخاب",
+      "All folders": "همهٔ پوشه‌ها",
+      "Input": "ورودی",
+      "Output": "خروجی"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "ذخیره جستجو"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "ذخیره فیلترها"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "ذخیره ترتیب"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "ذخیره اندازه بندانگشتی"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "ذخیره موقعیت پیمایش"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "باز کردن فایل",
+    "options": {
+      "Single click": "یک کلیک",
+      "Double click": "دو کلیک"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "اعلان‌های موفقیت",
+    "options": {
+      "All": "همه",
+      "Important only": "فقط مهم‌ها",
+      "Off": "خاموش"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "پیش‌بارگذاری",
+    "options": {
+      "Economical": "کم‌مصرف",
+      "Balanced": "متعادل",
+      "Fast": "سریع"
+    }
   }
 }

@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "包含子文件夹"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "界面间距",
+    "options": {
+      "Compact": "紧凑",
+      "Normal": "标准",
+      "Spacious": "宽松"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "文字大小",
+    "options": {
+      "Small": "小",
+      "Normal": "标准",
+      "Large": "大"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "圆角",
+    "options": {
+      "Theme": "跟随主题",
+      "Minimal": "极小",
+      "Normal": "标准",
+      "Rounded": "圆润"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "动画",
+    "options": {
+      "System": "跟随系统",
+      "On": "开",
+      "Off": "关"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "工具提示"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "缩略图适配",
+    "options": {
+      "Fit": "适应",
+      "Fill": "填满"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "形状",
+    "options": {
+      "Normal": "标准",
+      "Square": "正方形",
+      "Landscape": "横向",
+      "Portrait": "纵向"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "间隔 (px)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "缩略图信息",
+    "options": {
+      "Always": "始终",
+      "On hover": "悬停时",
+      "Never": "从不"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "文件名",
+    "options": {
+      "Toolbar": "跟随工具栏",
+      "Always": "始终",
+      "On hover": "悬停时",
+      "Never": "从不"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "文件类型"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "分辨率"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "时长"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "帧率"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "工作流文件夹"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "已打开工作流标记"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "显示按钮",
+    "options": {
+      "On hover or selection": "悬停或选中时",
+      "On hover": "悬停时",
+      "Always": "始终"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "收藏"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "复制提示词"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "复制工作流"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "下载"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "移到回收站"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "加载工作流"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "悬停播放视频"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "延迟 (ms)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "循环预览"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "在灯箱中自动播放"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "视频声音",
+    "options": {
+      "Remember last": "记住上次选择",
+      "Muted": "静音",
+      "On": "开"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "速度 (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "记住音量"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "记住循环设置"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "初始图片缩放",
+    "options": {
+      "Fit": "适应",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "详情面板",
+    "options": {
+      "Remember last": "记住上次选择",
+      "Show": "显示",
+      "Hide": "隐藏"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "面板宽度 (px)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "提示词字号 (px)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "提示词高度",
+    "options": {
+      "Compact": "紧凑",
+      "Normal": "标准",
+      "Large": "大",
+      "Full": "完整"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "滚轮缩放",
+    "options": {
+      "Slow": "慢",
+      "Normal": "标准",
+      "Fast": "快"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "图片切换",
+    "options": {
+      "Instant": "即时",
+      "Fast": "快",
+      "Smooth": "平滑"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "背景",
+    "options": {
+      "Theme": "跟随主题",
+      "Black": "黑色",
+      "Gray": "灰色",
+      "White": "白色"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "正向提示词"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "负向提示词"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "种子"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "模型"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "生成参数"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "技术信息"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "工作流"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "文件路径"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "双视频",
+    "options": {
+      "Remember last": "记住上次选择",
+      "Side by side": "并排",
+      "Wipe": "滑动对比"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "分隔线位置 (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "文件名",
+    "options": {
+      "Always": "始终",
+      "On hover": "悬停时",
+      "Never": "从不"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "自动播放"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "循环",
+    "options": {
+      "Remember last": "记住上次选择",
+      "On": "开",
+      "Off": "关"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "声音",
+    "options": {
+      "Muted": "静音",
+      "First video": "第一个视频"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "记住缩放"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "启动时的分区",
+    "options": {
+      "Remember last": "记住上次选择",
+      "Assets": "资产",
+      "Workflows": "工作流"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "启动文件夹",
+    "options": {
+      "Remember last": "记住上次选择",
+      "All folders": "全部文件夹",
+      "Input": "输入",
+      "Output": "输出"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "记住搜索"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "记住筛选条件"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "记住排序"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "记住缩略图大小"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "记住滚动位置"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "打开资源",
+    "options": {
+      "Single click": "单击",
+      "Double click": "双击"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "操作成功通知",
+    "options": {
+      "All": "全部",
+      "Important only": "仅重要通知",
+      "Off": "关"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "预加载",
+    "options": {
+      "Economical": "节能",
+      "Balanced": "均衡",
+      "Fast": "快"
+    }
   }
 }

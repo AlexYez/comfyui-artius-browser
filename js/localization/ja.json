@@ -1,4 +1,5 @@
 {
+    "button.details": "詳細",
     "menu.project": "プロジェクトとメンテナンス",
     "menu.thisFile": "このファイル",
     "selection.deleteSubsetAction": "{total} 件中 {count} 件をごみ箱に移動",

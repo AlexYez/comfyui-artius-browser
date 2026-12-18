@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "ظاهر",
     "ArtiusToolbar": "نمایش گزینه‌های نوار ابزار",
-    "ArtiusFileActions": "عملیات فایل"
+    "ArtiusFileActions": "عملیات فایل",
+    "ArtiusGallery": "گالری",
+    "ArtiusButtons": "دکمه‌های بندانگشتی",
+    "ArtiusPlayback": "ویدیو و صدا",
+    "ArtiusLightbox": "نمایشگر",
+    "ArtiusMetadata": "فراداده",
+    "ArtiusCompare": "مقایسه",
+    "ArtiusBehavior": "رفتار",
+    "ArtiusPerformance": "کارایی"
   }
 }

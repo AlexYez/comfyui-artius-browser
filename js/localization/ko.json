@@ -1,4 +1,5 @@
 {
+    "button.details": "세부 정보",
     "menu.project": "프로젝트 및 유지 관리",
     "menu.thisFile": "이 파일",
     "selection.deleteSubsetAction": "{total}개 중 {count}개를 휴지통으로 이동",

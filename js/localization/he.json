@@ -1,4 +1,5 @@
 {
+    "button.details": "פרטים",
     "menu.project": "פרויקט ותחזוקה",
     "menu.thisFile": "הקובץ הזה",
     "selection.deleteSubsetAction": "העברת {count} מתוך {total} לאשפה",

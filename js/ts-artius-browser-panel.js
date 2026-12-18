@@ -1,3 +1,4 @@
+import { tsBudget, tsPref, tsRemember, tsStartupSettings, tsStateValue, tsStyleHost } from "./ts-artius-browser-options.js";
 import { tsApplyLocaleAttributes, tsLocalizeRoot } from "./ts-artius-browser-locales.js";
 import { api } from "/scripts/api.js";
 import {
@@ -81,7 +82,6 @@ import { tsWorkflowCoverURL } from "./workflow-cover/cover-art.js";
 const tsTypeOrder = tsPanelSettings.typeOrder;
 const tsDefaultLimit = tsPanelSettings.defaultLimit;
 const tsPreviewSizeRange = tsPanelSettings.previewSizeRange;
-const tsGridLayout = tsPanelSettings.gridLayout;
 const tsGridOverscanRows = Math.max(0, Number(tsPanelSettings.gridOverscanRows || 1));
 const tsCardChromeScale = tsPanelSettings.cardChromeScale;
 const ts3DThumbnailSettings = tsPanelSettings.threeDThumbnails;
@@ -285,8 +285,32 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.attachShadow({ mode: "open" });
     }
 
+    tsApplyOptions() {
+        tsStyleHost(this);
+        this.dataset.actions = tsPref("Actions");
+        this.dataset.info = tsPref("Info");
+        this.dataset.filename = tsPref("Filename");
+        this.dataset.fit = tsPref("Fit");
+        this.toggleAttribute("hide-opened", !tsPref("Opened"));
+        this.tsApplyToolbarScale();
+        this.tsStopGalleryPreview();
+        this.tsItemsRevision += 1;
+        this.tsInvalidateGridMetrics();
+        this.tsRenderAssetViewOptions();
+        this.tsScheduleGridRender(true, true);
+    }
+
+    tsShowCardFilename() {
+        return tsPref("Filename") === "toolbar" ? this.tsState.tsAssetShowFilenames : tsPref("Filename") !== "never";
+    }
+
     connectedCallback() {
+        this.tsOptionsListener ??= ({ detail }) => {
+            if (["ArtiusAppearance", "ArtiusGallery", "ArtiusButtons", "ArtiusPlayback", "ArtiusPerformance"].includes(detail)) this.tsApplyOptions();
+        };
+        window.addEventListener("tsab:options", this.tsOptionsListener);
         this.ts3DQueue.tsResume();
+        if (this.tsConnectedOnce) this.tsApplyOptions();
         window.addEventListener("tsab:locale-changed", this.tsLocaleChangedListener);
         document.addEventListener("visibilitychange", this.tsVisibilityChangedListener);
         if (this.tsConnectedOnce) {
@@ -317,12 +341,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         tsEnsureCanvasDropBridge();
         this.tsViewer = tsGetViewerSingleton();
         this.tsBuildShell();
+        this.tsApplyOptions();
         this.tsSyncToolbarPreferences();
         this.tsBindEvents();
         this.tsInitAsync();
     }
 
     disconnectedCallback() {
+        window.removeEventListener("tsab:options", this.tsOptionsListener);
         this.tsStopGalleryPreview();
         window.clearInterval(this.tsWorkflowTabsTimer);
         document.removeEventListener("visibilitychange", this.tsVisibilityChangedListener);
@@ -392,6 +418,15 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         await this.tsRefreshLocale();
         this.tsWatchWorkflowTabs();
         await this.tsFetchAssets(true);
+        if (tsPref("Scroll") && tsPref("Root") === "last") {
+            const position = tsStateValue("scroll_" + this.tsState.tsSection);
+            if (Number.isFinite(position) && position > 0) {
+                this.tsSavedScrollTop = position;
+                this.tsRestoreScrollPending = true;
+                this.tsRestoreSavedScroll();
+            }
+        }
+        this.tsScrollReady = true;
         void this.tsMaybeBootstrapScan();
     }
 
@@ -696,7 +731,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     async tsLoadUISettings() {
         try {
             const tsPayload = await tsFetchBrowserSettings();
-            const tsUI = tsPayload?.ui || {};
+            const tsUI = tsStartupSettings(tsPayload?.ui || {});
             if (typeof tsUI.language === "string" && tsUI.language) {
                 this.tsState.tsLanguage = tsUI.language;
             }
@@ -906,7 +941,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             return;
         }
         const tsScale = Math.max(0.6, Math.min(1, Number(this.tsState.tsToolbarScale) || 1));
-        tsShell.style.setProperty("--ts-toolbar-scale", String(tsScale));
+        tsShell.style.setProperty("--ts-toolbar-scale", String(tsScale * ({ compact: 0.75, normal: 1, spacious: 1.4 })[tsPref("Density")]));
         // Preserve the existing density preference, but apply it to spacing.
         // Text and hit targets keep their real size, including in narrow tabs.
         tsWrap.style.height = "";
@@ -2313,7 +2348,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // The fetch has already rendered the new section's cards; the grid is
         // re-measured once for its preview size. Clearing the markup here used
         // to cost a visible blank frame between the two sections.
-        const tsSavedScrollTop = Number(this.tsSectionScrollTop[tsSection] || 0);
+        const tsSavedScrollTop = tsPref("Scroll") ? Number(this.tsSectionScrollTop[tsSection] || 0) : 0;
         if (tsSavedScrollTop > 0 && this.tsRefs?.tsGalleryScroll) {
             const tsMetrics = this.tsGetGridMetrics();
             const tsRows = Math.ceil(this.tsState.tsItems.length / Math.max(1, tsMetrics.tsColumns));
@@ -3021,8 +3056,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsAssets = !this.tsIsWorkflowSection();
         const { tsShowFilenames, tsIncludeSubfolders } = this.tsRefs;
         const tsHideSubfolders = !tsAssets || this.tsState.tsMode !== "tree" || this.tsState.tsRootId === "all";
-        const tsVisibilityChanged = tsShowFilenames.hidden === tsAssets || tsIncludeSubfolders.hidden !== tsHideSubfolders;
-        tsShowFilenames.hidden = !tsAssets;
+        const tsHideFilenames = !tsAssets || tsPref("Filename") !== "toolbar";
+        const tsVisibilityChanged = tsShowFilenames.hidden !== tsHideFilenames || tsIncludeSubfolders.hidden !== tsHideSubfolders;
+        tsShowFilenames.hidden = tsHideFilenames;
         tsShowFilenames.textContent = this.tsT("toggle.showFilenames", "Show filenames");
         this.tsSetToggleState(tsShowFilenames, this.tsState.tsAssetShowFilenames);
         tsIncludeSubfolders.hidden = tsHideSubfolders;
@@ -3069,8 +3105,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     tsGetGridMetrics() {
         const tsViewportWidth = Math.max(0, Math.round(Number(this.tsRefs.tsGalleryScroll.clientWidth || 0)));
         const tsCardWidth = tsClamp(this.tsState.tsPreviewSize, tsPreviewSizeRange.min, tsPreviewSizeRange.max);
-        const tsShowFilenames = !this.tsIsWorkflowSection() && this.tsState.tsAssetShowFilenames;
-        const tsMetricsKey = [tsViewportWidth, tsCardWidth, tsGridLayout.spacing, tsShowFilenames].join("::");
+        const tsShowFilenames = !this.tsIsWorkflowSection() && this.tsShowCardFilename();
+        const tsGridLayout = { spacing: tsPref("Gap"), ratio: { square: 1, wide: 9 / 16, tall: 4 / 3 }[tsPref("Shape")] };
+        const tsMetricsKey = [tsViewportWidth, tsCardWidth, tsGridLayout.spacing, tsGridLayout.ratio, tsShowFilenames].join("::");
         if (this.tsGridMetrics && this.tsGridMetricsKey === tsMetricsKey) {
             return this.tsGridMetrics;
         }
@@ -3098,8 +3135,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         return {
             tsScrollTop,
             tsViewportHeight,
-            tsStartRow: Math.max(0, Math.floor(tsEffectiveScrollTop / tsMetrics.tsRowHeight) - tsGridOverscanRows),
-            tsEndRow: Math.ceil(tsEffectiveViewportBottom / tsMetrics.tsRowHeight) + tsGridOverscanRows,
+            tsStartRow: Math.max(0, Math.floor(tsEffectiveScrollTop / tsMetrics.tsRowHeight) - tsBudget(0, tsGridOverscanRows, 3)),
+            tsEndRow: Math.ceil(tsEffectiveViewportBottom / tsMetrics.tsRowHeight) + tsBudget(0, tsGridOverscanRows, 3),
         };
     }
 
@@ -3174,7 +3211,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // Remembered only while the grid is really laid out: a detached or
         // hidden panel reads 0 and would overwrite the place to return to.
         if (tsScroll && this.isConnected && tsScroll.clientHeight > 0 && !this.tsRestoreScrollPending) {
-            this.tsSavedScrollTop = tsScroll.scrollTop;
+            this.tsSavedScrollTop = tsPref("Scroll") ? tsScroll.scrollTop : 0;
+            if (this.tsScrollReady && tsPref("Scroll")) tsRemember("scroll_" + this.tsState.tsSection, tsScroll.scrollTop);
         }
         if (!this.tsState.tsItems.length) {
             return;
@@ -3785,15 +3823,15 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     // every scroll or click and are applied to the node directly, so equal
     // markup really means "nothing on this card changed".
     tsBuildCardMarkup(tsItem, tsWorkflowSection, tsMetrics) {
-        const tsWorkflowFolderBadge = tsWorkflowSection
+        const tsWorkflowFolderBadge = tsWorkflowSection && tsPref("Folder")
             ? String(tsItem.folder_path || "").replaceAll("\\", "/").replace(/^\/+|\/+$/g, "")
             : "";
-        const tsBadges = tsWorkflowSection ? [] : [this.tsT(`type.${tsItem.type}`, tsItem.type).toUpperCase()];
-        const tsResolutionBadge = Number(tsItem.width) > 0 && Number(tsItem.height) > 0
+        const tsBadges = tsWorkflowSection || !tsPref("Type") ? [] : [this.tsT(`type.${tsItem.type}`, tsItem.type).toUpperCase()];
+        const tsResolutionBadge = tsPref("Resolution") && Number(tsItem.width) > 0 && Number(tsItem.height) > 0
             ? `${tsItem.width}x${tsItem.height}`
             : "";
-        const tsDurationBadge = tsFormatCardDuration(tsItem.duration);
-        const tsFPSBadge = tsItem.type === "video" ? tsFormatCardFPS(tsItem.fps) : "";
+        const tsDurationBadge = tsPref("Duration") && tsFormatCardDuration(tsItem.duration);
+        const tsFPSBadge = tsPref("FPS") && tsItem.type === "video" ? tsFormatCardFPS(tsItem.fps) : "";
         if (tsItem.type === "image" && tsResolutionBadge) {
             tsBadges.push(tsResolutionBadge);
         }
@@ -3818,7 +3856,8 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         const tsDeleteAllowed = tsWorkflowSection || tsItem.allow_delete;
         // Every card button carries its full name for assistive technology;
         // the icon itself is decorative to a screen reader.
-        const tsActionButton = (tsAction, tsLabel, tsExtra = "") => `<button type="button" data-action="${tsAction}" data-card-id="${tsItem.id}" title="${this.tsEscapeAttribute(tsLabel)}" aria-label="${this.tsEscapeAttribute(tsLabel)}"${tsExtra}>${tsCardIcon(tsAction)}</button>`;
+        const tsButtons = { "load-workflow": "Load", copy: "CopyPrompt", workflow: "CopyWorkflow", download: "Download", delete: "Trash" };
+        const tsActionButton = (tsAction, tsLabel, tsExtra = "") => !tsPref(tsButtons[tsAction]) ? "" : `<button type="button" data-action="${tsAction}" data-card-id="${tsItem.id}" title="${this.tsEscapeAttribute(tsLabel)}" aria-label="${this.tsEscapeAttribute(tsLabel)}"${tsExtra}>${tsCardIcon(tsAction)}</button>`;
         const tsFavoriteLabel = tsItem.is_favorite
             ? this.tsT("button.unfavorite", "Remove from favorites")
             : this.tsT("button.favorite", "Add to favorites");
@@ -3835,7 +3874,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             >
                 <div class="ts-card-media">
                     ${tsMediaMarkup}
-                    ${tsWorkflowSection ? "" : `
+                    ${tsWorkflowSection || !tsPref("Favorite") ? "" : `
                         <button
                             class="ts-card-favorite"
                             type="button"
@@ -3866,11 +3905,11 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                         ` : ""}
                         ${tsWorkflowSection ? '<div class="ts-card-badge" data-kind="workflow-opened" hidden></div>' : ""}
                         ${tsBadges.map((tsBadge, tsBadgeIndex) => `
-                            <div class="ts-card-badge" data-kind="${tsBadgeIndex === 0 ? "type" : "meta"}">${this.tsEscapeHTML(tsBadge)}</div>
+                            <div class="ts-card-badge" data-kind="${tsBadgeIndex === 0 && tsPref("Type") ? "type" : "meta"}">${this.tsEscapeHTML(tsBadge)}</div>
                         `).join("")}
                     </div>
                 </div>
-                ${!tsWorkflowSection && this.tsState.tsAssetShowFilenames && tsItem.filename ? `<div class="ts-card-filename" dir="auto" aria-hidden="true">${this.tsEscapeHTML(tsItem.filename)}</div>` : ""}
+                ${!tsWorkflowSection && this.tsShowCardFilename() && tsItem.filename ? `<div class="ts-card-filename" dir="auto" aria-hidden="true">${this.tsEscapeHTML(tsItem.filename)}</div>` : ""}
             </div>
         `.trim();
     }
@@ -4355,6 +4394,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
                 this.tsSelectSingleIndex(tsCardIndex);
                 void this.tsOpenWorkflowById(tsCardId);
             }
+            return;
+        }
+        if (tsPref("Click") === "single" && !tsEvent.shiftKey && !tsEvent.ctrlKey && !tsEvent.metaKey) {
+            if (tsEvent.detail <= 1) this.tsOpenViewer(tsCardId);
             return;
         }
         if (tsEvent.shiftKey) {
@@ -4847,7 +4890,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         tsEvent.preventDefault();
         tsEvent.stopPropagation();
         const tsAssetId = Number(tsCard.dataset.cardId);
-        if (!this.tsIsWorkflowSection()) this.tsOpenViewer(tsAssetId);
+        if (!this.tsIsWorkflowSection() && tsPref("Click") === "double") this.tsOpenViewer(tsAssetId);
     }
 
     tsResolveHoveredPreviewCard(tsEvent) {
@@ -4862,6 +4905,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     tsHandleGalleryPointerOver(tsEvent) {
+        if (!tsPref("Preview")) return;
         const tsCard = this.tsResolveHoveredPreviewCard(tsEvent);
         if (!tsCard || tsEvent.pointerType === "touch" || tsCard === this.tsHoveredPreviewCard) {
             return;
@@ -4881,13 +4925,14 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             }
             const tsVideo = tsWorkflowVideo || document.createElement("video");
             this.tsHoveredPreviewVideo = tsVideo;
+            tsVideo.loop = tsPref("PreviewLoop");
+            tsVideo.muted = true;
             if (tsWorkflowVideo) {
                 void tsVideo.play().catch(() => {});
                 return;
             }
             tsVideo.className = "ts-asset-hover-video";
-            tsVideo.muted = true;
-            tsVideo.loop = true;
+
             tsVideo.playsInline = true;
             tsVideo.setAttribute("aria-hidden", "true");
             tsMedia.append(tsVideo);
@@ -4896,7 +4941,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             const tsPreviewURL = tsApiURL(`${tsRouteBase}/display/${tsAsset.id}?${tsPreviewQuery}`);
             const tsProxyFirst = tsAsset.display_mode === "proxy" || this.tsLastProxyVideo === tsVideoURL;
             void this.tsPlayGalleryPreview(tsVideo, tsVideoURL, tsPreviewURL, tsProxyFirst);
-        }, tsPanelSettings.previewHoverDelayMs);
+        }, tsPref("Delay"));
     }
 
     async tsPlayGalleryPreview(tsVideo, tsVideoURL, tsPreviewURL, tsProxyFirst) {

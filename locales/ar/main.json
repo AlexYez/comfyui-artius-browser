@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "المظهر",
     "ArtiusToolbar": "إظهار عناصر شريط الأدوات",
-    "ArtiusFileActions": "إجراءات الملفات"
+    "ArtiusFileActions": "إجراءات الملفات",
+    "ArtiusGallery": "المعرض",
+    "ArtiusButtons": "أزرار المصغرات",
+    "ArtiusPlayback": "الفيديو والصوت",
+    "ArtiusLightbox": "العارض",
+    "ArtiusMetadata": "البيانات الوصفية",
+    "ArtiusCompare": "المقارنة",
+    "ArtiusBehavior": "السلوك",
+    "ArtiusPerformance": "الأداء"
   }
 }

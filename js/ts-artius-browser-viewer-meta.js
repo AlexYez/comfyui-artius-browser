@@ -178,12 +178,12 @@ export function tsBuildImageMetaMarkup(tsAsset, tsDeps) {
         `
         : "";
     return `
-        ${tsPositivePromptMarkup}
-        ${tsNegativePromptMarkup}
-        ${tsSeedMarkup}
-        ${tsModelsMarkup}
-        ${tsParametersMarkup}
-        ${tsWorkflowButtonMarkup}
+        ${tsDeps.visible?.("Positive") === false ? "" : tsPositivePromptMarkup}
+        ${tsDeps.visible?.("Negative") === false ? "" : tsNegativePromptMarkup}
+        ${tsDeps.visible?.("Seed") === false ? "" : tsSeedMarkup}
+        ${tsDeps.visible?.("Models") === false ? "" : tsModelsMarkup}
+        ${tsDeps.visible?.("Parameters") === false ? "" : tsParametersMarkup}
+        ${tsDeps.visible?.("Workflow") === false ? "" : tsWorkflowButtonMarkup}
     `;
 }
 

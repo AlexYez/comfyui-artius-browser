@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "外觀",
     "ArtiusToolbar": "工具列項目是否顯示",
-    "ArtiusFileActions": "檔案操作"
+    "ArtiusFileActions": "檔案操作",
+    "ArtiusGallery": "圖庫",
+    "ArtiusButtons": "縮圖按鈕",
+    "ArtiusPlayback": "影片與音訊",
+    "ArtiusLightbox": "燈箱",
+    "ArtiusMetadata": "中繼資料",
+    "ArtiusCompare": "比較",
+    "ArtiusBehavior": "行為",
+    "ArtiusPerformance": "效能"
   }
 }

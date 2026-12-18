@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "外観",
     "ArtiusToolbar": "ツールバー項目の表示",
-    "ArtiusFileActions": "ファイル操作"
+    "ArtiusFileActions": "ファイル操作",
+    "ArtiusGallery": "ギャラリー",
+    "ArtiusButtons": "サムネイルボタン",
+    "ArtiusPlayback": "動画と音声",
+    "ArtiusLightbox": "Lightbox",
+    "ArtiusMetadata": "メタデータ",
+    "ArtiusCompare": "比較",
+    "ArtiusBehavior": "動作",
+    "ArtiusPerformance": "パフォーマンス"
   }
 }

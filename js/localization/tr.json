@@ -1,4 +1,5 @@
 {
+    "button.details": "Ayrıntılar",
     "menu.project": "Proje ve bakım",
     "menu.thisFile": "Bu dosya",
     "selection.deleteSubsetAction": "{total} dosyanın {count} tanesini çöpe taşı",

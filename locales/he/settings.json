@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "כולל תיקיות משנה"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "מרווחים",
+    "options": {
+      "Compact": "צפוף",
+      "Normal": "רגיל",
+      "Spacious": "מרווח"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "גודל טקסט",
+    "options": {
+      "Small": "קטן",
+      "Normal": "רגיל",
+      "Large": "גדול"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "פינות",
+    "options": {
+      "Theme": "לפי ערכת הנושא",
+      "Minimal": "מזערי",
+      "Normal": "רגיל",
+      "Rounded": "מעוגל"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "הנפשות",
+    "options": {
+      "System": "לפי המערכת",
+      "On": "פעיל",
+      "Off": "כבוי"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "רמזים"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "התאמת תמונות ממוזערות",
+    "options": {
+      "Fit": "התאמה",
+      "Fill": "מילוי"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "צורה",
+    "options": {
+      "Normal": "רגיל",
+      "Square": "ריבוע",
+      "Landscape": "לרוחב",
+      "Portrait": "לאורך"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "מרווח (פיקסלים)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "פרטי תמונה ממוזערת",
+    "options": {
+      "Always": "תמיד",
+      "On hover": "בריחוף",
+      "Never": "לעולם לא"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "שם קובץ",
+    "options": {
+      "Toolbar": "לפי סרגל הכלים",
+      "Always": "תמיד",
+      "On hover": "בריחוף",
+      "Never": "לעולם לא"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "סוג קובץ"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "רזולוציה"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "משך"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "FPS"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "תיקיית תהליך עבודה"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "סימון תהליך פתוח"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "הצגת לחצנים",
+    "options": {
+      "On hover or selection": "בריחוף או בבחירה",
+      "On hover": "בריחוף",
+      "Always": "תמיד"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "מועדף"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "העתקת הפרומפט"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "העתקת תהליך העבודה"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "הורדה"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "העברה לאשפה"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "טעינת תהליך עבודה"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "נגינת וידאו בריחוף"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "השהיה (מ״ש)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "תצוגה מקדימה בלולאה"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "נגינה אוטומטית בתצוגה מוגדלת"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "צליל וידאו",
+    "options": {
+      "Remember last": "בחירה אחרונה",
+      "Muted": "מושתק",
+      "On": "פעיל"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "מהירות (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "זכירת עוצמת הקול"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "זכירת מצב לולאה"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "הגדלה ראשונית",
+    "options": {
+      "Fit": "התאמה",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "חלונית פרטים",
+    "options": {
+      "Remember last": "בחירה אחרונה",
+      "Show": "הצגה",
+      "Hide": "הסתרה"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "רוחב החלונית (פיקסלים)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "גודל טקסט ההנחיה (פיקסלים)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "גובה ההנחיה",
+    "options": {
+      "Compact": "צפוף",
+      "Normal": "רגיל",
+      "Large": "גדול",
+      "Full": "מלא"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "הגדלה בגלגלת",
+    "options": {
+      "Slow": "איטי",
+      "Normal": "רגיל",
+      "Fast": "מהיר"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "מעבר בין תמונות",
+    "options": {
+      "Instant": "מיידי",
+      "Fast": "מהיר",
+      "Smooth": "חלק"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "רקע",
+    "options": {
+      "Theme": "לפי ערכת הנושא",
+      "Black": "שחור",
+      "Gray": "אפור",
+      "White": "לבן"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "פרומפט חיובי"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "פרומפט שלילי"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "ערך התחלתי"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "מודלים"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "פרמטרים ליצירה"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "פרטים טכניים"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "תהליך עבודה"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "נתיב הקובץ"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "שני סרטונים",
+    "options": {
+      "Remember last": "בחירה אחרונה",
+      "Side by side": "זה לצד זה",
+      "Wipe": "מחוון השוואה"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "מיקום המפריד (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "שמות קבצים",
+    "options": {
+      "Always": "תמיד",
+      "On hover": "בריחוף",
+      "Never": "לעולם לא"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "נגינה אוטומטית"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "לולאה",
+    "options": {
+      "Remember last": "בחירה אחרונה",
+      "On": "פעיל",
+      "Off": "כבוי"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "צליל",
+    "options": {
+      "Muted": "מושתק",
+      "First video": "סרטון ראשון"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "זכירת ההגדלה"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "אזור התחלתי",
+    "options": {
+      "Remember last": "בחירה אחרונה",
+      "Assets": "משאבים",
+      "Workflows": "תהליכי עבודה"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "תיקייה התחלתית",
+    "options": {
+      "Remember last": "בחירה אחרונה",
+      "All folders": "כל התיקיות",
+      "Input": "קלט",
+      "Output": "פלט"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "זכירת החיפוש"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "זכירת המסננים"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "זכירת המיון"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "זכירת גודל התמונות הממוזערות"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "זכירת מיקום הגלילה"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "פתיחת קובץ",
+    "options": {
+      "Single click": "לחיצה אחת",
+      "Double click": "לחיצה כפולה"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "התראות הצלחה",
+    "options": {
+      "All": "הכול",
+      "Important only": "חשובות בלבד",
+      "Off": "כבוי"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "טעינה מראש",
+    "options": {
+      "Economical": "חסכוני",
+      "Balanced": "מאוזן",
+      "Fast": "מהיר"
+    }
   }
 }

@@ -4,6 +4,18 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.29] - 2026-12-18
+
+### Added
+
+- 64 new ComfyUI preferences in 14 languages cover appearance, gallery cards, playback, Lightbox, comparison, startup behavior and preloading.
+- Lightbox can remember its details panel, and the gallery can restore your scroll position. Existing volume and loop preferences transfer to your ComfyUI profile when available.
+- The browser keeps a backup of the previous configuration before writing a migrated file.
+
+### Changed
+
+- Moving files and workflows to the system trash skips confirmation by default. An explicitly saved choice still takes precedence.
+
 ## [1.20.28] - 2026-12-12
 
 ### Added

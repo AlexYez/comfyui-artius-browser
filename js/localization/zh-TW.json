@@ -1,4 +1,5 @@
 {
+    "button.details": "詳細資料",
     "menu.project": "專案與維護",
     "menu.thisFile": "此檔案",
     "selection.deleteSubsetAction": "將 {total} 個檔案中的 {count} 個移到資源回收筒",

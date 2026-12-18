@@ -1,3 +1,4 @@
+import { tsBudget } from "./ts-artius-browser-options.js";
 import { api } from "/scripts/api.js";
 
 import {
@@ -144,7 +145,7 @@ class TSGlobal3DThumbnailWorker {
 
     tsBuildSearchPath(tsCursor = null) {
         const tsParams = new URLSearchParams();
-        tsParams.set("limit", String(Math.max(1, Number(tsPanelSettings.threeDThumbnails?.backgroundPageSize || 8))));
+        tsParams.set("limit", String(Math.max(1, tsBudget(2, tsPanelSettings.threeDThumbnails?.backgroundPageSize || 8, 12))));
         tsParams.set("view", "flat");
         tsParams.set("sort", "created_at");
         tsParams.set("order", "desc");

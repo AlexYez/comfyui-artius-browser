@@ -42,6 +42,7 @@ import {
     tsResolveVideoFrameTime,
     tsSyncViewerItemsFromSource,
 } from "./ts-artius-browser-viewer-state.js";
+import { tsBudget, tsPref, tsReducedMotion, tsRemember, tsStateValue, tsStyleHost, tsUsingProfile } from "./ts-artius-browser-options.js";
 import { tsBuildStageMarkup, tsResolveDisplayURL } from "./ts-artius-browser-viewer-stage.js";
 import { tsResolveDeleteOutcome } from "./ts-artius-browser-panel-selection.js";
 import { tsConfirmBrowserTrash } from "./ts-artius-browser-preferences.js";
@@ -78,9 +79,12 @@ function tsReleaseMediaSource(tsMedia) {
 // full volume and unmuted, whatever the user had just set.
 const TS_LIGHTBOX_VOLUME_STORAGE_KEY = "tsArtiusBrowser.lightboxVolume";
 
+function tsWheelPower() { return ({ low: 0.55, normal: 1, high: 1.7 })[tsPref("Sensitivity")]; }
+
 function tsReadStoredVolume() {
+    if (!tsPref("Volume")) return null;
     try {
-        const tsStored = JSON.parse(window.localStorage.getItem(TS_LIGHTBOX_VOLUME_STORAGE_KEY) || "null");
+        const tsStored = tsStateValue("volume") ?? (tsUsingProfile() ? null : JSON.parse(window.localStorage.getItem(TS_LIGHTBOX_VOLUME_STORAGE_KEY) || "null"));
         const tsVolume = Number(tsStored?.volume);
         if (Number.isFinite(tsVolume) && tsVolume >= 0 && tsVolume <= 1) {
             return { tsVolume, tsMuted: Boolean(tsStored.muted) };
@@ -92,6 +96,9 @@ function tsReadStoredVolume() {
 }
 
 function tsStoreVolume(tsMedia) {
+    if (!tsPref("Volume")) return;
+    tsRemember("volume", { volume: tsMedia.volume, muted: tsMedia.muted });
+    if (tsUsingProfile()) return;
     try {
         window.localStorage.setItem(
             TS_LIGHTBOX_VOLUME_STORAGE_KEY,
@@ -109,6 +116,9 @@ function tsStoreVolume(tsMedia) {
 const TS_LIGHTBOX_LOOP_STORAGE_KEY = "tsArtiusBrowser.lightboxLoop";
 
 function tsReadLoopPreference() {
+    if (!tsPref("Repeat")) return false;
+    if (typeof tsStateValue("loop") === "boolean") return tsStateValue("loop");
+    if (tsUsingProfile()) return false;
     try {
         return window.localStorage.getItem(TS_LIGHTBOX_LOOP_STORAGE_KEY) === "1";
     } catch {
@@ -117,6 +127,9 @@ function tsReadLoopPreference() {
 }
 
 function tsStoreLoopPreference(tsLoop) {
+    if (!tsPref("Repeat")) return;
+    tsRemember("loop", tsLoop);
+    if (tsUsingProfile()) return;
     try {
         window.localStorage.setItem(TS_LIGHTBOX_LOOP_STORAGE_KEY, tsLoop ? "1" : "0");
     } catch {
@@ -310,7 +323,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-body {
                     display: grid;
-                    grid-template-columns: 1fr minmax(280px, 360px);
+                    grid-template-columns: minmax(0, 1fr) var(--details-width, 360px);
                     min-height: 0;
                 }
                 .ts-stage-wrap {
@@ -331,6 +344,11 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                     padding: 18px 64px;
                     background: var(--ts-bg-0);
                 }
+                .ts-viewer[data-details="false"] .ts-body { grid-template-columns: minmax(0,1fr); }
+                .ts-viewer[data-details="false"] .ts-meta { display: none; }
+                .ts-viewer[data-compare="false"] .ts-stage { background:var(--viewer-bg,var(--ts-bg-0)); }
+                :host([data-names="never"]) :is(.ts-image-compare-label,.ts-video-compare-label),
+                :host([data-names="hover"]) .ts-stage:not(:hover,:focus-within) :is(.ts-image-compare-label,.ts-video-compare-label) { opacity:0; }
                 .ts-stage[data-kind="audio"] {
                     justify-content: center;
                 }
@@ -1327,9 +1345,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 }
                 .ts-prompt-field {
                     box-sizing: border-box;
-                    max-height: min(8.5em, 19vh);
+                    max-height: var(--prompt-height, min(8.5em, 19vh));
                     padding: 6px 8px;
-                    font-size: 12px;
+                    font-size: var(--prompt-font,12px);
                     line-height: 1.42;
                     scrollbar-width: thin;
                 }
@@ -1441,6 +1459,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                         <button class="ts-favorite" type="button" aria-pressed="false" hidden><span aria-hidden="true">☆</span></button>
                         <button class="ts-more-actions" type="button" popovertarget="ts-viewer-actions" hidden>⋯</button>
                         <div class="ts-secondary-actions" id="ts-viewer-actions">
+                        <button class="ts-details-toggle" type="button">ⓘ</button>
                         <button class="ts-open-new-tab" type="button"></button>
                         <button class="ts-show-in-folder" type="button"></button>
                         <button class="ts-copy-path" type="button"></button>
@@ -1512,6 +1531,12 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         tsSecondary.addEventListener("click", (event) => {
             if (event.target.closest("button") && tsSecondary.matches(":popover-open")) tsSecondary.hidePopover();
         }, true);
+        this.shadowRoot.querySelector(".ts-details-toggle").addEventListener("click", () => {
+            this.tsDetails = !this.tsDetails;
+            if (tsPref("Sidebar") === "last") tsRemember("details", this.tsDetails);
+            this.tsApplyViewerOptions();
+            this.tsStageZoomHandler?.tsReset?.();
+        });
         this.tsRefs.tsMeta.addEventListener("click", (tsEvent) => this.tsHandleMetaClick(tsEvent));
         this.tsRefs.tsDownloadButton.addEventListener("click", () => this.tsDownloadCurrent());
         this.tsRefs.tsFavoriteButton.addEventListener("click", () => {
@@ -1588,6 +1613,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsPreviousLocale = this.tsLocale;
         const tsSameStage = tsAsset && this.tsStageMarkup === this.tsBuildStageMarkup(tsAsset);
         this.tsLocale = tsLocale || {};
+        if (this.tsRefs?.tsRoot?.dataset.open === "true") this.tsApplyViewerOptions();
         if (tsSameStage && this.tsRefs?.tsStage) {
             // Only labels changed. Keep the same media, playback, zoom and wipe.
             this.tsStageMarkup = this.tsBuildStageMarkup(tsAsset);
@@ -1674,7 +1700,24 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         return this.tsIndex >= 0 && this.tsItems.length > 0 && !this.tsClosingTimer;
     }
 
+    tsApplyViewerOptions() {
+        tsStyleHost(this);
+        this.dataset.names = tsPref("Names");
+        const root = this.tsRefs.tsRoot;
+        root.dataset.details = String(this.tsDetails);
+        const button = root.querySelector(".ts-details-toggle");
+        button.title = this.tsT("button.details", "Details");
+        button.setAttribute("aria-label", button.title);
+        button.setAttribute("aria-pressed", String(this.tsDetails));
+        root.style.setProperty("--details-width", tsPref("Width") + "px");
+        root.style.setProperty("--prompt-font", tsPref("PromptFont") + "px");
+        root.style.setProperty("--prompt-height", { medium: "26vh", large: "40vh", full: "none" }[tsPref("PromptHeight")] || "");
+        root.style.setProperty("--viewer-bg", { black: "#000", gray: "#808080", white: "#fff" }[tsPref("Background")] || "");
+    }
+
     tsOpen(tsItems, tsIndex, tsOnChange = null, tsOptions = null) {
+        this.tsDetails = tsPref("Sidebar") === "last" ? tsStateValue("details") !== false : tsPref("Sidebar") === "show";
+        this.tsApplyViewerOptions();
         this.tsItems = Array.isArray(tsItems) ? [...tsItems] : [];
         this.tsIndex = Math.max(0, Math.min(tsIndex, this.tsItems.length - 1));
         this.tsOnChange = tsOnChange;
@@ -1750,7 +1793,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         this.tsViewerSession = null;
         this.tsMoreRequestPromise = null;
         const tsRoot = this.tsRefs?.tsRoot;
-        const tsReduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        const tsReduceMotion = tsReducedMotion();
         if (this.tsClosingTimer) {
             return;
         }
@@ -2233,7 +2276,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsImage.src = tsImageURL;
         });
         this.tsImageWarmCache.set(tsImageURL, tsWarmPromise);
-        while (this.tsImageWarmCache.size > tsViewerSettings.imageSwap.cacheSize) {
+        while (this.tsImageWarmCache.size > tsBudget(3, tsViewerSettings.imageSwap.cacheSize, 12)) {
             this.tsImageWarmCache.delete(this.tsImageWarmCache.keys().next().value);
         }
         return tsWarmPromise;
@@ -2264,7 +2307,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     }
 
     tsPrefetchNeighbourImages() {
-        const tsRadius = Math.max(0, Number(tsViewerSettings.imageSwap.prefetchRadius) || 0);
+        const tsRadius = Math.max(0, tsBudget(0, tsViewerSettings.imageSwap.prefetchRadius, 2) || 0);
         for (let tsOffset = -tsRadius; tsOffset <= tsRadius; tsOffset += 1) {
             if (tsOffset === 0) {
                 continue;
@@ -2285,14 +2328,14 @@ export class TSArtiusBrowserViewer extends HTMLElement {
     // for as long as that one takes to paint.
     tsLiftStageGhost() {
         this.tsDropStageGhost();
-        const tsFadeMs = Math.max(0, Number(tsViewerSettings.imageSwap.fadeMs) || 0);
+        const tsFadeMs = ({ instant: 0, fast: tsViewerSettings.imageSwap.fadeMs, smooth: 260 })[tsPref("Transition")];
         const tsStage = this.tsRefs?.tsStage;
         const tsWrap = tsStage?.parentElement;
         const tsImage = tsStage?.querySelector(":scope > img");
         if (!tsFadeMs || !tsWrap || !tsImage || !tsImage.complete || !tsImage.naturalWidth) {
             return null;
         }
-        if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+        if (tsReducedMotion()) {
             return null;
         }
         const tsStageRect = tsStage.getBoundingClientRect();
@@ -2326,7 +2369,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         if (!tsGhost) {
             return;
         }
-        const tsFadeMs = Math.max(0, Number(tsViewerSettings.imageSwap.fadeMs) || 0);
+        const tsFadeMs = ({ instant: 0, fast: tsViewerSettings.imageSwap.fadeMs, smooth: 260 })[tsPref("Transition")];
         // Two frames: the first paints the new stage under the ghost, the
         // second starts the fade from that painted state.
         window.requestAnimationFrame(() => {
@@ -2594,6 +2637,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
 
     tsBuildMetaMarkup(tsAsset) {
         const tsDeps = this.tsGetMetaDeps(tsAsset);
+        const technical = tsPref("Technical");
         if (tsAsset?.type === "video" || tsAsset?.type === "audio") {
             // A video generated by ComfyUI carries the same embedded prompt and
             // workflow a PNG does, so it gets the same blocks above its
@@ -2604,13 +2648,13 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             const tsWillHaveEmbedded = this.tsHasEmbeddedGenerationMetadata(tsAsset)
                 || (tsDeps.pending && Boolean(tsAsset?.has_prompt || tsAsset?.has_workflow));
             const tsPromptAlreadyShowsLoading = tsWillHaveEmbedded && tsDeps.pending && !tsAsset.prompt_text;
-            return `${tsWillHaveEmbedded ? tsBuildImageMetaMarkup(tsAsset, tsDeps) : ""}${tsBuildTechnicalMetaMarkup(tsAsset, tsDeps, !tsPromptAlreadyShowsLoading)}`;
+            return `${tsWillHaveEmbedded ? tsBuildImageMetaMarkup(tsAsset, tsDeps) : ""}${technical ? tsBuildTechnicalMetaMarkup(tsAsset, tsDeps, !tsPromptAlreadyShowsLoading) : ""}`;
         }
         if (tsAsset?.type === "3d") {
-            return tsBuild3DMetaMarkup(tsAsset, tsDeps);
+            return technical ? tsBuild3DMetaMarkup(tsAsset, tsDeps) : "";
         }
         if (tsAsset?.type === "image") {
-            return `${tsBuildImageMetaMarkup(tsAsset, tsDeps)}${tsBuildImageTechnicalMarkup(tsAsset, tsDeps)}`;
+            return `${tsBuildImageMetaMarkup(tsAsset, tsDeps)}${technical ? tsBuildImageTechnicalMarkup(tsAsset, tsDeps) : ""}`;
         }
         return tsBuildPromptSeedMetaMarkup(tsAsset, tsDeps);
     }
@@ -2664,6 +2708,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             resolveChannelLayoutLabel: (tsChannelCount) => this.tsResolveChannelLayoutLabel(tsChannelCount),
             // The list card has no prompt or technical data; "not found"
             // would be a lie until the detail request has answered.
+            visible: tsPref,
             failed: tsFailed,
             pending: Boolean(tsAsset && !tsAsset.detail_loaded && !tsFailed && tsAsset.id !== undefined),
         };
@@ -2671,7 +2716,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
 
     tsBuildSubtitle(tsAsset) {
         const tsRoot = tsLocalizeRoot(tsAsset.root_id, tsAsset.root_label || tsAsset.root_id || "", (tsKey, tsFallback) => this.tsT(tsKey, tsFallback));
-        const tsLocation = `${tsRoot}${tsAsset.folder_path ? ` / ${tsAsset.folder_path}` : ""}`;
+        const tsLocation = !tsPref("Path") ? "" : `${tsRoot}${tsAsset.folder_path ? ` / ${tsAsset.folder_path}` : ""}`;
         if (this.tsIsCompareMode() || this.tsItems.length < 2) {
             return tsLocation;
         }
@@ -2929,6 +2974,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsVideo.volume = tsStoredVolume.tsVolume;
             tsVideo.muted = tsStoredVolume.tsMuted;
         }
+        if (tsPref("Sound") !== "last") tsVideo.muted = tsPref("Sound") === "muted";
+        tsVideo.defaultPlaybackRate = tsVideo.playbackRate = tsPref("Speed");
         const tsHandleVolumeChange = () => tsStoreVolume(tsVideo);
         tsVideo.addEventListener("volumechange", tsHandleVolumeChange);
         const tsReleaseFallback = this.tsBindDisplayFallback(tsVideo, tsAsset);
@@ -3245,13 +3292,15 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         // rebuilding the stage would reset playback, buffering and frame position.
         const tsHandleModeClick = (tsEvent) => {
             tsZoom.tsChangeLayout(() => { tsShell.dataset.layout = tsEvent.currentTarget.dataset.layout; });
+            if (tsEvent.type === "click") tsRemember("layout", tsShell.dataset.layout);
             tsModeButtons.forEach((tsButton) => {
                 tsButton.setAttribute("aria-pressed", String(tsButton.dataset.layout === tsShell.dataset.layout));
             });
         };
-        if (tsRange && tsRestore) {
-            tsRange.value = tsRestore.tsWipe;
-            const tsMode = tsModeButtons.find((tsButton) => tsButton.dataset.layout === tsRestore.tsLayout);
+        if (tsRange) {
+            tsRange.value = tsRestore?.tsWipe ?? tsPref("Wipe");
+            const layout = tsRestore?.tsLayout ?? (tsPref("Layout") === "last" ? tsStateValue("layout") : tsPref("Layout"));
+            const tsMode = tsModeButtons.find((tsButton) => tsButton.dataset.layout === layout);
             if (tsMode) tsHandleModeClick({ currentTarget: tsMode });
         }
         this.tsStageZoomHandler?.tsRestore?.(tsRestore?.tsZoom);
@@ -3335,8 +3384,9 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsStoredVolume = tsReadStoredVolume();
         if (tsStoredVolume) {
             tsPrimaryVideo.volume = tsStoredVolume.tsVolume;
-            tsPrimaryVideo.muted = tsStoredVolume.tsMuted;
         }
+        tsPrimaryVideo.muted = tsPref("CompareSound") === "muted";
+        tsPrimaryVideo.defaultPlaybackRate = tsPrimaryVideo.playbackRate = tsPref("Speed");
         const tsRenderMute = () => {
             if (!tsMuteButton) {
                 return;
@@ -3360,7 +3410,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
         const tsLoopButton = tsStage.querySelector(".ts-video-loop");
         const tsFirstFrameButton = tsStage.querySelector(".ts-video-first-frame");
         const tsLastFrameButton = tsStage.querySelector(".ts-video-last-frame");
-        let tsLoop = tsReadLoopPreference();
+        let tsLoop = tsPref("CompareLoop") === "last" ? tsReadLoopPreference() : tsPref("CompareLoop") === "on";
         tsRenderLoopButton(tsLoopButton, tsLoop);
         const tsHandleLoopClick = () => {
             tsLoop = !tsLoop;
@@ -3848,7 +3898,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             if (tsEachAtOwnEnd) tsVideos.filter((tsVideo) => tsVideo.readyState >= 2).forEach(tsSetClipAtEnd);
             else tsSetAllCurrentTimes(tsRestore.tsTime);
             if (tsRestore.tsPlaying) tsPlayAll();
-        }
+        } else if (tsPref("ComparePlay")) tsPlayAll();
         tsUpdateTransport();
 
         return () => {
@@ -3910,6 +3960,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsAllowLeftPan: !tsRange,
         });
         if (tsRange) {
+            tsRange.value = tsPref("Wipe");
             tsRange.addEventListener("input", tsApplyWipe);
             tsRange.addEventListener("change", tsApplyWipe);
             tsApplyWipe();
@@ -4067,7 +4118,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             // whole ComfyUI page instead, and only in this one mode.
             tsEvent.preventDefault();
             tsZoomTo(
-                tsScale * tsResolveWheelZoomFactor(tsEvent.deltaY, tsEvent.deltaMode, tsZoomLimits.stepIn),
+                tsScale * tsResolveWheelZoomFactor(tsEvent.deltaY, tsEvent.deltaMode, tsZoomLimits.stepIn) ** tsWheelPower(),
                 tsEvent.clientX,
                 tsEvent.clientY,
             );
@@ -4150,6 +4201,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             },
         };
 
+        if (tsPref("CompareZoom")) this.tsStageZoomHandler.tsRestore(this.tsLastCompareView);
         tsMedia.forEach((tsItem) => {
             tsItem.draggable = false;
             tsItem.addEventListener(tsMediaReadyEvent, tsApplyTransform);
@@ -4168,6 +4220,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
 
         const tsCleanup = () => {
             tsStopPanning();
+            this.tsLastCompareView = tsPref("CompareZoom") ? [tsScale, tsTranslateX, tsTranslateY] : null;
             this.tsStageZoomHandler = null;
             tsMedia.forEach((tsItem) => {
                 tsItem.removeEventListener(tsMediaReadyEvent, tsApplyTransform);
@@ -4530,7 +4583,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
                 tsZoomLimits.tsMin,
                 Math.min(
                     tsGetMaxScale(),
-                    tsScale * tsResolveWheelZoomFactor(tsEvent.deltaY, tsEvent.deltaMode, tsZoomLimits.tsStepIn),
+                    tsScale * tsResolveWheelZoomFactor(tsEvent.deltaY, tsEvent.deltaMode, tsZoomLimits.tsStepIn) ** tsWheelPower(),
                 ),
             );
             if (Math.abs(tsNextScale - tsScale) < 0.0001) {
@@ -4806,12 +4859,14 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsApplyTransform();
         };
         const tsHandleImageLoad = () => {
+            if (tsPref("Zoom") === "native") tsScale = Math.max(1, tsGetNativeScale());
             tsUpdateNavigator();
             // naturalWidth is known only now; the cursor and readout depend
             // on it.
             tsApplyTransform();
         };
         tsImage.addEventListener("load", tsHandleImageLoad);
+        if (tsImage.complete && tsImage.naturalWidth) tsHandleImageLoad();
         window.addEventListener("resize", tsHandleResize);
         tsApplyTransform();
 
@@ -5002,6 +5057,8 @@ export class TSArtiusBrowserViewer extends HTMLElement {
             tsAudio.volume = tsStoredVolume.tsVolume;
             tsAudio.muted = tsStoredVolume.tsMuted;
         }
+        tsAudio.defaultPlaybackRate = tsAudio.playbackRate = tsPref("Speed");
+        if (tsPref("Autoplay")) void tsAudio.play().catch(() => {});
         const tsHandleVolumeChange = () => tsStoreVolume(tsAudio);
         tsAudio.addEventListener("volumechange", tsHandleVolumeChange);
         // A file the browser cannot decode used to sit at "0:00 / 0:00" with
@@ -5032,6 +5089,7 @@ export class TSArtiusBrowserViewer extends HTMLElement {
 
     tsBuildStageMarkup(tsAsset) {
         return tsBuildStageMarkup(tsAsset, {
+            autoplay: tsPref("Autoplay"),
             apiURL: (tsPath) => tsApiURL(tsPath),
             t: (tsKey, tsFallback) => this.tsT(tsKey, tsFallback),
             escapeHTML: (tsText) => this.tsEscapeHTML(tsText),

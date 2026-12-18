@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "Görünüm",
     "ArtiusToolbar": "Araç çubuğu görünürlüğü",
-    "ArtiusFileActions": "Dosya işlemleri"
+    "ArtiusFileActions": "Dosya işlemleri",
+    "ArtiusGallery": "Galeri",
+    "ArtiusButtons": "Küçük resim düğmeleri",
+    "ArtiusPlayback": "Video ve ses",
+    "ArtiusLightbox": "Lightbox",
+    "ArtiusMetadata": "Meta veriler",
+    "ArtiusCompare": "Karşılaştırma",
+    "ArtiusBehavior": "Davranış",
+    "ArtiusPerformance": "Performans"
   }
 }

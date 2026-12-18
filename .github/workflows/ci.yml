@@ -190,7 +190,7 @@ jobs:
                     export const app = {
                       registerExtension(extension) { window.extension = extension; },
                       extensionManager: {
-                        setting: { get: key => key === 'Comfy.Locale' ? 'ru' : undefined },
+                        setting: { get: key => ({ 'Comfy.Locale': 'ru', 'ArtiusBrowser.ConfirmTrash': true })[key] },
                         registerSidebarTab(tab) { window.tab = tab; },
                         getSidebarTabs() { return [window.tab]; },
                         toast: { add() {} },

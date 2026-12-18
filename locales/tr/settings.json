@@ -138,5 +138,324 @@
   },
   "ArtiusBrowser_Toolbar_IncludeSubfolders": {
     "name": "Alt klasörleri dahil et"
+  },
+  "ArtiusBrowser_Density": {
+    "name": "Aralık",
+    "options": {
+      "Compact": "Sıkışık",
+      "Normal": "Normal",
+      "Spacious": "Geniş"
+    }
+  },
+  "ArtiusBrowser_FontSize": {
+    "name": "Metin boyutu",
+    "options": {
+      "Small": "Küçük",
+      "Normal": "Normal",
+      "Large": "Büyük"
+    }
+  },
+  "ArtiusBrowser_Corners": {
+    "name": "Köşeler",
+    "options": {
+      "Theme": "Tema",
+      "Minimal": "En az",
+      "Normal": "Normal",
+      "Rounded": "Yuvarlak"
+    }
+  },
+  "ArtiusBrowser_Motion": {
+    "name": "Animasyonlar",
+    "options": {
+      "System": "Sistem",
+      "On": "Açık",
+      "Off": "Kapalı"
+    }
+  },
+  "ArtiusBrowser_Tips": {
+    "name": "İpuçları"
+  },
+  "ArtiusBrowser_Fit": {
+    "name": "Küçük resmi sığdırma",
+    "options": {
+      "Fit": "Sığdır",
+      "Fill": "Doldur"
+    }
+  },
+  "ArtiusBrowser_Shape": {
+    "name": "Şekil",
+    "options": {
+      "Normal": "Normal",
+      "Square": "Kare",
+      "Landscape": "Yatay",
+      "Portrait": "Dikey"
+    }
+  },
+  "ArtiusBrowser_Gap": {
+    "name": "Boşluk (px)"
+  },
+  "ArtiusBrowser_Info": {
+    "name": "Küçük resim ayrıntıları",
+    "options": {
+      "Always": "Her zaman",
+      "On hover": "Üzerine gelince",
+      "Never": "Asla"
+    }
+  },
+  "ArtiusBrowser_Filename": {
+    "name": "Dosya adı",
+    "options": {
+      "Toolbar": "Araç çubuğu",
+      "Always": "Her zaman",
+      "On hover": "Üzerine gelince",
+      "Never": "Asla"
+    }
+  },
+  "ArtiusBrowser_Type": {
+    "name": "Dosya türü"
+  },
+  "ArtiusBrowser_Resolution": {
+    "name": "Çözünürlük"
+  },
+  "ArtiusBrowser_Duration": {
+    "name": "Süre"
+  },
+  "ArtiusBrowser_FPS": {
+    "name": "FPS"
+  },
+  "ArtiusBrowser_Folder": {
+    "name": "İş akışı klasörü"
+  },
+  "ArtiusBrowser_Opened": {
+    "name": "Açık iş akışı göstergesi"
+  },
+  "ArtiusBrowser_Actions": {
+    "name": "Düğmeleri göster",
+    "options": {
+      "On hover or selection": "Üzerine gelince veya seçilince",
+      "On hover": "Üzerine gelince",
+      "Always": "Her zaman"
+    }
+  },
+  "ArtiusBrowser_Favorite": {
+    "name": "Favori"
+  },
+  "ArtiusBrowser_CopyPrompt": {
+    "name": "İstemi kopyala"
+  },
+  "ArtiusBrowser_CopyWorkflow": {
+    "name": "İş akışını kopyala"
+  },
+  "ArtiusBrowser_Download": {
+    "name": "İndir"
+  },
+  "ArtiusBrowser_Trash": {
+    "name": "Çöp kutusuna taşı"
+  },
+  "ArtiusBrowser_Load": {
+    "name": "İş akışını yükle"
+  },
+  "ArtiusBrowser_Preview": {
+    "name": "Üzerine gelince video oynat"
+  },
+  "ArtiusBrowser_Delay": {
+    "name": "Gecikme (ms)"
+  },
+  "ArtiusBrowser_PreviewLoop": {
+    "name": "Önizlemeyi tekrarla"
+  },
+  "ArtiusBrowser_Autoplay": {
+    "name": "Lightbox’ta otomatik oynat"
+  },
+  "ArtiusBrowser_Sound": {
+    "name": "Video sesi",
+    "options": {
+      "Remember last": "Son seçimi hatırla",
+      "Muted": "Sessiz",
+      "On": "Açık"
+    }
+  },
+  "ArtiusBrowser_Speed": {
+    "name": "Hız (×)"
+  },
+  "ArtiusBrowser_Volume": {
+    "name": "Ses düzeyini hatırla"
+  },
+  "ArtiusBrowser_Repeat": {
+    "name": "Döngüyü hatırla"
+  },
+  "ArtiusBrowser_Zoom": {
+    "name": "İlk yakınlaştırma",
+    "options": {
+      "Fit": "Sığdır",
+      "100%": "100%"
+    }
+  },
+  "ArtiusBrowser_Sidebar": {
+    "name": "Ayrıntı paneli",
+    "options": {
+      "Remember last": "Son seçimi hatırla",
+      "Show": "Göster",
+      "Hide": "Gizle"
+    }
+  },
+  "ArtiusBrowser_Width": {
+    "name": "Panel genişliği (px)"
+  },
+  "ArtiusBrowser_PromptFont": {
+    "name": "İstem yazısı (px)"
+  },
+  "ArtiusBrowser_PromptHeight": {
+    "name": "İstem yüksekliği",
+    "options": {
+      "Compact": "Sıkışık",
+      "Normal": "Normal",
+      "Large": "Büyük",
+      "Full": "Tam"
+    }
+  },
+  "ArtiusBrowser_Sensitivity": {
+    "name": "Tekerlekle yakınlaştırma",
+    "options": {
+      "Slow": "Yavaş",
+      "Normal": "Normal",
+      "Fast": "Hızlı"
+    }
+  },
+  "ArtiusBrowser_Transition": {
+    "name": "Görüntü geçişi",
+    "options": {
+      "Instant": "Anında",
+      "Fast": "Hızlı",
+      "Smooth": "Akıcı"
+    }
+  },
+  "ArtiusBrowser_Background": {
+    "name": "Arka plan",
+    "options": {
+      "Theme": "Tema",
+      "Black": "Siyah",
+      "Gray": "Gri",
+      "White": "Beyaz"
+    }
+  },
+  "ArtiusBrowser_Positive": {
+    "name": "Pozitif istem"
+  },
+  "ArtiusBrowser_Negative": {
+    "name": "Negatif istem"
+  },
+  "ArtiusBrowser_Seed": {
+    "name": "Tohum"
+  },
+  "ArtiusBrowser_Models": {
+    "name": "Modeller"
+  },
+  "ArtiusBrowser_Parameters": {
+    "name": "Üretim parametreleri"
+  },
+  "ArtiusBrowser_Technical": {
+    "name": "Teknik bilgiler"
+  },
+  "ArtiusBrowser_Workflow": {
+    "name": "İş akışı"
+  },
+  "ArtiusBrowser_Path": {
+    "name": "Dosya yolu"
+  },
+  "ArtiusBrowser_Layout": {
+    "name": "İki video",
+    "options": {
+      "Remember last": "Son seçimi hatırla",
+      "Side by side": "Yan yana",
+      "Wipe": "Sürgülü karşılaştırma"
+    }
+  },
+  "ArtiusBrowser_Wipe": {
+    "name": "Ayırıcı (%)"
+  },
+  "ArtiusBrowser_Names": {
+    "name": "Dosya adları",
+    "options": {
+      "Always": "Her zaman",
+      "On hover": "Üzerine gelince",
+      "Never": "Asla"
+    }
+  },
+  "ArtiusBrowser_ComparePlay": {
+    "name": "Otomatik oynat"
+  },
+  "ArtiusBrowser_CompareLoop": {
+    "name": "Döngü",
+    "options": {
+      "Remember last": "Son seçimi hatırla",
+      "On": "Açık",
+      "Off": "Kapalı"
+    }
+  },
+  "ArtiusBrowser_CompareSound": {
+    "name": "Ses",
+    "options": {
+      "Muted": "Sessiz",
+      "First video": "İlk video"
+    }
+  },
+  "ArtiusBrowser_CompareZoom": {
+    "name": "Yakınlaştırmayı hatırla"
+  },
+  "ArtiusBrowser_Start": {
+    "name": "Başlangıç bölümü",
+    "options": {
+      "Remember last": "Son seçimi hatırla",
+      "Assets": "Varlıklar",
+      "Workflows": "İş akışları"
+    }
+  },
+  "ArtiusBrowser_Root": {
+    "name": "Başlangıç klasörü",
+    "options": {
+      "Remember last": "Son seçimi hatırla",
+      "All folders": "Tüm klasörler",
+      "Input": "Girdi",
+      "Output": "Çıktı"
+    }
+  },
+  "ArtiusBrowser_Query": {
+    "name": "Aramayı hatırla"
+  },
+  "ArtiusBrowser_Filters": {
+    "name": "Filtreleri hatırla"
+  },
+  "ArtiusBrowser_Sort": {
+    "name": "Sıralamayı hatırla"
+  },
+  "ArtiusBrowser_Size": {
+    "name": "Küçük resim boyutunu hatırla"
+  },
+  "ArtiusBrowser_Scroll": {
+    "name": "Kaydırma konumunu hatırla"
+  },
+  "ArtiusBrowser_Click": {
+    "name": "Dosyayı aç",
+    "options": {
+      "Single click": "Tek tıklama",
+      "Double click": "Çift tıklama"
+    }
+  },
+  "ArtiusBrowser_Notices": {
+    "name": "Başarı bildirimleri",
+    "options": {
+      "All": "Tümü",
+      "Important only": "Yalnızca önemli",
+      "Off": "Kapalı"
+    }
+  },
+  "ArtiusBrowser_Performance": {
+    "name": "Ön yükleme",
+    "options": {
+      "Economical": "Ekonomik",
+      "Balanced": "Dengeli",
+      "Fast": "Hızlı"
+    }
   }
 }

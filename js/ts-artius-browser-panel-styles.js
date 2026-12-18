@@ -1213,6 +1213,19 @@ export const tsPanelStyles = `<style>
                     opacity: 1;
                 }
 
+                :host([data-fit="cover"]) .ts-card-media :is(img,video):not(.ts-workflow-cover) { object-fit: cover; }
+                :host([hide-opened]) [data-kind="workflow-opened"],
+                :host([data-info="never"]) .ts-card-badges { display:none !important; }
+                :host([data-info="hover"]) .ts-card:not(:hover,:focus-within) .ts-card-badges,
+                :host([data-filename="hover"]) .ts-card:not(:hover,:focus-within) .ts-card-filename,
+                :host([data-info="hover"][data-filename="toolbar"]) .ts-card:not(:hover,:focus-within) .ts-card-filename,
+                :host([data-info="never"][data-filename="toolbar"]) .ts-card-filename,
+                :host([data-actions="hover"]) .ts-card:not(:hover,:focus-within) :is(.ts-card-actions,.ts-card-favorite) {
+                    opacity:0 !important; pointer-events:none !important;
+                }
+                :host([data-actions="always"]) :is(.ts-card-actions,.ts-card-favorite) {
+                    opacity:1 !important; pointer-events:auto !important;
+                }
                 .ts-card-media img {
                     width: 100%;
                     height: 100%;

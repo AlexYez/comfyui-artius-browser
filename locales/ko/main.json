@@ -2,6 +2,14 @@
   "settingsCategories": {
     "ArtiusAppearance": "모양",
     "ArtiusToolbar": "도구 모음 항목 표시",
-    "ArtiusFileActions": "파일 작업"
+    "ArtiusFileActions": "파일 작업",
+    "ArtiusGallery": "갤러리",
+    "ArtiusButtons": "썸네일 버튼",
+    "ArtiusPlayback": "동영상 및 오디오",
+    "ArtiusLightbox": "Lightbox",
+    "ArtiusMetadata": "메타데이터",
+    "ArtiusCompare": "비교",
+    "ArtiusBehavior": "동작",
+    "ArtiusPerformance": "성능"
   }
 }

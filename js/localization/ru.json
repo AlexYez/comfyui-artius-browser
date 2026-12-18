@@ -1,4 +1,5 @@
 {
+    "button.details": "Сведения",
     "menu.project": "Проект и обслуживание",
     "menu.thisFile": "Этот файл",
     "selection.deleteSubsetAction": "В корзину ({count} из {total})",

@@ -49,6 +49,7 @@ def TSCoerceConfigBoolean(ts_value, ts_default: bool) -> bool:
 class TSConfigStore:
     def __init__(self, ts_config_path: Path) -> None:
         self.ts_config_path = ts_config_path
+        self.ts_previous_config: bytes | None = None
         self.ts_cached_config: dict | None = None
         # RLock: TSLoadConfig calls TSSaveConfig for missing/corrupt files.
         # Settings workers, the scanner and preview generators share the store.
@@ -71,6 +72,9 @@ class TSConfigStore:
                 self._TSBackupCorruptConfig()
                 self.TSSaveConfig(ts_loaded)
             ts_merged = self.TSMergeDefaults(ts_loaded)
+            if isinstance(ts_loaded, dict) and ts_loaded.get("version") != ts_merged.get("version"):
+                # Keep the original until the first successful write of a migrated config.
+                self.ts_previous_config = self.ts_config_path.read_bytes()
             self.ts_cached_config = ts_merged
             return copy.deepcopy(ts_merged)
 
@@ -291,8 +295,16 @@ class TSConfigStore:
     def _TSWriteConfigAtomically(self, ts_config: dict) -> None:
         self.ts_config_path.parent.mkdir(parents=True, exist_ok=True)
         ts_temp_path = self.ts_config_path.with_name(f".{self.ts_config_path.name}.tmp")
-        ts_temp_path.write_text(TSJsonDumps(ts_config), encoding="utf-8")
-        ts_temp_path.replace(self.ts_config_path)
+        try:
+            if self.ts_previous_config is not None:
+                ts_backup = self.ts_config_path.with_suffix(".json.pre-migration")
+                ts_temp_path.write_bytes(self.ts_previous_config)
+                ts_temp_path.replace(ts_backup)
+            ts_temp_path.write_text(TSJsonDumps(ts_config), encoding="utf-8")
+            ts_temp_path.replace(self.ts_config_path)
+            self.ts_previous_config = None
+        finally:
+            ts_temp_path.unlink(missing_ok=True)
 
     def _TSBackupCorruptConfig(self) -> None:
         if not self.ts_config_path.exists():
