@@ -195,7 +195,7 @@ class TSGlobal3DThumbnailWorker {
             return false;
         }
         this.tsFailedViewerAttempts.delete(tsAsset.viewer_3d_url);
-        await tsSave3DThumbnail(tsAsset.id, tsPreviewURL);
+        await tsSave3DThumbnail(tsAsset.id, tsPreviewURL, tsAsset.file_url);
         return true;
     }
 

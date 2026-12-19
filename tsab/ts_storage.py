@@ -116,7 +116,7 @@ class TSStoragePaths:
             ) from ts_error
         return ts_resolved
 
-    def TSBuildBaseRoots(self, ts_config: dict) -> list[TSRootDefinition]:
+    def TSBuildBaseRoots(self, ts_config: dict, *, ts_include_missing: bool = False) -> list[TSRootDefinition]:
         ts_roots: list[TSRootDefinition] = []
         ts_root_config = ts_config.get("roots", {})
 
@@ -165,7 +165,7 @@ class TSStoragePaths:
                 ts_custom_path = self._TSResolveAgainstBase(ts_custom_path, self.ts_base_directory)
             else:
                 ts_custom_path = ts_custom_path.resolve()
-            if not ts_custom_path.exists():
+            if not ts_include_missing and not ts_custom_path.exists():
                 TSLogVerbose(
                     "storage.root.custom.skipped",
                     reason="path_missing",

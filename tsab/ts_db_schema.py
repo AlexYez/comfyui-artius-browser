@@ -256,6 +256,8 @@ TS_DB_ADDITIVE_COLUMNS = (
 # NOTE: asset_favorites is intentionally NOT cleared here — see the table
 # comment above. Rebuild Cache rebuilds the index, it does not discard the
 # user's starred assets.
+# Keep the asset sequence: a late request from before rebuild must never
+# resolve an old card ID to a different file, even for legacy clients.
 TS_DB_RESET_INDEX_SQL = """
 DROP TABLE IF EXISTS asset_user_fields;
 DELETE FROM assets_fts;
@@ -266,5 +268,5 @@ DELETE FROM asset_roots;
 DELETE FROM asset_extensions;
 DELETE FROM asset_types;
 DELETE FROM sqlite_sequence
-WHERE name IN ('assets', 'asset_folders', 'asset_roots', 'asset_extensions', 'asset_types');
+WHERE name IN ('asset_folders', 'asset_roots', 'asset_extensions', 'asset_types');
 """

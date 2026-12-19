@@ -293,8 +293,8 @@ export async function tsFetch3DViewerSupport() {
     return tsFetchJSON(`${tsRouteBase}/3d/viewer`);
 }
 
-export async function tsSave3DThumbnail(tsAssetId, tsImageDataURL) {
-    return tsPostJSON(`${tsRouteBase}/3d/thumbnail/${tsAssetId}`, { image_data_url: tsImageDataURL });
+export async function tsSave3DThumbnail(tsAssetId, tsImageDataURL, tsFileURL) {
+    return tsPostJSON(`${tsRouteBase}/3d/thumbnail/${tsAssetId}`, { image_data_url: tsImageDataURL, expected_file_url: tsFileURL });
 }
 
 export async function tsSetAssetFavorite(tsAssetId, tsIsFavorite) {
@@ -474,6 +474,10 @@ export async function tsLoadLocale(tsLocaleCode = tsProjectSettings.defaultLocal
     return tsTable;
 }
 
+export function tsIsLocaleReady(tsCode) {
+    return tsLocaleCache.has(tsCode);
+}
+
 async function tsReadLocaleTable(tsCode) {
     if (tsLocaleCache.has(tsCode)) {
         return tsLocaleCache.get(tsCode);
@@ -488,7 +492,7 @@ async function tsReadLocaleTable(tsCode) {
             const tsResponse = await fetch(new URL(`./localization/${tsCode}.json`, import.meta.url));
             if (!tsResponse.ok) {
                 if (tsResponse.status === 404 && tsCode !== tsDefault) {
-                    tsLocaleCache.set(tsCode, tsBase);
+                    if (tsLocaleCache.has(tsDefault)) tsLocaleCache.set(tsCode, tsBase);
                     return tsBase;
                 }
                 throw new Error(`Locale ${tsCode}: HTTP ${tsResponse.status}`);

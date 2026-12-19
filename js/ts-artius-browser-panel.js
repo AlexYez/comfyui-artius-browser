@@ -252,9 +252,13 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsFavoritesPending = new Set();
         this.tsWorkflowSelectedFolder = "";
         this.ts3DQueue = new TS3DThumbnailQueue(ts3DThumbnailSettings, {
-            patchThumbnail: (tsAssetId, tsPreviewURL, tsAlt) => this.tsPatchVisibleThumbnail(tsAssetId, tsPreviewURL, tsAlt),
+            patchThumbnail: (tsAssetId, tsPreviewURL, tsAlt, tsFileURL) => {
+                if (this.tsFindItemById(tsAssetId)?.file_url === tsFileURL) {
+                    this.tsPatchVisibleThumbnail(tsAssetId, tsPreviewURL, tsAlt);
+                }
+            },
             capture: (tsViewerURL, tsOptions) => tsCapture3DThumbnail(tsViewerURL, tsOptions),
-            persistToBackend: (tsAssetId, tsPreviewURL) => tsSave3DThumbnail(tsAssetId, tsPreviewURL),
+            persistToBackend: tsSave3DThumbnail,
             applyPersistedAsset: (tsAssetPatch) => this.tsApplyPersisted3DThumbnail(tsAssetPatch),
             warn: (...tsArgs) => tsConsoleWarn(...tsArgs),
         });
@@ -1708,7 +1712,7 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         // is the card's own preview, pasting the data URL into the grid
         // markup on every render is pure weight.
         if (tsItem?.type === "3d" && tsItem.viewer_3d_url && !tsItem.preview_is_3d_capture) {
-            const tsCapturedPreviewURL = this.ts3DQueue.tsGetCachedPreviewURL(tsItem.viewer_3d_url);
+            const tsCapturedPreviewURL = this.ts3DQueue.tsGetCachedPreviewURL(tsItem.viewer_3d_url, tsItem.file_url);
             if (tsCapturedPreviewURL) {
                 return tsCapturedPreviewURL;
             }
@@ -1762,8 +1766,10 @@ export class TSArtiusBrowserPanel extends HTMLElement {
     }
 
     tsApplyPersisted3DThumbnail(tsAssetPatch) {
-        // Called by the 3D queue after a capture is saved to the backend.
-        this.tsApplyPersistedAsset(tsAssetPatch);
+        // A rescan may have replaced the file during the save.
+        if (this.tsFindItemById(tsAssetPatch.id)?.file_url === tsAssetPatch.file_url) {
+            this.tsApplyPersistedAsset(tsAssetPatch);
+        }
     }
 
     tsHandleAssetUpsertEvent(tsEvent) {
@@ -5435,7 +5441,18 @@ export class TSArtiusBrowserPanel extends HTMLElement {
         this.tsDeleteInFlight = true;
         try {
             if (!await tsConfirmBrowserTrash([tsWorkflow], this.tsT.bind(this), this)) return;
-            await tsDeleteWorkflowFile(tsWorkflow.relative_path);
+            const tsResult = await tsDeleteWorkflowFile(tsWorkflow.relative_path);
+            const tsFailed = Array.isArray(tsResult?.failed) ? tsResult.failed : [];
+            const tsName = tsWorkflow.relative_path.split("/").pop();
+            if (!Array.isArray(tsResult?.deleted) || !tsResult.deleted.includes(tsName)) {
+                const tsFailure = tsFailed.find(tsItem => tsItem?.name === tsName) || tsFailed[0];
+                throw new Error(tsFailure?.error || "Workflow deletion was not confirmed");
+            }
+            if (tsFailed.length) {
+                tsConsoleWarn("Workflow sidecar deletion failed", JSON.stringify(tsFailed));
+                tsShowToast("warn", this.tsT("toast.deleteSkipped", "{count} could not be moved to the trash")
+                    .replace("{count}", String(tsFailed.length)), tsFailed.map(tsItem => tsItem?.name).join(", "));
+            }
         } catch (tsError) {
             tsConsoleWarn("Timesaver Artius Browser failed to delete workflow", tsError);
             this.tsReportActionFailure(this.tsT("toast.workflowDeleteFailed", "Failed to delete workflow"), tsError);
@@ -5454,7 +5471,9 @@ export class TSArtiusBrowserPanel extends HTMLElement {
             this.tsWorkflowQueryCache = null;
         }
         // Drop from current list without refetching — preserves scroll position.
-        this.tsRemoveItemsByIds([tsWorkflowId]);
+        if (this.tsIsWorkflowSection() && this.tsFindItemById(tsWorkflowId)?.relative_path === tsWorkflow.relative_path) {
+            this.tsRemoveItemsByIds([tsWorkflowId]);
+        }
         tsShowToast("success", this.tsT("toast.movedToTrash", "Moved to trash"), String(tsWorkflow.filename || ""));
     }
 

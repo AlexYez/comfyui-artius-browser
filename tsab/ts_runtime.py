@@ -690,10 +690,11 @@ class TSAssetBrowserRuntime:
     def TSDeleteRequestWorkflowFile(self, ts_request, ts_relative_path: str) -> dict[str, Any]:
         return self.ts_workflow_service.TSDeleteRequestWorkflowFile(ts_request, ts_relative_path)
 
-    def TSSave3DThumbnail(self, ts_asset_id: int, ts_image_data_url: str) -> dict[str, Any]:
+    def TSSave3DThumbnail(self, ts_asset_id: int, ts_image_data_url: str, ts_expected_file_url: str | None = None) -> dict[str, Any]:
         return TSSave3DThumbnail(
             ts_asset_id=ts_asset_id,
             ts_image_data_url=ts_image_data_url,
+            ts_expected_file_url=ts_expected_file_url,
             ts_database=self.ts_database,
             ts_preview_cache=self.ts_preview_cache,
             ts_get_roots=self.TSGetRoots,

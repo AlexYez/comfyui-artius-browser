@@ -9,9 +9,9 @@
 // so the queue owns only its own bookkeeping and stays unit-testable.
 //
 // Injected dependencies (tsDeps):
-//   patchThumbnail(assetId, previewURL, alt) -> patch the visible card <img>
+//   patchThumbnail(assetId, previewURL, alt, fileURL) -> patch the visible card <img>
 //   capture(viewerURL, {width,height,warmFrames}) -> Promise<string|""> data URL
-//   persistToBackend(assetId, previewURL) -> Promise<{asset?}> save to backend
+//   persistToBackend(assetId, previewURL, fileURL) -> Promise<{asset?}> save to backend
 //   applyPersistedAsset(assetPatch) -> merge the saved card into panel state
 //   warn(...args) -> log a non-fatal warning
 
@@ -34,12 +34,23 @@ export class TS3DThumbnailQueue {
         this.tsClaimTokens = new Map();
         this.tsFailed = new Set();
         this.tsCache = new Map();
+        this.tsGeneration = 0;
         this.tsWorkers = 0;
         this.tsPersisting = new Set();
     }
 
-    tsGetCachedPreviewURL(tsViewerURL) {
-        return this.tsCache.get(tsViewerURL);
+    tsGetCachedPreviewURL(tsViewerURL, tsFileURL) {
+        return this.tsCache.get(tsFileURL || tsViewerURL);
+    }
+
+    tsCancelJobs() {
+        this.tsGeneration += 1;
+        this.tsWorkers = 0;
+        this.tsQueue.length = 0;
+        this.tsPending.clear();
+        this.tsInFlight.clear();
+        this.tsPersisting.clear();
+        this.tsReleaseSharedClaims();
     }
 
     // Torn-out-of-DOM teardown: stop scheduling new work and drop the queued
@@ -47,13 +58,11 @@ export class TS3DThumbnailQueue {
     // disposed check. Mirrors the panel's disconnectedCallback contract.
     tsDispose() {
         this.tsDisposed = true;
-        this.tsQueue = [];
-        this.tsPending.clear();
         // Hand back the shared capture claims. An in-flight capture that never
         // settles (hung WebGL context, model that never finishes loading) would
         // otherwise keep its viewer URL locked process-wide and permanently
         // block the background sweeper from ever retrying that model.
-        this.tsReleaseSharedClaims();
+        this.tsCancelJobs();
     }
 
     tsResume() {
@@ -63,12 +72,9 @@ export class TS3DThumbnailQueue {
     // Rebuild Cache: forget every captured/failed/in-progress record so the
     // fresh library is re-captured from scratch.
     tsClear() {
-        this.tsReleaseSharedClaims();
-        this.tsPending.clear();
-        this.tsInFlight.clear();
+        this.tsCancelJobs();
         this.tsFailed.clear();
         this.tsCache.clear();
-        this.tsPersisting.clear();
     }
 
     // Release every cross-pipeline capture claim this queue still holds.
@@ -97,9 +103,9 @@ export class TS3DThumbnailQueue {
                 continue;
             }
             const tsCacheKey = tsItem.viewer_3d_url;
-            const tsCachedPreviewURL = this.tsCache.get(tsCacheKey);
+            const tsCachedPreviewURL = this.tsGetCachedPreviewURL(tsCacheKey, tsItem.file_url);
             if (tsCachedPreviewURL) {
-                this.tsDeps.patchThumbnail(tsItem.id, tsCachedPreviewURL, tsItem.filename || "");
+                this.tsDeps.patchThumbnail(tsItem.id, tsCachedPreviewURL, tsItem.filename || "", tsItem.file_url);
                 continue;
             }
             // Shared with the background sweeper so the two pipelines cannot
@@ -119,6 +125,8 @@ export class TS3DThumbnailQueue {
             }
             this.tsPending.add(tsCacheKey);
             this.tsQueue.push({
+                tsGeneration: this.tsGeneration,
+                tsFileURL: tsItem.file_url,
                 tsAssetId: tsItem.id,
                 tsViewerURL: tsCacheKey,
                 tsFilename: tsItem.filename || "",
@@ -138,7 +146,7 @@ export class TS3DThumbnailQueue {
             if (!tsJob?.tsViewerURL) {
                 continue;
             }
-            if (this.tsCache.has(tsJob.tsViewerURL) || this.tsFailed.has(tsJob.tsViewerURL)) {
+            if (this.tsCache.has(tsJob.tsFileURL || tsJob.tsViewerURL) || this.tsFailed.has(tsJob.tsViewerURL)) {
                 this.tsPending.delete(tsJob.tsViewerURL);
                 continue;
             }
@@ -150,21 +158,24 @@ export class TS3DThumbnailQueue {
     }
 
     async tsPersist(tsJob, tsPreviewURL) {
-        if (!tsJob?.tsAssetId || !tsPreviewURL || this.tsPersisting.has(tsJob.tsAssetId)) {
+        if (tsJob?.tsGeneration !== this.tsGeneration || !tsJob.tsAssetId || !tsPreviewURL || this.tsPersisting.has(tsJob.tsAssetId)) {
             return;
         }
         this.tsPersisting.add(tsJob.tsAssetId);
         try {
-            const tsPayload = await this.tsDeps.persistToBackend(tsJob.tsAssetId, tsPreviewURL);
+            const tsPayload = await this.tsDeps.persistToBackend(tsJob.tsAssetId, tsPreviewURL, tsJob.tsFileURL);
+            if (tsJob.tsGeneration !== this.tsGeneration) return;
             const tsAssetPatch = tsPayload?.asset;
             if (!tsAssetPatch?.id) {
                 return;
             }
             this.tsDeps.applyPersistedAsset(tsAssetPatch);
         } catch (tsError) {
+            if (tsJob.tsGeneration !== this.tsGeneration) return;
+            this.tsCache.delete(tsJob.tsFileURL || tsJob.tsViewerURL);
             this.tsDeps.warn("Timesaver Artius Browser 3D thumbnail persist failed", tsError);
         } finally {
-            this.tsPersisting.delete(tsJob.tsAssetId);
+            if (tsJob.tsGeneration === this.tsGeneration) this.tsPersisting.delete(tsJob.tsAssetId);
         }
     }
 
@@ -186,8 +197,9 @@ export class TS3DThumbnailQueue {
                 height: this.tsSettings.captureSize,
                 warmFrames: this.tsSettings.warmFrames,
             });
+            if (tsJob.tsGeneration !== this.tsGeneration) return;
             if (tsPreviewURL) {
-                this.tsCache.set(tsJob.tsViewerURL, tsPreviewURL);
+                this.tsCache.set(tsJob.tsFileURL || tsJob.tsViewerURL, tsPreviewURL);
                 // Captured thumbnails are data URLs (hundreds of KB each);
                 // evict the oldest entries so a large 3D library cannot grow
                 // the tab's memory without bound. Evicted entries reload from
@@ -198,20 +210,22 @@ export class TS3DThumbnailQueue {
                     this.tsCache.delete(tsOldestKey);
                 }
                 if (!this.tsDisposed) {
-                    this.tsDeps.patchThumbnail(tsJob.tsAssetId, tsPreviewURL, tsJob.tsFilename);
+                    this.tsDeps.patchThumbnail(tsJob.tsAssetId, tsPreviewURL, tsJob.tsFilename, tsJob.tsFileURL);
                 }
                 void this.tsPersist(tsJob, tsPreviewURL);
             } else {
                 this.tsFailed.add(tsJob.tsViewerURL);
             }
         } catch {
-            this.tsFailed.add(tsJob.tsViewerURL);
+            if (tsJob.tsGeneration === this.tsGeneration) this.tsFailed.add(tsJob.tsViewerURL);
         } finally {
-            tsRelease3DCapture(tsJob.tsViewerURL, this.tsClaimTokens.get(tsJob.tsViewerURL));
-            this.tsClaimTokens.delete(tsJob.tsViewerURL);
-            this.tsInFlight.delete(tsJob.tsViewerURL);
-            this.tsWorkers = Math.max(0, this.tsWorkers - 1);
-            this.tsPump();
+            tsRelease3DCapture(tsJob.tsViewerURL, tsClaimToken);
+            if (tsJob.tsGeneration === this.tsGeneration) {
+                this.tsClaimTokens.delete(tsJob.tsViewerURL);
+                this.tsInFlight.delete(tsJob.tsViewerURL);
+                this.tsWorkers -= 1;
+                this.tsPump();
+            }
         }
     }
 }

@@ -210,6 +210,7 @@ class TSIndexer:
             return [], set()
 
         ts_payloads: list[TSAssetPayload] = []
+        ts_expected = {}
         ts_retryable: set[str] = set()
         for ts_relative_path in ts_paths:
             ts_asset_stat = TSBuildAssetStatForRelativePath(ts_root, ts_relative_path, ts_retryable=ts_retryable)
@@ -233,9 +234,10 @@ class TSIndexer:
                 ts_existing_preview_path = str(ts_existing_row["preview_path"] or "")
                 if ts_existing_preview_path and self.ts_database.TSCountPreviewReferences(ts_existing_preview_path, int(ts_existing_row["id"])) == 0:
                     self.ts_preview_cache.TSPurgePreview(ts_existing_preview_path)
+            ts_expected[ts_payload.ts_path] = ts_existing_row
             ts_payloads.append(ts_payload)
 
-        return list(self.ts_database.TSUpsertAssets(ts_payloads)) if ts_payloads else [], ts_retryable
+        return list(self.ts_database.TSUpsertAssets(ts_payloads, ts_expected_rows=ts_expected)) if ts_payloads else [], ts_retryable
 
     def _TSRelativeFileNeedsIndex(self, ts_asset_stat: TSAssetStat, ts_existing_row) -> bool:
         # The same cheap compare the scan uses, so a duplicate request for an
@@ -246,7 +248,8 @@ class TSIndexer:
         if ts_handler is None:
             return False
         if (
-            int(ts_existing_row["mtime_ns"] or 0) != ts_asset_stat.ts_mtime_ns
+            ts_existing_row["root_id"] != ts_asset_stat.ts_root.ts_root_id
+            or int(ts_existing_row["mtime_ns"] or 0) != ts_asset_stat.ts_mtime_ns
             or int(ts_existing_row["size_bytes"] or 0) != ts_asset_stat.ts_size_bytes
             or str(ts_existing_row["type"] or "") != ts_handler.ts_kind
         ):
@@ -287,7 +290,12 @@ class TSIndexer:
 
             try:
                 ts_config = self.ts_config_store.TSLoadConfig()
-                ts_roots = self.ts_storage_paths.TSBuildBaseRoots(ts_config)
+                ts_roots = self.ts_storage_paths.TSBuildBaseRoots(ts_config, ts_include_missing=True)
+                ts_revoked_ids = set()
+                if ts_scope is None and ts_root_id is None:
+                    # Missing drives still belong to the configuration. Only
+                    # revoked roots can be pruned without walking the directory.
+                    ts_revoked_ids = self.ts_database.TSGetIndexedRootKeys() - {root.ts_root_id for root in ts_roots}
                 if ts_scope:
                     ts_roots = [ts_root for ts_root in ts_roots if ts_root.ts_scope == ts_scope]
                 if ts_root_id:
@@ -319,7 +327,7 @@ class TSIndexer:
                     ],
                 )
 
-                if not ts_roots:
+                if not ts_roots and not ts_revoked_ids:
                     self.ts_status.ts_running = False
                     self.ts_status.ts_phase = "idle"
                     self.ts_status.ts_progress_percent = 100.0
@@ -354,6 +362,7 @@ class TSIndexer:
                                 continue
                             ts_stat_changed = (
                                 ts_existing_row is None
+                                or ts_existing_row["root_id"] != ts_asset_stat.ts_root.ts_root_id
                                 or int(ts_existing_row["mtime_ns"] or 0) != ts_asset_stat.ts_mtime_ns
                                 or int(ts_existing_row["size_bytes"] or 0) != ts_asset_stat.ts_size_bytes
                                 or str(ts_existing_row["type"] or "") != ts_handler.ts_kind
@@ -372,10 +381,12 @@ class TSIndexer:
 
                         ts_catalog_rows_by_path: dict[str, Any] = {}
                         if ts_discovered_payloads:
-                            ts_catalog_rows = self.ts_database.TSUpsertAssets(ts_discovered_payloads)
+                            ts_catalog_rows = self.ts_database.TSUpsertAssets(ts_discovered_payloads, ts_expected_rows=ts_existing_rows)
                             ts_catalog_rows_by_path = {str(ts_row["path"]): ts_row for ts_row in ts_catalog_rows}
 
                         for ts_asset_stat, ts_normalized_path, ts_existing_row, ts_stat_changed in ts_pending_candidates:
+                            if ts_stat_changed and ts_normalized_path not in ts_catalog_rows_by_path:
+                                continue
                             ts_effective_row = ts_catalog_rows_by_path.get(ts_normalized_path, ts_existing_row)
                             ts_needs_index = (
                                 ts_stat_changed
@@ -422,6 +433,7 @@ class TSIndexer:
                 ts_prunable_root_ids = [
                     ts_root.ts_root_id for ts_root in ts_roots if ts_root.ts_root_id not in ts_incomplete_root_ids
                 ]
+                ts_prunable_root_ids.extend(sorted(ts_revoked_ids))
                 ts_root_asset_refs = (
                     self.ts_database.TSGetRootAssetRefs(ts_prunable_root_ids) if ts_prunable_root_ids else []
                 )
@@ -432,7 +444,11 @@ class TSIndexer:
                         ts_preview_path = str(ts_row["preview_path"] or "")
                         if ts_preview_path and self.ts_database.TSCountPreviewReferences(ts_preview_path, int(ts_row["id"])) == 0:
                             self.ts_preview_cache.TSPurgePreview(ts_preview_path)
-                    self.ts_database.TSDeleteAssetIds([int(ts_row["id"]) for ts_row in ts_deleted_rows])
+                    # Disabling a root does not mean its files were deleted.
+                    for ts_revoked in (False, True):
+                        ts_ids = [int(row["id"]) for row in ts_deleted_rows if (row["root_id"] in ts_revoked_ids) == ts_revoked]
+                        if ts_ids:
+                            self.ts_database.TSDeleteAssetIds(ts_ids, ts_keep_favorites=ts_revoked)
 
                 self.ts_status.ts_phase = "hash"
                 self.ts_status.ts_total_candidates = len(ts_candidate_stats)
@@ -457,6 +473,7 @@ class TSIndexer:
                 ts_max_in_flight = max(1, ts_worker_count) * 2
                 ts_candidate_iterator = iter(ts_candidate_stats)
                 ts_upsert_payloads: list[TSAssetPayload] = []
+                ts_expected = {}
                 with ThreadPoolExecutor(max_workers=max(1, ts_worker_count)) as ts_executor:
                     ts_in_flight = set()
                     for _ts_slot in range(ts_max_in_flight):
@@ -475,6 +492,7 @@ class TSIndexer:
                                     ts_existing_preview_path = str(ts_existing_row["preview_path"] or "")
                                     if ts_existing_preview_path and self.ts_database.TSCountPreviewReferences(ts_existing_preview_path, int(ts_existing_row["id"])) == 0:
                                         self.ts_preview_cache.TSPurgePreview(ts_existing_preview_path)
+                                ts_expected[ts_payload.ts_path] = ts_existing_row
                                 ts_upsert_payloads.append(ts_payload)
                             if (
                                 self.ts_status.ts_processed_candidates % max(1, TS_PROGRESS_EVENT_CANDIDATE_STEP) == 0
@@ -485,11 +503,12 @@ class TSIndexer:
                             if ts_next_candidate is not None:
                                 ts_in_flight.add(ts_executor.submit(self._TSProcessCandidateTuple, ts_next_candidate))
                             if len(ts_upsert_payloads) >= ts_batch_size:
-                                self.ts_database.TSUpsertAssets(ts_upsert_payloads, ts_return_rows=False)
+                                self.ts_database.TSUpsertAssets(ts_upsert_payloads, ts_return_rows=False, ts_expected_rows=ts_expected)
                                 self.ts_status.ts_changed += len(ts_upsert_payloads)
                                 ts_upsert_payloads = []
+                                ts_expected.clear()
                 if ts_upsert_payloads:
-                    self.ts_database.TSUpsertAssets(ts_upsert_payloads, ts_return_rows=False)
+                    self.ts_database.TSUpsertAssets(ts_upsert_payloads, ts_return_rows=False, ts_expected_rows=ts_expected)
                     self.ts_status.ts_changed += len(ts_upsert_payloads)
 
                 self.ts_status.ts_running = False

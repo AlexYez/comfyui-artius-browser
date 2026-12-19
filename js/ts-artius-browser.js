@@ -10,6 +10,7 @@ import {
     tsFetchJSON,
     tsGetRecentErrors,
     tsLoadLocale,
+    tsIsLocaleReady,
     tsLoadAppModeAsset,
     tsPostJSON,
     tsShowToast,
@@ -275,7 +276,6 @@ async function tsSyncLocale(tsForceApply = false) {
     if (!tsForceApply && tsCode === tsActiveLocaleCode) {
         return null;
     }
-    tsActiveLocaleCode = tsCode;
     const tsSyncId = ++tsLocaleSyncId;
     const tsLocale = await tsLoadLocale(tsCode).catch((tsError) => {
         tsConsoleWarn("Timesaver Artius Browser locale load failed", tsError);
@@ -284,6 +284,9 @@ async function tsSyncLocale(tsForceApply = false) {
     if (!tsLocale || tsSyncId !== tsLocaleSyncId || tsCode !== tsResolveBrowserLocale(tsFallbackUILanguage)) {
         return null;
     }
+    // A transient failure returns English for this render only. A 404 is a
+    // permanent fallback and is cached by the locale loader.
+    tsActiveLocaleCode = tsIsLocaleReady(tsCode) ? tsCode : "";
     const tsStrings = tsBuildSidebarStrings(tsLocale);
     if (!tsForceApply) {
         tsUpdateRegisteredSidebarTab(tsStrings);

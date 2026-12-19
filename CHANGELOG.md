@@ -4,6 +4,18 @@ Release history for **Timesaver Artius Browser**. Entries follow [Keep a Changel
 
 [Archive and version index](changelog/README.md) · [Project entry](README.md)
 
+## [1.20.30] - 2026-12-19
+
+### Fixed
+
+- Full scans remove cards for disabled or removed folders while keeping files from temporarily unavailable drives and incomplete scans in the index.
+- Indexing and on-demand processing check for concurrent changes before writing asset data.
+- Closing the panel or rebuilding the cache clears pending 3D captures. Late results cannot attach to a different file after a rebuild.
+- Workflow deletion keeps the card visible if the JSON file could not be moved to the trash and warns about any preview files left behind.
+- Preview files are replaced atomically to prevent interrupted writes from leaving incomplete thumbnails.
+- Invalid control characters in search requests no longer cause server errors.
+- The interface retries a translation download after a temporary failure.
+
 ## [1.20.29] - 2026-12-18
 
 ### Added

@@ -6,7 +6,7 @@ from typing import Any, Callable
 
 from aiohttp import web as TSWeb
 
-from .ts_asset_payload import TSBuildAssetCard
+from .ts_asset_payload import TSBuildAssetCard, TSBuildAssetFileURL
 
 
 def TSSave3DThumbnail(
@@ -17,6 +17,7 @@ def TSSave3DThumbnail(
     ts_get_roots: Callable[[], list[dict[str, Any]]],
     ts_emit_asset_upsert: Callable[[object], None],
     ts_get_asset_lock: Callable[[int], Any] | None = None,
+    ts_expected_file_url: str | None = None,
 ) -> dict[str, Any]:
     ts_row = ts_database.TSGetAssetById(ts_asset_id)
     if ts_row is None:
@@ -32,6 +33,9 @@ def TSSave3DThumbnail(
         ts_fresh_row = ts_database.TSGetAssetById(ts_asset_id)
         if ts_fresh_row is None:
             raise TSWeb.HTTPNotFound()
+        if (ts_fresh_row["type"] != "3d"
+                or (ts_expected_file_url is not None and TSBuildAssetFileURL(ts_fresh_row) != ts_expected_file_url)):
+            raise TSWeb.HTTPConflict(reason="3D asset changed")
         ts_preview_key = ts_preview_cache.TSBuildAssetPreviewKey(
             str(ts_fresh_row["hash"] or ""), Path(str(ts_fresh_row["path"]))
         )
@@ -43,7 +47,9 @@ def TSSave3DThumbnail(
             ts_preview_path=ts_preview_path,
             ts_has_preview=True,
         )
-        ts_updated_row = ts_database.TSUpsertAsset(ts_payload)
+        ts_updated_row = ts_database.TSUpsertAsset(ts_payload, ts_expected_row=ts_fresh_row)
+        if ts_updated_row is None:
+            raise TSWeb.HTTPConflict(reason="3D asset changed")
     ts_emit_asset_upsert(ts_updated_row)
     ts_roots = {ts_root["root_id"]: ts_root for ts_root in ts_get_roots()}
     return TSBuildAssetCard(ts_updated_row, ts_roots, ts_preview_cache)

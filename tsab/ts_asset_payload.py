@@ -47,6 +47,15 @@ def TSFormatChannelLayout(ts_channels: Any) -> str:
     return f"{ts_channel_count}ch"
 
 
+def _TSFileToken(ts_row) -> str:
+    return str(ts_row["hash"] or ts_row["mtime_ns"] or ts_row["id"])
+
+
+def TSBuildAssetFileURL(ts_row) -> str:
+    ts_file_cache_token = _TSFileToken(ts_row)
+    return f"/asset_browser/file?id={ts_row['id']}&v={ts_file_cache_token}"
+
+
 def TSBuildNative3DViewerURL(ts_row, ts_root: dict[str, Any]) -> str:
     ts_root_id = str(ts_row["root_id"] or "")
     if ts_root_id not in {"input", "output"}:
@@ -104,12 +113,11 @@ def TSBuildAssetCard(ts_row, ts_roots: dict[str, dict[str, Any]], ts_preview_cac
         except (OSError, ValueError):
             ts_preview_exists = False
             ts_preview_mtime_ns = 0
-    ts_file_cache_token = str(ts_row["hash"] or ts_row["mtime_ns"] or ts_row["id"])
     ts_preview_cache_token = (
         str(ts_preview_mtime_ns) if ts_preview_exists else f"placeholder-{ts_row['id']}"
     )
     ts_preview_url = f"/asset_browser/preview/{ts_row['id']}?v={ts_preview_cache_token}"
-    ts_file_url = f"/asset_browser/file?id={ts_row['id']}&v={ts_file_cache_token}"
+    ts_file_url = TSBuildAssetFileURL(ts_row)
     ts_technical_info = TSResolveTechnicalInfo(ts_row) if str(ts_row["type"] or "") in {"video", "audio"} else {}
     # 3D capture keys are built as "{key}.3d" (see TSBuildPreviewPath), so the
     # cache filename is "{key}.3d.<ext>". Anchor on the stem suffix instead of
@@ -121,7 +129,7 @@ def TSBuildAssetCard(ts_row, ts_roots: dict[str, dict[str, Any]], ts_preview_cac
     # tab" and drag-and-drop keep using the original through file_url.
     ts_display_mode = TSResolveDisplayMode(str(ts_row["type"] or ""), str(ts_row["extension"] or ""), ts_technical_info)
     ts_display_url = (
-        f"/asset_browser/display/{ts_row['id']}?v={ts_file_cache_token}"
+        f"/asset_browser/display/{ts_row['id']}?v={_TSFileToken(ts_row)}"
         if ts_display_mode == TS_DISPLAY_MODE_PROXY
         else ts_file_url
     )

@@ -344,7 +344,7 @@ class TSDatabase:
             ts_rows.extend(
                 ts_connection.execute(
                     f"""
-                    SELECT id, path, type, preview_path, metadata, mtime_ns, size_bytes,
+                    SELECT id, path, type, root_id, preview_path, metadata, mtime_ns, size_bytes,
                            hash, created_at, is_indexed, has_preview, has_metadata
                     FROM assets_view WHERE path IN ({ts_placeholders})
                     """,
@@ -353,6 +353,9 @@ class TSDatabase:
             )
         TSLogVerbose("db.snapshot.batch", requested=len(ts_paths), returned=len(ts_rows))
         return {str(ts_row["path"]): ts_row for ts_row in ts_rows}
+
+    def TSGetIndexedRootKeys(self) -> set[str]:
+        return {str(row[0]) for row in self.TSGetConnection().execute("SELECT root_key FROM asset_roots")}
 
     def TSGetRootAssetRefs(self, ts_root_ids: list[str]) -> list[sqlite3.Row]:
         if not ts_root_ids:
@@ -544,11 +547,18 @@ class TSDatabase:
         except sqlite3.Error as ts_error:
             TSLogVerbose("db.transaction.rollback_failed", error=str(ts_error))
 
-    def TSUpsertAsset(self, ts_payload: TSAssetPayload) -> sqlite3.Row:
+    def TSUpsertAsset(self, ts_payload: TSAssetPayload, *, ts_expected_row=None) -> sqlite3.Row | None:
         with self._TSWriteTransaction():
+            # The scan and lazy processors do expensive work outside SQLite.
+            # Compare inside BEGIN IMMEDIATE so a reset, prune or refresh cannot
+            # slip between the check and the write (including metadata and FTS).
+            if ts_expected_row is not None:
+                ts_current = self.TSGetAssetById(int(ts_expected_row["id"]))
+                if ts_current != ts_expected_row:
+                    return None
             ts_asset_id, ts_root_lookup_id, ts_folder_lookup_id = self._TSDoUpsertAsset(ts_payload)
             self._TSRecomputeCompanionFlags({(ts_root_lookup_id, ts_folder_lookup_id)})
-        ts_row = self.TSGetAssetById(ts_asset_id)
+            ts_row = self.TSGetAssetById(ts_asset_id)
         if ts_row is None:
             raise RuntimeError(f"Unable to fetch asset after upsert {ts_payload.ts_path}")
         TSLogVerbose(
@@ -561,14 +571,33 @@ class TSDatabase:
         )
         return ts_row
 
-    def TSUpsertAssets(self, ts_payloads: list[TSAssetPayload], ts_return_rows: bool = True) -> list[sqlite3.Row]:
+    def TSUpsertAssets(self, ts_payloads: list[TSAssetPayload], ts_return_rows: bool = True, *, ts_expected_rows=None) -> list[sqlite3.Row]:
         if not ts_payloads:
             return []
         ts_asset_ids: list[int] = []
         ts_touched_folders: set[tuple[int, int]] = set()
         ts_lookup_cache: dict = {}
         with self._TSWriteTransaction():
+            # A single batched read, not a round trip per file. A missing
+            # original row means the asset was removed during processing.
+            ts_current_rows = self.TSGetSnapshotBatch([p.ts_path for p in ts_payloads]) if ts_expected_rows is not None else {}
             for ts_payload in ts_payloads:
+                if ts_expected_rows is not None:
+                    ts_before = ts_expected_rows.get(ts_payload.ts_path)
+                    ts_now = ts_current_rows.get(ts_payload.ts_path)
+                    if ts_before is None:
+                        if ts_now is not None:
+                            continue
+                    elif ts_now is None or any(ts_before[k] != ts_now[k] for k in ("id", "root_id", "mtime_ns", "size_bytes")):
+                        continue
+                    elif (
+                        ts_payload.ts_root_id == ts_now["root_id"]
+                        and ts_payload.ts_mtime_ns == ts_now["mtime_ns"]
+                        and ts_payload.ts_size_bytes == ts_now["size_bytes"]
+                        and any(ts_before[k] != ts_now[k] for k in ("hash", "preview_path", "metadata", "has_preview", "has_metadata"))
+                    ):
+                        # A lazy request already advanced this same revision.
+                        continue
                 ts_asset_id, ts_root_lookup_id, ts_folder_lookup_id = self._TSDoUpsertAsset(ts_payload, ts_lookup_cache)
                 ts_asset_ids.append(ts_asset_id)
                 ts_touched_folders.add((ts_root_lookup_id, ts_folder_lookup_id))
@@ -762,7 +791,7 @@ class TSDatabase:
             ).fetchone()
         return int((ts_row["ref_count"] if ts_row is not None else 0) or 0)
 
-    def TSDeleteAssetIds(self, ts_asset_ids: list[int]) -> None:
+    def TSDeleteAssetIds(self, ts_asset_ids: list[int], *, ts_keep_favorites: bool = False) -> None:
         if not ts_asset_ids:
             return
         ts_touched_folders: set[tuple[int, int]] = set()
@@ -780,7 +809,7 @@ class TSDatabase:
                 # The favorites table has no foreign key (it must survive a
                 # Rebuild Cache), so a removed asset's star is cleaned up here.
                 ts_doomed_paths = [str(ts_row["path"]) for ts_row in ts_doomed_rows]
-                if ts_doomed_paths:
+                if ts_doomed_paths and not ts_keep_favorites:
                     ts_path_placeholders = ",".join("?" for _ in ts_doomed_paths)
                     ts_connection.execute(
                         f"DELETE FROM asset_favorites WHERE path IN ({ts_path_placeholders})",

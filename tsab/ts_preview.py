@@ -410,7 +410,8 @@ class TSPreviewCache:
                 ts_image = ImageOps.exif_transpose(ts_image)
                 self._TSApplyThumbnailResize(ts_image)
                 ts_output_path = self.TSBuild3DCapturePreviewPath(ts_preview_key)
-                self._TSSavePreviewImage(ts_image, ts_output_path)
+                with self._TSGetPreviewKeyLock("thumbnails", f"{ts_preview_key}.3d"):
+                    self._TSSavePreviewImage(ts_image, ts_output_path)
             return self.TSRelativePreviewPath(ts_output_path)
         except Exception as ts_error:
             TSLogVerbose("preview.3d_capture.persist.failed", preview_key=ts_preview_key, error=str(ts_error))
@@ -459,14 +460,7 @@ class TSPreviewCache:
                     fill=ts_text_color,
                     font=ts_font,
                 )
-                ts_temp = tempfile.NamedTemporaryFile(dir=ts_output_path.parent, suffix=".part", delete=False)
-                ts_temp_path = Path(ts_temp.name)
-                try:
-                    with ts_temp:
-                        ts_image.save(ts_temp, format="PNG", optimize=True, compress_level=6)
-                    ts_temp_path.replace(ts_output_path)
-                finally:
-                    ts_temp_path.unlink(missing_ok=True)
+                self._TSWriteImageAtomically(ts_image, ts_output_path, format="PNG", optimize=True, compress_level=6)
             return self.TSRelativePreviewPath(ts_output_path)
         except Exception as ts_error:
             TSLogVerbose("preview.placeholder.failed", label=ts_label, preview_path=str(ts_output_path), error=str(ts_error))
@@ -505,7 +499,7 @@ class TSPreviewCache:
                 try:
                     if not ts_file_path.is_file():
                         continue
-                    if ts_file_path.name.endswith(".source.png"):
+                    if ts_file_path.name.endswith((".source.png", ".part")):
                         # Owned by an in-flight generator - but a hard-killed
                         # process leaves them behind forever. Anything this old
                         # has no live owner and is safe to reclaim.
@@ -602,7 +596,19 @@ class TSPreviewCache:
                 "quality": ts_quality,
                 "method": 0,
             }
-        ts_image.save(ts_output_path, **ts_save_kwargs)
+        self._TSWriteImageAtomically(ts_image, ts_output_path, **ts_save_kwargs)
+
+    @staticmethod
+    def _TSWriteImageAtomically(ts_image: Image.Image, ts_output_path: Path, **ts_options) -> None:
+        # Only a completely encoded, closed image may become a cache hit.
+        ts_temp = tempfile.NamedTemporaryFile(dir=ts_output_path.parent, suffix=".part", delete=False)
+        ts_temp_path = Path(ts_temp.name)
+        try:
+            with ts_temp:
+                ts_image.save(ts_temp, **ts_options)
+            ts_temp_path.replace(ts_output_path)
+        finally:
+            ts_temp_path.unlink(missing_ok=True)
 
     def _TSPreviewHasMinimumSize(self, ts_preview_path: Path, ts_min_width: int, ts_min_height: int) -> bool:
         try:

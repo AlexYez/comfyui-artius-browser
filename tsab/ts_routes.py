@@ -206,6 +206,8 @@ async def TSHandleAssets(ts_runtime, ts_request):
     ts_limit = min(500, max(1, TSParseMaybeInt(ts_request.query.get("limit")) or TS_DEFAULT_PAGE_SIZE))
     ts_view = ts_request.query.get("view") or "flat"
     ts_query = ts_request.query.get("q") or ""
+    if any((ord(char) < 32 or 127 <= ord(char) <= 159) and not char.isspace() for char in ts_query):
+        raise TSWeb.HTTPBadRequest(reason="Invalid search text")
     ts_cursor_after = TSParseAssetCursor(ts_request.query)
     ts_response_payload = await asyncio.to_thread(
         ts_runtime.TSQueryAssets,
@@ -501,7 +503,12 @@ async def TSHandle3DThumbnail(ts_runtime, ts_request):
             actual_size=len(ts_image_data_url),
         )
     TSLogVerbose("route.3d_thumbnail.post", asset_id=ts_asset_id, path=ts_request.path)
-    return TSWeb.json_response({"asset": await asyncio.to_thread(ts_runtime.TSSave3DThumbnail, ts_asset_id, str(ts_image_data_url or ""))})
+    ts_expected = ts_payload.get("expected_file_url")
+    if ts_expected is not None and not isinstance(ts_expected, str):
+        raise TSWeb.HTTPBadRequest(reason="Invalid 3D asset revision")
+    ts_options = {"ts_expected_file_url": ts_expected} if ts_expected is not None else {}
+    ts_asset = await asyncio.to_thread(ts_runtime.TSSave3DThumbnail, ts_asset_id, str(ts_image_data_url or ""), **ts_options)
+    return TSWeb.json_response({"asset": ts_asset})
 
 
 async def TSHandle3DStage(ts_runtime, ts_request):

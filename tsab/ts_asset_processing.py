@@ -47,6 +47,14 @@ class TSAssetProcessingService:
         except ValueError:
             return False
 
+    def _TSCommitProcessedAsset(self, ts_payload, ts_fresh_row):
+        ts_updated = self.ts_database.TSUpsertAsset(ts_payload, ts_expected_row=ts_fresh_row)
+        if ts_updated is None:
+            ts_current = self.ts_database.TSGetAssetById(int(ts_fresh_row["id"]))
+            return ts_current if ts_current is not None and ts_current["path"] == ts_fresh_row["path"] else None
+        self.ts_emit_asset_upsert(ts_updated)
+        return ts_updated
+
     def TSEnsureIndexed(self, ts_row):
         if ts_row is None:
             return None
@@ -94,9 +102,7 @@ class TSAssetProcessingService:
                 ts_has_metadata=bool(ts_payload.ts_has_metadata),
                 ts_prompt_text=ts_payload.ts_prompt_text,
             )
-            ts_updated_row = self.ts_database.TSUpsertAsset(ts_payload)
-            self.ts_emit_asset_upsert(ts_updated_row)
-            return ts_updated_row
+            return self._TSCommitProcessedAsset(ts_payload, ts_fresh_row)
 
     def TSEnsurePreview(self, ts_row):
         if ts_row is None:
@@ -137,9 +143,7 @@ class TSAssetProcessingService:
                 ts_preview_path=ts_preview_path,
                 ts_has_preview=ts_has_preview,
             )
-            ts_updated_row = self.ts_database.TSUpsertAsset(ts_payload)
-            self.ts_emit_asset_upsert(ts_updated_row)
-            return ts_updated_row
+            return self._TSCommitProcessedAsset(ts_payload, ts_fresh_row)
 
     def TSEnsureMetadata(self, ts_row):
         if ts_row is None:
@@ -169,6 +173,4 @@ class TSAssetProcessingService:
                     ts_handler.TSExtractMetadata(ts_fresh_row), ts_previous_has_metadata=bool(ts_fresh_row["has_metadata"]),
                 ),
             )
-            ts_updated_row = self.ts_database.TSUpsertAsset(ts_payload)
-            self.ts_emit_asset_upsert(ts_updated_row)
-            return ts_updated_row
+            return self._TSCommitProcessedAsset(ts_payload, ts_fresh_row)

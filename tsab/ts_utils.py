@@ -162,6 +162,7 @@ def TSParseMaybeInt(ts_value: Any) -> int | None:
 
 def TSBuildFTSQuery(ts_text: str) -> str:
     # NFC on the query side; _TSSyncFTSRow does the same for the indexed text.
+    ts_text = re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", ts_text)
     ts_tokens = [ts_token for ts_token in re.split(r"\s+", TSNormalizeSearchText(ts_text).strip()) if ts_token]
     ts_query_parts: list[str] = []
     for ts_token in ts_tokens:
